@@ -1,1 +1,10 @@
-/* /index.html 200
+/api/payments/status        /.netlify/functions/payments-status        200
+/api/payments/initialize    /.netlify/functions/payments-initialize    200
+/api/payments/verify        /.netlify/functions/payments-verify        200
+/api/payments/webhook       /.netlify/functions/payments-webhook       200
+/api/payments/transactions  /.netlify/functions/payments-transactions  200
+/api/payments/send-delivery /.netlify/functions/payments-send-delivery 200
+/api/admin/encrypt-delivery /.netlify/functions/admin-encrypt-delivery 200
+/api/orders/my-history      /.netlify/functions/orders-my-history      200
+/api/orders/resend-email    /.netlify/functions/orders-resend-email    200
+/*                          /index.html                                200

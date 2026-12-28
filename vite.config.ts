@@ -12,7 +12,7 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icon.svg', 'favicon.png', 'apple-touch-icon.png', 'logo-mark.png', '_redirects'],
+        includeAssets: ['icon.svg', 'favicon.png', 'apple-touch-icon.png', 'logo-mark.png'],
         manifest: {
           id: '/',
           name: 'VANFIREZ MUSEUM',
@@ -51,7 +51,7 @@ export default defineConfig(() => {
           cleanupOutdatedCaches: true,
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
-          navigateFallbackDenylist: [/^\/api\//],
+          navigateFallbackDenylist: [/^\/api\//, /^\/\.netlify\/functions\//],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
