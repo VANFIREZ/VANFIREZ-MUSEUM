@@ -1,0 +1,261 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-serif: "Cormorant Garamond", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Dynamic uniform theme semantic tokens */
+  --color-canvas: var(--vfz-canvas);
+  --color-panel: var(--vfz-panel);
+  --color-panel-alt: var(--vfz-panel-alt);
+  --color-frame: var(--vfz-frame);
+  --color-fg: var(--vfz-fg);
+  --color-fg-muted: var(--vfz-fg-muted);
+  --color-accent-gold: var(--vfz-gold);
+  --color-accent-blue: var(--vfz-blue);
+  --color-cta: var(--vfz-cta);
+  --color-cta-hover: var(--vfz-cta-hover);
+  --color-cta-ink: var(--vfz-cta-ink);
+
+  /* Brand constants for specimen plates & fixed visual surfaces */
+  --color-alabaster: #f4f7fb;
+  --color-limestone: #e7edf6;
+  --color-parchment: #ced8e8;
+  --color-obsidian: #0b1c36;
+  --color-obsidian-soft: #142a4d;
+  --color-brass: #956f1c;
+  --color-brass-light: #d4af5a;
+  --color-cobalt: #2c67bf;
+  --color-cobalt-light: #5a96eb;
+  --color-ink-muted: #475569;
+}
+
+/* 1. Royal Navy (default — uniform deep navy matching the Gold & Blue Prism logo) */
+:root,
+[data-theme="navy"] {
+  --vfz-canvas: #0b1c36;
+  --vfz-panel: #102443;
+  --vfz-panel-alt: #163057;
+  --vfz-frame: rgba(212, 175, 90, 0.22);
+  --vfz-fg: #f4f7fb;
+  --vfz-fg-muted: #b4c2d8;
+  --vfz-gold: #d4af5a;
+  --vfz-blue: #6aa4f3;
+  --vfz-cta: #d4af5a;
+  --vfz-cta-hover: #e2c170;
+  --vfz-cta-ink: #0b1c36;
+  --vfz-header-bg: rgba(11, 28, 54, 0.92);
+  --vfz-selection-bg: #d4af5a;
+  --vfz-selection-ink: #0b1c36;
+  --vfz-glow-1: rgba(59, 125, 216, 0.16);
+  --vfz-glow-2: rgba(212, 175, 90, 0.1);
+}
+
+/* 2. Gallery Light (uniform airy porcelain & royal navy ink) */
+[data-theme="light"] {
+  --vfz-canvas: #f4f7fb;
+  --vfz-panel: #ffffff;
+  --vfz-panel-alt: #e8eef7;
+  --vfz-frame: #cfd9e9;
+  --vfz-fg: #0b1c36;
+  --vfz-fg-muted: #475569;
+  --vfz-gold: #946d18;
+  --vfz-blue: #2563c2;
+  --vfz-cta: #0b1c36;
+  --vfz-cta-hover: #173463;
+  --vfz-cta-ink: #f4f7fb;
+  --vfz-header-bg: rgba(244, 247, 251, 0.92);
+  --vfz-selection-bg: #d4af5a;
+  --vfz-selection-ink: #0b1c36;
+  --vfz-glow-1: rgba(44, 103, 191, 0.1);
+  --vfz-glow-2: rgba(180, 138, 42, 0.08);
+}
+
+/* 3. Warm Ivory (uniform classic museum alabaster & brass) */
+[data-theme="ivory"] {
+  --vfz-canvas: #f7f3ea;
+  --vfz-panel: #fffdf9;
+  --vfz-panel-alt: #ede7da;
+  --vfz-frame: #dcd3c1;
+  --vfz-fg: #181c24;
+  --vfz-fg-muted: #57534e;
+  --vfz-gold: #8c6614;
+  --vfz-blue: #295999;
+  --vfz-cta: #181c24;
+  --vfz-cta-hover: #2c3340;
+  --vfz-cta-ink: #f7f3ea;
+  --vfz-header-bg: rgba(247, 243, 234, 0.92);
+  --vfz-selection-bg: #d4af5a;
+  --vfz-selection-ink: #181c24;
+  --vfz-glow-1: rgba(41, 89, 153, 0.08);
+  --vfz-glow-2: rgba(140, 102, 20, 0.1);
+}
+
+/* 4. Obsidian Gold (uniform jet obsidian & champagne gold) */
+[data-theme="obsidian"] {
+  --vfz-canvas: #0c0f14;
+  --vfz-panel: #141922;
+  --vfz-panel-alt: #1d2431;
+  --vfz-frame: rgba(216, 180, 94, 0.22);
+  --vfz-fg: #f5f2eb;
+  --vfz-fg-muted: #a9b1be;
+  --vfz-gold: #d8b45e;
+  --vfz-blue: #78a8ec;
+  --vfz-cta: #d8b45e;
+  --vfz-cta-hover: #e5c476;
+  --vfz-cta-ink: #0c0f14;
+  --vfz-header-bg: rgba(12, 15, 20, 0.92);
+  --vfz-selection-bg: #d8b45e;
+  --vfz-selection-ink: #0c0f14;
+  --vfz-glow-1: rgba(216, 180, 94, 0.12);
+  --vfz-glow-2: rgba(120, 168, 236, 0.1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--vfz-canvas);
+    color: var(--vfz-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--vfz-canvas);
+    color: var(--vfz-fg);
+    line-height: 1.6;
+    transition: background-color 300ms ease, color 300ms ease;
+  }
+
+  ::selection {
+    background-color: var(--vfz-selection-bg);
+    color: var(--vfz-selection-ink);
+  }
+}
+
+.header-glass {
+  background-color: var(--vfz-header-bg);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* -------------------------------------------------------------------------
+   Light, GPU-friendly animations
+   ------------------------------------------------------------------------- */
+@keyframes vfz-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes vfz-pop-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes vfz-slide-in-right {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes vfz-float-slow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -16px, 0) scale(1.06);
+  }
+}
+
+@keyframes vfz-shimmer-bar {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-hero-enter {
+  animation: vfz-fade-up 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-pop-in {
+  animation: vfz-pop-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-slide-in-right {
+  animation: vfz-slide-in-right 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-float-slow {
+  animation: vfz-float-slow 16s ease-in-out infinite;
+}
+
+.animate-float-slow-reverse {
+  animation: vfz-float-slow 20s ease-in-out infinite reverse;
+}
+
+.animate-shimmer-bar {
+  background: linear-gradient(90deg, var(--vfz-gold), var(--vfz-blue), var(--vfz-gold));
+  background-size: 200% 200%;
+  animation: vfz-shimmer-bar 10s ease infinite;
+}
+
+/* Scroll reveal helper */
+.reveal-block {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 550ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-block.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal-block {
+    opacity: 1;
+    transform: none;
+  }
+}

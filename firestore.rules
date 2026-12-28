@@ -1,0 +1,323 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global hardened helpers
+    // -------------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
+    }
+
+    function emailKey(email) {
+      return email.lower().replace('[+]', '_plus_').replace('@', '_at_').replace('[.]', '_dot_');
+    }
+
+    function isSuperAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email.lower() == 'akachukwunwankwo7@gmail.com';
+    }
+
+    function isAuthorizedAdmin() {
+      return isVerifiedUser()
+        && exists(/databases/$(database)/documents/admins/$(emailKey(request.auth.token.email)));
+    }
+
+    function isAdmin() {
+      return isSuperAdmin() || isAuthorizedAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity validation blueprints
+    // -------------------------------------------------------------------------
+    function isValidVariantMap(v) {
+      return v is map
+        && v.keys().hasAll(['id', 'label', 'priceDelta', 'note'])
+        && v.keys().hasOnly(['id', 'label', 'priceDelta', 'note'])
+        && v.id is string && v.id.size() >= 1 && v.id.size() <= 48 && v.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && v.label is string && v.label.size() >= 1 && v.label.size() <= 80
+        && v.priceDelta is number && v.priceDelta >= 0 && v.priceDelta <= 100000000
+        && v.note is string && v.note.size() <= 200;
+    }
+
+    function isValidImageUrl(url) {
+      return url is string
+        && url.size() <= 360000
+        && (
+          url == ''
+          || (url.size() <= 2000 && url.matches('^https://[^\\s]+$'))
+          || (url.size() <= 2000 && url.matches('^/src/assets/images/[a-zA-Z0-9_\\-/]+\\.(jpg|jpeg|png|webp|avif)$'))
+          || (
+            url.split(';base64,').size() == 2
+            && url.split(';base64,')[0] in ['data:image/jpeg', 'data:image/png', 'data:image/webp']
+            && url.split(';base64,')[1].size() >= 16
+          )
+        );
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'accessionCode', 'name', 'category', 'fulfillment', 'price',
+          'imageUrl', 'imageAlt', 'shortDescription', 'curatorialNote',
+          'format', 'delivery', 'scope', 'availability', 'variants',
+          'published', 'sortOrder', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'accessionCode', 'name', 'category', 'fulfillment', 'price',
+          'imageUrl', 'imageAlt', 'shortDescription', 'curatorialNote',
+          'format', 'delivery', 'scope', 'availability', 'variants',
+          'published', 'sortOrder', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.accessionCode is string && data.accessionCode.size() >= 3 && data.accessionCode.size() <= 32 && data.accessionCode.matches('^[A-Z0-9\\-]+$')
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.category in ['Digital Products', 'Education', 'Technology', 'Physical Products']
+        && data.fulfillment in ['digital', 'physical']
+        && data.price is number && data.price >= 0 && data.price <= 100000000
+        && isValidImageUrl(data.imageUrl)
+        && data.imageAlt is string && data.imageAlt.size() <= 240
+        && data.shortDescription is string && data.shortDescription.size() >= 4 && data.shortDescription.size() <= 320
+        && data.curatorialNote is string && data.curatorialNote.size() <= 2000
+        && data.format is string && data.format.size() <= 160
+        && data.delivery is string && data.delivery.size() <= 160
+        && data.scope is string && data.scope.size() <= 160
+        && data.availability is string && data.availability.size() <= 120
+        && data.variants is list && data.variants.size() >= 1 && data.variants.size() <= 10 && isValidVariantMap(data.variants[0])
+        && data.published is bool
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminMember(data, adminId) {
+      return data.keys().hasAll(['email', 'displayName', 'role', 'addedBy', 'createdAt'])
+        && data.keys().hasOnly(['email', 'displayName', 'role', 'addedBy', 'createdAt'])
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+        && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && data.email == data.email.lower()
+        && emailKey(data.email) == adminId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.role == 'admin'
+        && data.addedBy is string && data.addedBy.size() >= 1 && data.addedBy.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // /products/{productId}
+    // -------------------------------------------------------------------------
+    match /products/{productId} {
+      // Public storefront can read published items; authorized admins can read drafts too
+      allow get: if isValidId(productId)
+        && (existing().published == true || isAdmin());
+
+      allow list: if existing().published == true || isAdmin();
+
+      // Pillar 10 evaluation order: Auth -> Static Validation -> Relational Check
+      allow create: if isVerifiedUser()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isVerifiedUser()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'accessionCode', 'name', 'category', 'fulfillment', 'price',
+            'imageUrl', 'imageAlt', 'shortDescription', 'curatorialNote',
+            'format', 'delivery', 'scope', 'availability', 'variants',
+            'published', 'sortOrder', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(productId)
+        && isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // /admins/{adminId} (PII-isolated admin allowlist; owner-managed only)
+    // -------------------------------------------------------------------------
+    match /admins/{adminId} {
+      // Users may only check their own entry; owner may inspect any entry
+      allow get: if isValidId(adminId)
+        && isVerifiedUser()
+        && (adminId == emailKey(request.auth.token.email) || isSuperAdmin());
+
+      // Only the primary owner may enumerate authorized admin emails
+      allow list: if isSuperAdmin();
+
+      allow create: if isSuperAdmin()
+        && isValidId(adminId)
+        && isValidAdminMember(incoming(), adminId)
+        && incoming().addedBy == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if isSuperAdmin()
+        && isValidId(adminId)
+        && isValidAdminMember(incoming(), adminId)
+        && incoming().email == existing().email
+        && incoming().role == existing().role
+        && incoming().addedBy == existing().addedBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName']);
+
+      allow delete: if isSuperAdmin()
+        && isValidId(adminId);
+    }
+
+    // -------------------------------------------------------------------------
+    // /productFiles/{productId} (Private digital download links; admin-only)
+    // -------------------------------------------------------------------------
+    function isValidProductFile(data) {
+      return data.keys().hasAll(['deliveryUrl', 'fileLabel', 'deliveryNote', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['deliveryUrl', 'fileLabel', 'deliveryNote', 'updatedBy', 'updatedAt'])
+        && data.deliveryUrl is string && data.deliveryUrl.size() <= 2000
+        && (data.deliveryUrl == '' || data.deliveryUrl.matches('^https://[^\\s]+$'))
+        && data.fileLabel is string && data.fileLabel.size() <= 160
+        && data.deliveryNote is string && data.deliveryNote.size() <= 1000
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    match /productFiles/{productId} {
+      allow get: if isValidId(productId) && isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isVerifiedUser()
+        && isValidId(productId)
+        && isValidProductFile(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isVerifiedUser()
+        && isValidId(productId)
+        && isValidProductFile(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow delete: if isVerifiedUser()
+        && isValidId(productId)
+        && isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // /orders/{orderId} (Fulfillment tracking records; admin-only PII isolated)
+    // -------------------------------------------------------------------------
+    function isValidOrderRecord(data) {
+      return data.keys().hasAll([
+          'txRef', 'transactionId', 'customerEmail', 'customerName',
+          'amount', 'fulfillmentStatus', 'deliveryNote', 'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'txRef', 'transactionId', 'customerEmail', 'customerName',
+          'amount', 'fulfillmentStatus', 'deliveryNote', 'updatedBy', 'updatedAt',
+          'paidAt', 'itemsSummary'
+        ])
+        && data.txRef is string && data.txRef.size() >= 3 && data.txRef.size() <= 80 && data.txRef.matches('^[A-Za-z0-9\\-_]+$')
+        && data.transactionId is string && data.transactionId.size() <= 64
+        && data.customerEmail is string && data.customerEmail.size() <= 160
+        && data.customerName is string && data.customerName.size() <= 120
+        && data.amount is number && data.amount >= 0 && data.amount <= 100000000
+        && data.fulfillmentStatus in ['pending', 'delivered']
+        && data.deliveryNote is string && data.deliveryNote.size() <= 500
+        && (!('paidAt' in data) || (data.paidAt is string && data.paidAt.size() <= 48))
+        && (!('itemsSummary' in data) || (data.itemsSummary is string && data.itemsSummary.size() <= 400))
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isVerifiedUser()
+        && isValidId(orderId)
+        && isValidOrderRecord(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isVerifiedUser()
+        && isValidId(orderId)
+        && isValidOrderRecord(incoming())
+        && incoming().txRef == existing().txRef
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow delete: if isVerifiedUser()
+        && isValidId(orderId)
+        && isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // /productVault/{productId} (AES-256-GCM encrypted delivery payloads)
+    // Only opaque ciphertext is readable by exact ID; decrypted strictly on server
+    // after verified payment or verified buyer sign-in. Writes are admin-only.
+    // -------------------------------------------------------------------------
+    function isValidProductVaultDoc(data) {
+      return data.keys().hasAll(['ciphertext', 'iv', 'tag', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['ciphertext', 'iv', 'tag', 'updatedBy', 'updatedAt'])
+        && data.ciphertext is string && data.ciphertext.size() >= 16 && data.ciphertext.size() <= 16000
+        && data.iv is string && data.iv.size() >= 12 && data.iv.size() <= 64
+        && data.tag is string && data.tag.size() >= 16 && data.tag.size() <= 64
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    match /productVault/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if isAdmin();
+
+      allow create: if isVerifiedUser()
+        && isValidId(productId)
+        && isValidProductVaultDoc(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isVerifiedUser()
+        && isValidId(productId)
+        && isValidProductVaultDoc(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow delete: if isVerifiedUser()
+        && isValidId(productId)
+        && isAdmin();
+    }
+  }
+}

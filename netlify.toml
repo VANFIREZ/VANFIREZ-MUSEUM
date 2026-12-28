@@ -1,0 +1,57 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[functions]
+  included_files = ["firebase-applet-config.json"]
+
+[[redirects]]
+  from = "/api/payments/status"
+  to = "/.netlify/functions/payments-status"
+  status = 200
+
+[[redirects]]
+  from = "/api/payments/initialize"
+  to = "/.netlify/functions/payments-initialize"
+  status = 200
+
+[[redirects]]
+  from = "/api/payments/verify"
+  to = "/.netlify/functions/payments-verify"
+  status = 200
+
+[[redirects]]
+  from = "/api/payments/webhook"
+  to = "/.netlify/functions/payments-webhook"
+  status = 200
+
+[[redirects]]
+  from = "/api/payments/transactions"
+  to = "/.netlify/functions/payments-transactions"
+  status = 200
+
+[[redirects]]
+  from = "/api/payments/send-delivery"
+  to = "/.netlify/functions/payments-send-delivery"
+  status = 200
+
+[[redirects]]
+  from = "/api/admin/encrypt-delivery"
+  to = "/.netlify/functions/admin-encrypt-delivery"
+  status = 200
+
+[[redirects]]
+  from = "/api/orders/my-history"
+  to = "/.netlify/functions/orders-my-history"
+  status = 200
+
+[[redirects]]
+  from = "/api/orders/resend-email"
+  to = "/.netlify/functions/orders-resend-email"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

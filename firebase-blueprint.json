@@ -1,0 +1,338 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A catalog item displayed in the VANFIREZ MUSEUM storefront and managed by authorized admins.",
+      "type": "object",
+      "properties": {
+        "accessionCode": {
+          "type": "string",
+          "description": "Unique uppercase catalog accession code such as VFZ-DIG-01.",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display title of the product or service.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "description": "Catalog category.",
+          "enum": [
+            "Digital Products",
+            "Education",
+            "Technology",
+            "Physical Products"
+          ]
+        },
+        "fulfillment": {
+          "type": "string",
+          "description": "Whether the order requires digital dispatch or physical shipping.",
+          "enum": ["digital", "physical"]
+        },
+        "price": {
+          "type": "number",
+          "description": "Base price in Nigerian Naira (NGN)."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Optional hosted HTTPS image URL, bundled asset path, or compressed JPEG/PNG/WebP base64 data URI uploaded from device (<=360KB). Empty string uses the architectural specimen plate.",
+          "maxLength": 360000,
+          "pattern": "^($|https://[^\\s]+$|/src/assets/images/[a-zA-Z0-9_\\-/]+\\.(jpg|jpeg|png|webp|avif)$|data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$)"
+        },
+        "imageAlt": {
+          "type": "string",
+          "description": "Accessible description of the product visual.",
+          "maxLength": 240
+        },
+        "shortDescription": {
+          "type": "string",
+          "description": "Concise card summary shown in the storefront grid.",
+          "minLength": 4,
+          "maxLength": 320
+        },
+        "curatorialNote": {
+          "type": "string",
+          "description": "Extended editorial description shown in the product detail modal.",
+          "maxLength": 2000
+        },
+        "format": {
+          "type": "string",
+          "description": "Edition or deliverable format.",
+          "maxLength": 160
+        },
+        "delivery": {
+          "type": "string",
+          "description": "Expected dispatch method and timeframe.",
+          "maxLength": 160
+        },
+        "scope": {
+          "type": "string",
+          "description": "Included items, modules, or licensing scope.",
+          "maxLength": 160
+        },
+        "availability": {
+          "type": "string",
+          "description": "Stock or enrollment status text.",
+          "maxLength": 120
+        },
+        "variants": {
+          "type": "array",
+          "description": "Bounded list (1 to 10) of purchasable edition/variant objects with id, label, priceDelta, and note."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "When true, visible publicly on the storefront."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index (0 to 10000)."
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "UID of the admin who created the product (immutable)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the product was created (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the product was last updated."
+        }
+      },
+      "required": [
+        "accessionCode",
+        "name",
+        "category",
+        "fulfillment",
+        "price",
+        "imageUrl",
+        "imageAlt",
+        "shortDescription",
+        "curatorialNote",
+        "format",
+        "delivery",
+        "scope",
+        "availability",
+        "variants",
+        "published",
+        "sortOrder",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Authorized admin account granted write access to manage VANFIREZ MUSEUM catalog products.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Lowercase Google email address of the authorized admin.",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Human-readable name or role note for the authorized user.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "description": "Fixed admin role.",
+          "enum": ["admin"]
+        },
+        "addedBy": {
+          "type": "string",
+          "description": "UID of the owner account that added this admin (immutable)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when access was granted (immutable)."
+        }
+      },
+      "required": ["email", "displayName", "role", "addedBy", "createdAt"]
+    },
+    "ProductFile": {
+      "title": "ProductFile",
+      "description": "Private digital fulfillment details (PDF, eBook, ZIP, or course HTTPS link) restricted strictly to authorized admins.",
+      "type": "object",
+      "properties": {
+        "deliveryUrl": {
+          "type": "string",
+          "description": "Private HTTPS URL pointing to the downloadable PDF, file, or digital resource.",
+          "maxLength": 2000,
+          "pattern": "^($|https://[^\\s]+$)"
+        },
+        "fileLabel": {
+          "type": "string",
+          "description": "Human-readable file name or label such as Learning Guide PDF.",
+          "maxLength": 160
+        },
+        "deliveryNote": {
+          "type": "string",
+          "description": "Optional buyer instructions included when delivering the digital file.",
+          "maxLength": 1000
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the admin who last updated this delivery file.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when this delivery record was last updated."
+        }
+      },
+      "required": ["deliveryUrl", "fileLabel", "deliveryNote", "updatedBy", "updatedAt"]
+    },
+    "OrderRecord": {
+      "title": "OrderRecord",
+      "description": "Admin fulfillment record for verified paid Flutterwave transactions.",
+      "type": "object",
+      "properties": {
+        "txRef": {
+          "type": "string",
+          "description": "VANFIREZ transaction reference.",
+          "minLength": 3,
+          "maxLength": 80,
+          "pattern": "^[A-Za-z0-9\\-_]+$"
+        },
+        "transactionId": {
+          "type": "string",
+          "description": "Flutterwave numeric transaction ID.",
+          "maxLength": 64
+        },
+        "customerEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Buyer email address for receipt and delivery.",
+          "maxLength": 160
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Buyer full name.",
+          "maxLength": 120
+        },
+        "amount": {
+          "type": "number",
+          "description": "Verified order amount in NGN."
+        },
+        "fulfillmentStatus": {
+          "type": "string",
+          "description": "Whether the product has been delivered to the buyer.",
+          "enum": ["pending", "delivered"]
+        },
+        "deliveryNote": {
+          "type": "string",
+          "description": "Optional admin note describing how/when the order was fulfilled.",
+          "maxLength": 500
+        },
+        "paidAt": {
+          "type": "string",
+          "description": "Optional ISO timestamp from Flutterwave when the payment succeeded, used for permanent monthly/yearly/all-time sales reporting.",
+          "maxLength": 48
+        },
+        "itemsSummary": {
+          "type": "string",
+          "description": "Optional concise summary of purchased items saved with the permanent sales record.",
+          "maxLength": 400
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the admin who updated fulfillment status.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when fulfillment status was last updated."
+        }
+      },
+      "required": [
+        "txRef",
+        "transactionId",
+        "customerEmail",
+        "customerName",
+        "amount",
+        "fulfillmentStatus",
+        "deliveryNote",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "ProductVault": {
+      "title": "ProductVault",
+      "description": "AES-256-GCM encrypted copy of digital product delivery details. Readable only as opaque ciphertext; decrypted strictly server-side after verified payment or verified buyer sign-in.",
+      "type": "object",
+      "properties": {
+        "ciphertext": {
+          "type": "string",
+          "description": "Base64-encoded AES-256-GCM encrypted JSON payload.",
+          "minLength": 16,
+          "maxLength": 16000
+        },
+        "iv": {
+          "type": "string",
+          "description": "Base64-encoded random 12-byte initialization vector.",
+          "minLength": 12,
+          "maxLength": 64
+        },
+        "tag": {
+          "type": "string",
+          "description": "Base64-encoded AES-256-GCM authentication tag.",
+          "minLength": 16,
+          "maxLength": 64
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the admin who last encrypted and saved this record.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when this encrypted vault entry was updated."
+        }
+      },
+      "required": ["ciphertext", "iv", "tag", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Published catalog products readable by visitors; draft products and all writes restricted to authorized admins."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Allowlist of authorized admin accounts keyed by sanitized lowercase email. Only the primary owner can list, add, update, or remove entries."
+    },
+    "/productFiles/{productId}": {
+      "schema": { "$ref": "#/entities/ProductFile" },
+      "description": "Private digital product download links and delivery notes. Accessible exclusively to authorized admins."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderRecord" },
+      "description": "Fulfillment tracking records for verified Flutterwave orders. Accessible exclusively to authorized admins."
+    },
+    "/productVault/{productId}": {
+      "schema": { "$ref": "#/entities/ProductVault" },
+      "description": "Server-encrypted digital delivery payloads enabling automatic post-payment email delivery and verified buyer purchase history without exposing download links publicly."
+    }
+  }
+}

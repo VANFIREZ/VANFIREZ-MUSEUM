@@ -1,0 +1,6 @@
+{
+  "name": "VANFIREZ MUSEUM",
+  "description": "Curated digital editions, technical education, applied technology, and physical goods. A sub-division of VANFIREZ GROUP.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
