@@ -26,7 +26,7 @@ interface CatalogSectionProps {
   reviews?: ProductReview[];
   loading?: boolean;
   onSelectProduct: (product: Product) => void;
-  onQuickAdd: (product: Product) => void;
+  onQuickAdd: (product: Product) => boolean | void;
 }
 
 export function CatalogSection({
@@ -107,7 +107,8 @@ export function CatalogSection({
   const remainingCount = Math.max(0, visibleProducts.length - paginatedProducts.length);
 
   const handleQuickAdd = (product: Product) => {
-    onQuickAdd(product);
+    const added = onQuickAdd(product);
+    if (added === false) return;
     setJustAddedId(product.id);
     window.setTimeout(() => {
       setJustAddedId((current) => (current === product.id ? null : current));

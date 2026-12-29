@@ -178,9 +178,14 @@ export function BagDrawer({
                         </span>
                         <button
                           type="button"
+                          disabled={
+                            typeof product.stockQty === 'number' &&
+                            product.stockQty >= 0 &&
+                            item.quantity >= product.stockQty
+                          }
                           onClick={() => onUpdateQuantity(item.key, 1)}
                           aria-label={`Increase quantity of ${product.name}`}
-                          className="inline-flex h-9 w-9 items-center justify-center text-fg transition-colors hover:bg-panel-alt cursor-pointer"
+                          className="inline-flex h-9 w-9 items-center justify-center text-fg transition-colors hover:bg-panel-alt disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
                         >
                           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>

@@ -65,11 +65,11 @@ export function AdminCustomersTab({ user }: AdminCustomersTabProps) {
         headers: { Authorization: `Bearer ${idToken}` },
         cache: 'no-store',
       });
-      const json = (await res.json()) as {
+      const json = (await res.json().catch(() => null)) as {
         transactions?: FlutterwaveTransaction[];
         error?: string;
-      };
-      if (!res.ok) {
+      } | null;
+      if (!res.ok || !json) {
         throw new Error(json?.error || 'Could not load customer records.');
       }
       setTransactions(Array.isArray(json.transactions) ? json.transactions : []);

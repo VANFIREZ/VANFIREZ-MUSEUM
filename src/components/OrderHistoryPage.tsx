@@ -200,12 +200,12 @@ export function OrderHistoryPage({
         headers: { Authorization: `Bearer ${idToken}` },
         cache: 'no-store',
       });
-      const data = (await res.json()) as {
+      const data = (await res.json().catch(() => null)) as {
         orders?: CustomerOrderHistoryItem[];
         emailDeliveryConfigured?: boolean;
         error?: string;
-      };
-      if (!res.ok) {
+      } | null;
+      if (!res.ok || !data) {
         throw new Error(data?.error || 'Could not load your purchase history.');
       }
       setOrders(Array.isArray(data.orders) ? data.orders : []);
@@ -343,8 +343,11 @@ export function OrderHistoryPage({
         },
         body: JSON.stringify({ txRef }),
       });
-      const json = (await res.json()) as { sent?: boolean; error?: string };
-      if (!res.ok || !json.sent) {
+      const json = (await res.json().catch(() => null)) as {
+        sent?: boolean;
+        error?: string;
+      } | null;
+      if (!res.ok || !json?.sent) {
         throw new Error(json?.error || 'Could not send email copy right now.');
       }
       setFeedback({

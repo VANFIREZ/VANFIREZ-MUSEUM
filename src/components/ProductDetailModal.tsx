@@ -173,7 +173,7 @@ export function ProductDetailModal({
   const activeImageSrc = galleryImages[activeImageIndex];
 
   const handleConfirmAdd = () => {
-    if (isSoldOut) return;
+    if (isSoldOut || !activeVariant) return;
     onAddToBag(
       product,
       activeVariant.id,
@@ -185,7 +185,7 @@ export function ProductDetailModal({
   };
 
   const handleBuyNow = () => {
-    if (isSoldOut) return;
+    if (isSoldOut || !activeVariant) return;
     const qty = Math.min(quantity, maxSelectableQty);
     if (onBuyNow) {
       onBuyNow(
@@ -231,14 +231,14 @@ export function ProductDetailModal({
           productId: product.id,
         }),
       });
-      const data = (await res.json()) as {
+      const data = (await res.json().catch(() => null)) as {
         eligible?: boolean;
         orderRefsByProduct?: Record<string, string>;
         error?: string;
-      };
-      if (!res.ok || !data.eligible) {
+      } | null;
+      if (!res.ok || !data?.eligible) {
         setVerifyError(
-          data.error || 'We could not confirm a paid purchase of this item for that reference and email.'
+          data?.error || 'We could not confirm a paid purchase of this item for that reference and email.'
         );
         return;
       }
@@ -509,7 +509,7 @@ export function ProductDetailModal({
                 </p>
                 <div className="mt-2.5 grid grid-cols-1 gap-2.5">
                   {product.variants.map((variant) => {
-                    const isSelected = variant.id === activeVariant.id;
+                    const isSelected = variant.id === activeVariant?.id;
                     const variantRegular = product.price + variant.priceDelta;
                     const variantPricing = resolveDiscountedPrice(
                       variantRegular,

@@ -329,14 +329,14 @@ export function CheckoutSection({
         body: JSON.stringify({ transactionId, txRef }),
       })
         .then(async (res) => {
-          const payload = (await res.json()) as {
+          const payload = (await res.json().catch(() => null)) as {
             verified?: boolean;
             receipt?: OrderReceipt;
             error?: string;
-          };
-          if (!res.ok || !payload.verified || !payload.receipt) {
+          } | null;
+          if (!res.ok || !payload?.verified || !payload.receipt) {
             throw new Error(
-              payload.error || 'Could not verify Flutterwave transaction.'
+              payload?.error || 'Could not verify Flutterwave transaction.'
             );
           }
           onSubmitOrder(payload.receipt);
@@ -379,10 +379,10 @@ export function CheckoutSection({
       })
         .then(async (res) => {
           if (!res.ok) return null;
-          return (await res.json()) as {
+          return (await res.json().catch(() => null)) as {
             appliedRules?: DiscountRule[];
             codeMatched?: boolean;
-          };
+          } | null;
         })
         .then((data) => {
           if (cancelled || !data) return;
@@ -418,16 +418,16 @@ export function CheckoutSection({
           email: customerEmail.trim().toLowerCase() || undefined,
         }),
       });
-      const data = (await res.json()) as {
+      const data = (await res.json().catch(() => null)) as {
         valid?: boolean;
         codeMatched?: boolean;
         appliedRules?: DiscountRule[];
         error?: string;
-      };
-      const rules = Array.isArray(data.appliedRules) ? data.appliedRules : [];
-      if (!data.codeMatched) {
+      } | null;
+      const rules = Array.isArray(data?.appliedRules) ? data.appliedRules : [];
+      if (!res.ok || !data?.codeMatched) {
         setPromoError(
-          data.error ||
+          data?.error ||
             'Promo code not found, expired, or not valid for your email address.'
         );
         setAppliedPromoCode('');
@@ -583,21 +583,21 @@ export function CheckoutSection({
         }),
       });
 
-      const payload = (await response.json()) as {
+      const payload = (await response.json().catch(() => null)) as {
         txRef?: string;
         paymentLink?: string;
         amount?: number;
         error?: string;
-      };
+      } | null;
 
       if (
         !response.ok ||
-        !payload.paymentLink ||
+        !payload?.paymentLink ||
         !payload.paymentLink.startsWith('https://') ||
         !payload.txRef
       ) {
         throw new Error(
-          payload.error || 'Could not start Flutterwave payment session.'
+          payload?.error || 'Could not start Flutterwave payment session.'
         );
       }
 
@@ -629,15 +629,15 @@ export function CheckoutSection({
         body: JSON.stringify({ txRef: pendingHandoff.txRef }),
       });
 
-      const payload = (await response.json()) as {
+      const payload = (await response.json().catch(() => null)) as {
         verified?: boolean;
         receipt?: OrderReceipt;
         error?: string;
-      };
+      } | null;
 
-      if (!response.ok || !payload.verified || !payload.receipt) {
+      if (!response.ok || !payload?.verified || !payload.receipt) {
         throw new Error(
-          payload.error ||
+          payload?.error ||
             'Payment has not been confirmed yet. Complete payment in the Flutterwave window, then click Verify again.'
         );
       }
@@ -1005,9 +1005,14 @@ export function CheckoutSection({
                                   </span>
                                   <button
                                     type="button"
+                                    disabled={
+                                      typeof product.stockQty === 'number' &&
+                                      product.stockQty >= 0 &&
+                                      item.quantity >= product.stockQty
+                                    }
                                     onClick={() => onUpdateQuantity(item.key, 1)}
                                     aria-label={`Increase quantity of ${product.name}`}
-                                    className="inline-flex h-8 w-8 items-center justify-center text-fg hover:bg-panel-alt cursor-pointer"
+                                    className="inline-flex h-8 w-8 items-center justify-center text-fg hover:bg-panel-alt disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
                                   >
                                     <Plus className="h-3 w-3" aria-hidden="true" />
                                   </button>
@@ -1044,6 +1049,7 @@ export function CheckoutSection({
                               id="checkout-promo"
                               type="text"
                               maxLength={32}
+                              disabled={Boolean(appliedPromoCode)}
                               value={promoInput}
                               onChange={(e) => {
                                 setPromoInput(normalizePromoCode(e.target.value));
@@ -1052,11 +1058,13 @@ export function CheckoutSection({
                               onKeyDown={(e) => {
                                 if (e.key === 'Enter') {
                                   e.preventDefault();
-                                  void handleApplyPromoCode();
+                                  if (!appliedPromoCode) {
+                                    void handleApplyPromoCode();
+                                  }
                                 }
                               }}
                               placeholder="Enter code (e.g. VIP20)"
-                              className="min-h-[38px] min-w-0 flex-1 rounded-md border border-frame bg-panel px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-fg placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-fg-muted/60 focus:border-accent-gold focus:outline-none"
+                              className="min-h-[38px] min-w-0 flex-1 rounded-md border border-frame bg-panel px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-fg placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-fg-muted/60 focus:border-accent-gold focus:outline-none disabled:cursor-not-allowed disabled:opacity-70"
                             />
                             {appliedPromoCode ? (
                               <button

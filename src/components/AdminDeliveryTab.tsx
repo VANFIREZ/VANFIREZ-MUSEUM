@@ -122,6 +122,24 @@ export function AdminDeliveryTab({
     }
 
     if (
+      !Number.isFinite(parsedEnuguKg) ||
+      parsedEnuguKg < 0 ||
+      parsedEnuguKg > 1000000 ||
+      !Number.isFinite(parsedNigeriaKg) ||
+      parsedNigeriaKg < 0 ||
+      parsedNigeriaKg > 1000000 ||
+      !Number.isFinite(parsedOutsideKg) ||
+      parsedOutsideKg < 0 ||
+      parsedOutsideKg > 1000000
+    ) {
+      setFeedback({
+        type: 'error',
+        text: 'Enter valid extra per-kg fees between ₦0 and ₦1,000,000.',
+      });
+      return;
+    }
+
+    if (
       parsedIncludedKg < 0 ||
       parsedIncludedKg > 1000 ||
       parsedMaxKg < 0 ||

@@ -455,11 +455,11 @@ export async function syncEncryptedProductVault(
       }),
     });
     if (!res.ok) return false;
-    const encrypted = (await res.json()) as {
+    const encrypted = (await res.json().catch(() => null)) as {
       ciphertext?: string;
       iv?: string;
       tag?: string;
-    };
+    } | null;
     if (!encrypted?.ciphertext || !encrypted?.iv || !encrypted?.tag) {
       return false;
     }

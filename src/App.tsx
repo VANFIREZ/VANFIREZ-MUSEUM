@@ -474,9 +474,14 @@ export default function App() {
     });
   };
 
-  const handleQuickAdd = (product: Product) => {
+  const handleQuickAdd = (product: Product): boolean => {
+    const stockCap =
+      typeof product.stockQty === 'number' && product.stockQty >= 0
+        ? product.stockQty
+        : null;
+    if (stockCap === 0) return false;
     const defaultVariant = product.variants[0];
-    if (!defaultVariant) return;
+    if (!defaultVariant) return false;
     const resolved = resolveDiscountedPrice(
       product.price + defaultVariant.priceDelta,
       product,
@@ -489,6 +494,7 @@ export default function App() {
       resolved.finalPrice,
       1
     );
+    return true;
   };
 
   const handleUpdateQuantity = (key: string, delta: number) => {
@@ -690,9 +696,7 @@ export default function App() {
           products={catalogProducts}
           discounts={discounts}
           onClose={() => setIsWishlistOpen(false)}
-          onMoveToBag={(product) => {
-            handleQuickAdd(product);
-          }}
+          onMoveToBag={(product) => handleQuickAdd(product)}
           onSelectProduct={(product) => {
             setOpenReviewOnLoad(false);
             setSelectedProduct(product);
@@ -720,7 +724,7 @@ function WishlistDrawerBridge({
   products: Product[];
   discounts: DiscountRule[];
   onClose: () => void;
-  onMoveToBag: (product: Product) => void;
+  onMoveToBag: (product: Product) => boolean;
   onSelectProduct: (product: Product) => void;
 }) {
   const { savedIds, removeSaved, clearSaved } = useWishlist();
@@ -734,8 +738,9 @@ function WishlistDrawerBridge({
       onRemove={removeSaved}
       onClearAll={clearSaved}
       onMoveToBag={(product) => {
-        onMoveToBag(product);
-        removeSaved(product.id);
+        if (onMoveToBag(product)) {
+          removeSaved(product.id);
+        }
       }}
       onSelectProduct={onSelectProduct}
     />

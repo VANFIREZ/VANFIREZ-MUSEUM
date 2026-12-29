@@ -630,8 +630,11 @@ export function AdminOrdersTab({
             extraNote: customNote.trim(),
           }),
         });
-        const json = (await res.json()) as { sent?: boolean; error?: string };
-        if (!res.ok || !json.sent) {
+        const json = (await res.json().catch(() => null)) as {
+          sent?: boolean;
+          error?: string;
+        } | null;
+        if (!res.ok || !json?.sent) {
           setFeedback({
             type: 'error',
             text:
@@ -693,23 +696,30 @@ export function AdminOrdersTab({
           extraNote: customNote.trim(),
         }),
       });
-      const json = (await res.json()) as {
+      const json = (await res.json().catch(() => null)) as {
         sent?: boolean;
         error?: string;
-      };
-      if (!res.ok || !json.sent) {
+      } | null;
+      if (!res.ok || !json?.sent) {
         throw new Error(json?.error || 'Could not send email right now.');
       }
 
-      await handleMarkDelivered(
+      const marked = await handleMarkDelivered(
         tx,
         `Sent via email to ${tx.customerEmail} (${items.map((i) => i.name).join(', ')})`
       );
-      setFeedback({
-        type: 'success',
-        text: `Delivery email sent to ${tx.customerEmail} and marked as delivered!`,
-      });
-      setSelectedTx(null);
+      if (marked) {
+        setFeedback({
+          type: 'success',
+          text: `Delivery email sent to ${tx.customerEmail} and marked as delivered!`,
+        });
+        setSelectedTx(null);
+      } else {
+        setFeedback({
+          type: 'error',
+          text: `Delivery email was sent to ${tx.customerEmail}, but saving the "delivered" status failed. Please tap Mark Delivered again.`,
+        });
+      }
     } catch (err: unknown) {
       setFeedback({
         type: 'error',
