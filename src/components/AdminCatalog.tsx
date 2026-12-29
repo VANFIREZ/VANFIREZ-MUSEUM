@@ -11,6 +11,7 @@ import {
 import {
   AlertCircle,
   ArrowLeft,
+  BarChart3,
   CheckCircle2,
   Download,
   Edit3,
@@ -18,6 +19,7 @@ import {
   Eye,
   EyeOff,
   FileCheck2,
+  FileText,
   Lock,
   LogOut,
   Mail,
@@ -25,7 +27,10 @@ import {
   ReceiptText,
   RefreshCw,
   ShieldCheck,
+  Star,
+  Tag,
   Trash2,
+  Truck,
   UserPlus,
   Users,
 } from 'lucide-react';
@@ -51,15 +56,23 @@ import type {
   ValidatedDeliveryFile,
   ValidatedProductPayload,
 } from '../lib/productValidation';
+import { DEFAULT_STORE_POLICIES } from '../lib/defaultPolicies';
 import type {
   AdminMember,
   Product,
   ProductDeliveryFile,
+  StorePolicies,
 } from '../types/store';
+import { AdminAnalyticsTab } from './AdminAnalyticsTab';
 import { AdminCustomersTab } from './AdminCustomersTab';
+import { AdminDeliveryTab } from './AdminDeliveryTab';
+import { AdminDiscountsTab } from './AdminDiscountsTab';
 import { AdminOrdersTab } from './AdminOrdersTab';
+import { AdminPoliciesTab } from './AdminPoliciesTab';
 import { AdminProductModal } from './AdminProductModal';
+import { AdminReviewsTab } from './AdminReviewsTab';
 import { ProductVisual } from './ProductVisual';
+import { TermsModal } from './TermsModal';
 
 interface AdminCatalogProps {
   user: User | null;
@@ -67,6 +80,7 @@ interface AdminCatalogProps {
   isAdmin: boolean;
   isSuperAdmin: boolean;
   checkingAccess: boolean;
+  policies?: StorePolicies;
   onBackToStorefront: () => void;
   onCatalogMutated: () => Promise<void>;
   pendingEmailLink?: boolean;
@@ -74,7 +88,16 @@ interface AdminCatalogProps {
   onEmailLinkResolved?: () => void;
 }
 
-type AdminTab = 'products' | 'orders' | 'customers' | 'admins';
+type AdminTab =
+  | 'products'
+  | 'discounts'
+  | 'delivery'
+  | 'reviews'
+  | 'policies'
+  | 'orders'
+  | 'analytics'
+  | 'customers'
+  | 'admins';
 
 const EMAIL_SIGNIN_STORAGE_KEY = 'vanfirez_email_signin_v1';
 
@@ -84,6 +107,7 @@ export function AdminCatalog({
   isAdmin,
   isSuperAdmin,
   checkingAccess,
+  policies = DEFAULT_STORE_POLICIES,
   onBackToStorefront,
   onCatalogMutated,
   pendingEmailLink = false,
@@ -109,6 +133,8 @@ export function AdminCatalog({
   const [sendingLink, setSendingLink] = useState(false);
   const [emailLinkSentTo, setEmailLinkSentTo] = useState<string | null>(null);
   const [completingLink, setCompletingLink] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [showTermsModal, setShowTermsModal] = useState(false);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
@@ -134,8 +160,20 @@ export function AdminCatalog({
       if (user) {
         // Keep the server-encrypted vault aligned for automatic post-payment email delivery
         for (const [pid, f] of Object.entries(filesMap)) {
-          if (f?.deliveryUrl && f.deliveryUrl.startsWith('https://')) {
-            void syncEncryptedProductVault(pid, f, user);
+          const hasPrimary = Boolean(f?.deliveryUrl && f.deliveryUrl.startsWith('https://'));
+          const hasSecondary = Boolean(f?.secondaryUrl && f.secondaryUrl.startsWith('https://'));
+          if (f && (hasPrimary || hasSecondary)) {
+            void syncEncryptedProductVault(
+              pid,
+              {
+                deliveryUrl: f.deliveryUrl,
+                fileLabel: f.fileLabel,
+                deliveryNote: f.deliveryNote,
+                secondaryUrl: f.secondaryUrl ?? '',
+                secondaryLabel: f.secondaryLabel ?? '',
+              },
+              user
+            );
           }
         }
       }
@@ -178,12 +216,15 @@ export function AdminCatalog({
     const byUrl = new Map<string, { id: string; name: string }[]>();
 
     for (const p of products) {
-      const url = (productFiles[p.id]?.deliveryUrl || '').trim();
-      if (!url) continue;
-      owners.push({ url, productId: p.id, productName: p.name });
-      const list = byUrl.get(url) ?? [];
-      list.push({ id: p.id, name: p.name });
-      byUrl.set(url, list);
+      const primaryUrl = (productFiles[p.id]?.deliveryUrl || '').trim();
+      const secondaryUrl = (productFiles[p.id]?.secondaryUrl || '').trim();
+      const urls = new Set([primaryUrl, secondaryUrl].filter(Boolean));
+      for (const url of urls) {
+        owners.push({ url, productId: p.id, productName: p.name });
+        const list = byUrl.get(url) ?? [];
+        list.push({ id: p.id, name: p.name });
+        byUrl.set(url, list);
+      }
     }
 
     const dupes: Record<string, string[]> = {};
@@ -268,6 +309,10 @@ export function AdminCatalog({
 
   const handleSendEmailLink = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!termsAccepted) {
+      setAuthError('Please agree to the Terms & Conditions before signing in.');
+      return;
+    }
     const trimmed = emailInput.trim().toLowerCase();
     if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
       setAuthError('Please enter a valid email address.');
@@ -298,6 +343,10 @@ export function AdminCatalog({
 
   const handleCompleteEmailLink = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!termsAccepted) {
+      setAuthError('Please agree to the Terms & Conditions before signing in.');
+      return;
+    }
     const trimmed = emailInput.trim().toLowerCase();
     if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
       setAuthError('Please enter the exact email address you requested the link for.');
@@ -321,6 +370,10 @@ export function AdminCatalog({
   };
 
   const handleSignIn = async () => {
+    if (!termsAccepted) {
+      setAuthError('Please agree to the Terms & Conditions before signing in.');
+      return;
+    }
     setAuthError(null);
     setSigningIn(true);
     try {
@@ -333,6 +386,10 @@ export function AdminCatalog({
   };
 
   const handleRedirectSignIn = async () => {
+    if (!termsAccepted) {
+      setAuthError('Please agree to the Terms & Conditions before signing in.');
+      return;
+    }
     setAuthError(null);
     setSigningIn(true);
     try {
@@ -368,9 +425,19 @@ export function AdminCatalog({
         text: `Added "${payload.name}" to the live catalog.`,
       });
     }
-    if (deliveryFile && (deliveryFile.deliveryUrl || deliveryFile.fileLabel || deliveryFile.deliveryNote)) {
+    if (
+      deliveryFile &&
+      (deliveryFile.deliveryUrl ||
+        deliveryFile.secondaryUrl ||
+        deliveryFile.fileLabel ||
+        deliveryFile.secondaryLabel ||
+        deliveryFile.deliveryNote)
+    ) {
       await upsertProductFile(productId, deliveryFile, user.uid);
-      if (deliveryFile.deliveryUrl && deliveryFile.deliveryUrl.startsWith('https://')) {
+      const hasAnyHttps =
+        (deliveryFile.deliveryUrl && deliveryFile.deliveryUrl.startsWith('https://')) ||
+        (deliveryFile.secondaryUrl && deliveryFile.secondaryUrl.startsWith('https://'));
+      if (hasAnyHttps) {
         await syncEncryptedProductVault(productId, deliveryFile, user);
       } else {
         await deleteProductVaultEntry(productId);
@@ -395,6 +462,11 @@ export function AdminCatalog({
         price: product.price,
         imageUrl: product.image ?? '',
         imageAlt: product.imageAlt,
+        galleryUrls: product.galleryUrls ?? [],
+        previewUrl: product.previewUrl ?? '',
+        previewLabel: product.previewLabel ?? '',
+        stockQty: product.stockQty ?? -1,
+        weightKg: product.weightKg ?? 0,
         shortDescription: product.shortDescription,
         curatorialNote: product.curatorialNote,
         format: product.specs.format,
@@ -599,8 +671,8 @@ export function AdminCatalog({
               </div>
               <button
                 type="submit"
-                disabled={completingLink}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-cta px-5 py-3 text-sm font-semibold text-cta-ink transition-colors hover:bg-cta-hover disabled:opacity-50 cursor-pointer"
+                disabled={completingLink || !termsAccepted}
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-cta px-5 py-3 text-sm font-semibold text-cta-ink transition-colors hover:bg-cta-hover disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
               >
                 <Mail className="h-4 w-4" aria-hidden="true" />
                 <span>
@@ -630,8 +702,8 @@ export function AdminCatalog({
               </div>
               <button
                 type="submit"
-                disabled={sendingLink || signingIn}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-cta px-5 py-3 text-sm font-semibold text-cta-ink transition-colors hover:bg-cta-hover disabled:opacity-50 cursor-pointer"
+                disabled={sendingLink || signingIn || !termsAccepted}
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-cta px-5 py-3 text-sm font-semibold text-cta-ink transition-colors hover:bg-cta-hover disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
               >
                 <Mail className="h-4 w-4" aria-hidden="true" />
                 <span>
@@ -643,6 +715,36 @@ export function AdminCatalog({
             </form>
           )}
 
+          <label
+            htmlFor="admin-login-terms"
+            className="mt-4 flex items-start gap-2.5 rounded-md border border-frame bg-panel-alt px-3.5 py-2.5 text-xs leading-relaxed text-fg-muted cursor-pointer"
+          >
+            <input
+              id="admin-login-terms"
+              type="checkbox"
+              checked={termsAccepted}
+              onChange={(e) => {
+                setTermsAccepted(e.target.checked);
+                if (e.target.checked) setAuthError(null);
+              }}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-[#d4af5a] cursor-pointer"
+            />
+            <span>
+              I have read and agree to the{' '}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setShowTermsModal(true);
+                }}
+                className="font-semibold text-accent-gold underline underline-offset-2 hover:text-fg cursor-pointer"
+              >
+                Terms &amp; Conditions
+              </button>{' '}
+              of VANFIREZ MUSEUM.
+            </span>
+          </label>
+
           <div className="my-5 flex items-center gap-3 text-[11px] font-mono uppercase tracking-widest text-fg-muted">
             <span className="h-px flex-1 bg-frame" aria-hidden="true" />
             <span>or</span>
@@ -652,17 +754,17 @@ export function AdminCatalog({
           <div className="flex flex-col gap-2.5">
             <button
               type="button"
-              disabled={signingIn || sendingLink}
+              disabled={signingIn || sendingLink || !termsAccepted}
               onClick={handleSignIn}
-              className="min-h-[42px] w-full rounded-md border border-accent-gold/60 bg-panel px-4 py-2.5 text-xs font-semibold text-fg transition-colors hover:border-accent-gold hover:text-accent-gold disabled:opacity-50 cursor-pointer"
+              className="min-h-[42px] w-full rounded-md border border-accent-gold/60 bg-panel px-4 py-2.5 text-xs font-semibold text-fg transition-colors hover:border-accent-gold hover:text-accent-gold disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
             >
               {signingIn ? 'Opening Google Sign-In...' : 'Sign in with Google'}
             </button>
             <button
               type="button"
-              disabled={signingIn || sendingLink}
+              disabled={signingIn || sendingLink || !termsAccepted}
               onClick={() => void handleRedirectSignIn()}
-              className="min-h-[40px] w-full rounded-md border border-frame bg-panel-alt px-4 py-2 text-xs font-medium text-fg-muted transition-colors hover:border-accent-gold hover:text-fg disabled:opacity-50 cursor-pointer"
+              className="min-h-[40px] w-full rounded-md border border-frame bg-panel-alt px-4 py-2 text-xs font-medium text-fg-muted transition-colors hover:border-accent-gold hover:text-fg disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
             >
               Google Sign-In without pop-up (Redirect)
             </button>
@@ -676,6 +778,16 @@ export function AdminCatalog({
             </button>
           </div>
         </div>
+
+        <TermsModal
+          isOpen={showTermsModal}
+          policies={policies}
+          onClose={() => setShowTermsModal(false)}
+          onAccept={() => {
+            setTermsAccepted(true);
+            setAuthError(null);
+          }}
+        />
       </section>
     );
   }
@@ -828,6 +940,62 @@ export function AdminCatalog({
           <button
             type="button"
             role="tab"
+            aria-selected={activeTab === 'discounts'}
+            onClick={() => setActiveTab('discounts')}
+            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-4 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              activeTab === 'discounts'
+                ? 'bg-cta text-cta-ink'
+                : 'text-fg-muted hover:text-fg'
+            }`}
+          >
+            <Tag className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Discounts</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'delivery'}
+            onClick={() => setActiveTab('delivery')}
+            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-4 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              activeTab === 'delivery'
+                ? 'bg-cta text-cta-ink'
+                : 'text-fg-muted hover:text-fg'
+            }`}
+          >
+            <Truck className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Delivery</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'reviews'}
+            onClick={() => setActiveTab('reviews')}
+            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-4 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              activeTab === 'reviews'
+                ? 'bg-cta text-cta-ink'
+                : 'text-fg-muted hover:text-fg'
+            }`}
+          >
+            <Star className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Reviews</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'policies'}
+            onClick={() => setActiveTab('policies')}
+            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-4 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              activeTab === 'policies'
+                ? 'bg-cta text-cta-ink'
+                : 'text-fg-muted hover:text-fg'
+            }`}
+          >
+            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Policies</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={activeTab === 'orders'}
             onClick={() => setActiveTab('orders')}
             className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-4 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
@@ -838,6 +1006,20 @@ export function AdminCatalog({
           >
             <ReceiptText className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Transactions</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'analytics'}
+            onClick={() => setActiveTab('analytics')}
+            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-4 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              activeTab === 'analytics'
+                ? 'bg-cta text-cta-ink'
+                : 'text-fg-muted hover:text-fg'
+            }`}
+          >
+            <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Analytics</span>
           </button>
           <button
             type="button"
@@ -1007,13 +1189,14 @@ export function AdminCatalog({
                                 {product.fulfillment === 'digital' && (() => {
                                   const attached = productFiles[product.id];
                                   const deliveryUrl = attached?.deliveryUrl || '';
+                                  const secondaryUrl = attached?.secondaryUrl || '';
                                   const sharedWith = duplicateFileMatches[product.id] ?? [];
                                   return (
                                     <div className="mt-1 space-y-1">
                                       <div className="flex flex-wrap items-center gap-2 text-[11px]">
                                         <span
                                           className={`inline-flex items-center gap-1 font-medium ${
-                                            deliveryUrl
+                                            deliveryUrl || secondaryUrl
                                               ? sharedWith.length > 0
                                                 ? 'text-amber-500'
                                                 : 'text-accent-gold'
@@ -1028,7 +1211,10 @@ export function AdminCatalog({
                                             {deliveryUrl
                                               ? attached?.fileLabel ||
                                                 formatShortFilePreview(deliveryUrl)
-                                              : 'No file link yet'}
+                                              : secondaryUrl
+                                                ? attached?.secondaryLabel ||
+                                                  formatShortFilePreview(secondaryUrl)
+                                                : 'No file link yet'}
                                           </span>
                                         </span>
                                         {deliveryUrl && (
@@ -1043,6 +1229,26 @@ export function AdminCatalog({
                                           </a>
                                         )}
                                       </div>
+                                      {deliveryUrl && secondaryUrl && (
+                                        <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                                          <span className="inline-flex items-center gap-1 font-medium text-accent-gold">
+                                            <FileCheck2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                            <span>
+                                              {attached?.secondaryLabel ||
+                                                formatShortFilePreview(secondaryUrl)}
+                                            </span>
+                                          </span>
+                                          <a
+                                            href={secondaryUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-flex items-center gap-0.5 text-accent-blue hover:text-fg"
+                                          >
+                                            <span>Test</span>
+                                            <ExternalLink className="h-2.5 w-2.5" aria-hidden="true" />
+                                          </a>
+                                        </div>
+                                      )}
                                     {sharedWith.length > 0 && (
                                       <p className="text-[11px] font-medium text-amber-500">
                                         Same link as: {sharedWith.join(', ')}
@@ -1145,12 +1351,29 @@ export function AdminCatalog({
             </div>
           )}
         </div>
+      ) : activeTab === 'discounts' ? (
+        <AdminDiscountsTab
+          user={user}
+          products={products}
+          onDiscountsChanged={onCatalogMutated}
+        />
+      ) : activeTab === 'delivery' ? (
+        <AdminDeliveryTab
+          user={user}
+          onSettingsChanged={onCatalogMutated}
+        />
+      ) : activeTab === 'reviews' ? (
+        <AdminReviewsTab onReviewsChanged={onCatalogMutated} />
+      ) : activeTab === 'policies' ? (
+        <AdminPoliciesTab user={user} onPoliciesChanged={onCatalogMutated} />
       ) : activeTab === 'orders' ? (
         <AdminOrdersTab
           user={user}
           products={products}
           productFiles={productFiles}
         />
+      ) : activeTab === 'analytics' ? (
+        <AdminAnalyticsTab user={user} products={products} />
       ) : activeTab === 'customers' ? (
         <AdminCustomersTab user={user} />
       ) : (

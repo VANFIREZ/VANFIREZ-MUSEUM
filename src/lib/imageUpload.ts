@@ -50,7 +50,8 @@ function loadImageElement(file: File): Promise<{
 }
 
 export async function compressDeviceImage(
-  file: File
+  file: File,
+  maxDataUrlLength: number = MAX_DATA_URL_LENGTH
 ): Promise<CompressedUploadResult> {
   if (!ALLOWED_INPUT_TYPES.has(file.type)) {
     throw new Error('Please choose a JPG, PNG, WebP, or AVIF image from your device.');
@@ -65,8 +66,9 @@ export async function compressDeviceImage(
     let targetW = loaded.width;
     let targetH = loaded.height;
     const longestSide = Math.max(targetW, targetH);
-    if (longestSide > MAX_DIMENSION) {
-      const scale = MAX_DIMENSION / longestSide;
+    const maxDim = maxDataUrlLength < MAX_DATA_URL_LENGTH ? 720 : MAX_DIMENSION;
+    if (longestSide > maxDim) {
+      const scale = maxDim / longestSide;
       targetW = Math.max(1, Math.round(targetW * scale));
       targetH = Math.max(1, Math.round(targetH * scale));
     }
@@ -95,6 +97,7 @@ export async function compressDeviceImage(
       { scale: 0.85, quality: 0.68 },
       { scale: 0.7, quality: 0.62 },
       { scale: 0.55, quality: 0.56 },
+      { scale: 0.45, quality: 0.5 },
     ];
 
     for (const mime of ['image/webp', 'image/jpeg'] as const) {
@@ -104,7 +107,7 @@ export async function compressDeviceImage(
         const dataUrl = encodeAt(w, h, mime, step.quality);
         if (
           dataUrl.startsWith(`data:${mime};base64,`) &&
-          dataUrl.length <= MAX_DATA_URL_LENGTH
+          dataUrl.length <= maxDataUrlLength
         ) {
           const approxBytes = Math.round((dataUrl.length * 3) / 4);
           return {

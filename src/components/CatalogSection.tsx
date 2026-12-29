@@ -1,7 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Search, Plus, ArrowUpRight, ChevronDown } from 'lucide-react';
+import { Search, Plus, ArrowUpRight, ChevronDown, Heart, Star, Tag } from 'lucide-react';
+import { useCurrency } from '../contexts/CurrencyContext';
+import { useWishlist } from '../contexts/WishlistContext';
 import { CATEGORIES, formatNaira } from '../data/catalog';
-import type { Product, ProductCategory } from '../types/store';
+import {
+  formatDiscountBadge,
+  formatDiscountScopeLabel,
+  resolveDiscountedPrice,
+} from '../lib/pricing';
+import type {
+  DiscountRule,
+  Product,
+  ProductCategory,
+  ProductReview,
+} from '../types/store';
 import { ProductVisual } from './ProductVisual';
 import { Reveal } from './Reveal';
 
@@ -10,6 +22,8 @@ const PAGE_SIZE = 12;
 
 interface CatalogSectionProps {
   products: Product[];
+  discounts?: DiscountRule[];
+  reviews?: ProductReview[];
   loading?: boolean;
   onSelectProduct: (product: Product) => void;
   onQuickAdd: (product: Product) => void;
@@ -17,15 +31,40 @@ interface CatalogSectionProps {
 
 export function CatalogSection({
   products,
+  discounts = [],
+  reviews = [],
   loading = false,
   onSelectProduct,
   onQuickAdd,
 }: CatalogSectionProps) {
+  const { formatPrice, isConverted, currency } = useCurrency();
+  const { isSaved, toggleSaved } = useWishlist();
   const [activeCategory, setActiveCategory] = useState<'All' | ProductCategory>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('featured');
   const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
+
+  const bannerDiscounts = useMemo(
+    () => discounts.filter((d) => d.active && d.showBanner),
+    [discounts]
+  );
+
+  const ratingsByProduct = useMemo(() => {
+    const sums = new Map<string, { total: number; count: number }>();
+    for (const rev of reviews) {
+      if (rev.status !== 'approved') continue;
+      const cur = sums.get(rev.productId) ?? { total: 0, count: 0 };
+      cur.total += rev.rating;
+      cur.count += 1;
+      sums.set(rev.productId, cur);
+    }
+    const result: Record<string, { avg: number; count: number }> = {};
+    for (const [pid, { total, count }] of sums.entries()) {
+      result[pid] = { avg: total / count, count };
+    }
+    return result;
+  }, [reviews]);
 
   useEffect(() => {
     setVisibleLimit(PAGE_SIZE);
@@ -45,13 +84,21 @@ export function CatalogSection({
     });
 
     if (sortBy === 'low') {
-      return [...filtered].sort((a, b) => a.price - b.price);
+      return [...filtered].sort(
+        (a, b) =>
+          resolveDiscountedPrice(a.price, a, discounts).finalPrice -
+          resolveDiscountedPrice(b.price, b, discounts).finalPrice
+      );
     }
     if (sortBy === 'high') {
-      return [...filtered].sort((a, b) => b.price - a.price);
+      return [...filtered].sort(
+        (a, b) =>
+          resolveDiscountedPrice(b.price, b, discounts).finalPrice -
+          resolveDiscountedPrice(a.price, a, discounts).finalPrice
+      );
     }
     return filtered;
-  }, [products, activeCategory, searchQuery, sortBy]);
+  }, [products, activeCategory, searchQuery, sortBy, discounts]);
 
   const paginatedProducts = useMemo(
     () => visibleProducts.slice(0, visibleLimit),
@@ -90,6 +137,45 @@ export function CatalogSection({
             </p>
           </div>
         </Reveal>
+
+        {bannerDiscounts.length > 0 && (
+          <Reveal delayMs={40}>
+            <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
+              {bannerDiscounts.map((rule) => (
+                <div
+                  key={rule.id}
+                  className="flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-accent-gold bg-panel p-5 shadow-md"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Tag className="h-4 w-4 text-accent-gold" aria-hidden="true" />
+                      <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-accent-gold">
+                        Limited Offer
+                      </span>
+                    </div>
+                    <h3 className="mt-1 font-serif text-2xl font-bold text-fg">
+                      {rule.label}
+                    </h3>
+                    {rule.note && (
+                      <p className="mt-0.5 text-xs text-fg-muted">{rule.note}</p>
+                    )}
+                    <p className="mt-1.5 text-xs font-medium text-fg-muted">
+                      On:{' '}
+                      <strong className="text-fg">
+                        {formatDiscountScopeLabel(rule, products)}
+                      </strong>
+                    </p>
+                  </div>
+                  <div className="shrink-0 rounded-lg bg-accent-gold px-4 py-2.5 text-center text-[#0b1c36]">
+                    <p className="text-2xl font-extrabold leading-none tracking-tight tabular-nums">
+                      {formatDiscountBadge(rule)}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Reveal>
+        )}
 
         <Reveal delayMs={60}>
           <div
@@ -176,6 +262,13 @@ export function CatalogSection({
           <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
             {paginatedProducts.map((product, index) => {
               const wasAdded = justAddedId === product.id;
+              const pricing = resolveDiscountedPrice(product.price, product, discounts);
+              const hasBonusEdition = product.variants.some((v) => v.priceDelta > 0);
+              const stockQty =
+                typeof product.stockQty === 'number' ? product.stockQty : -1;
+              const isSoldOut = stockQty === 0;
+              const isLowStock = stockQty >= 1 && stockQty <= 5;
+              const ratingSummary = ratingsByProduct[product.id];
               return (
                 <Reveal key={product.id} delayMs={Math.min((index % PAGE_SIZE) * 50, 240)}>
                   <article className="group relative flex h-full flex-col overflow-hidden rounded-lg border border-frame bg-panel transition-all duration-300 ease-out hover:-translate-y-1 hover:border-accent-gold hover:shadow-xl">
@@ -183,6 +276,44 @@ export function CatalogSection({
                       aria-hidden="true"
                       className="h-[2px] w-full bg-transparent transition-all duration-300 group-hover:bg-gradient-to-r group-hover:from-accent-gold group-hover:to-accent-blue"
                     />
+
+                    {isSoldOut ? (
+                      <div className="absolute left-3 top-3 z-10 rounded-md bg-red-700 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-white shadow-md">
+                        Sold Out
+                      </div>
+                    ) : pricing.savings > 0 ? (
+                      <div className="absolute left-3 top-3 z-10 rounded-md bg-accent-gold px-2.5 py-1 text-[11px] font-extrabold tracking-wide text-[#0b1c36] shadow-md tabular-nums">
+                        {pricing.badgeLabel}
+                      </div>
+                    ) : null}
+
+                    <div className="absolute right-3 top-3 z-10 flex flex-col items-end gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => toggleSaved(product.id)}
+                        aria-label={
+                          isSaved(product.id)
+                            ? `Remove ${product.name} from wishlist`
+                            : `Save ${product.name} to wishlist`
+                        }
+                        title={isSaved(product.id) ? 'Saved in wishlist' : 'Save for later'}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-frame/80 bg-canvas/85 text-fg shadow-md backdrop-blur-xs transition-colors hover:border-accent-gold cursor-pointer"
+                      >
+                        <Heart
+                          className={`h-4 w-4 ${
+                            isSaved(product.id)
+                              ? 'fill-[#d4af5a] text-[#d4af5a]'
+                              : 'text-fg'
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+                      {!isSoldOut && isLowStock && (
+                        <div className="rounded-md border border-amber-500/70 bg-amber-950/90 px-2.5 py-1 text-[11px] font-bold text-amber-200 shadow-md tabular-nums">
+                          Only {stockQty} left
+                        </div>
+                      )}
+                    </div>
 
                     <button
                       type="button"
@@ -216,33 +347,78 @@ export function CatalogSection({
                         />
                       </button>
 
-                      <p className="mt-2 pb-5 text-sm leading-relaxed text-fg-muted">
+                      <p className="mt-2 pb-4 text-sm leading-relaxed text-fg-muted">
                         {product.shortDescription}
                       </p>
+
+                      {ratingSummary && ratingSummary.count > 0 && (
+                        <div className="mb-4 flex items-center gap-1.5 text-xs">
+                          <Star
+                            className="h-3.5 w-3.5 fill-[#d4af5a] text-[#d4af5a]"
+                            aria-hidden="true"
+                          />
+                          <span className="font-bold text-fg tabular-nums">
+                            {ratingSummary.avg.toFixed(1)}
+                          </span>
+                          <span className="text-fg-muted tabular-nums">
+                            ({ratingSummary.count}{' '}
+                            {ratingSummary.count === 1 ? 'review' : 'reviews'})
+                          </span>
+                        </div>
+                      )}
 
                       <div className="mt-auto flex items-center justify-between gap-4 border-t border-frame pt-4">
                         <div>
                           <span className="block text-[11px] text-fg-muted">
                             {product.fulfillment === 'physical'
                               ? 'Physical dispatch'
-                              : 'Digital access'}
+                              : hasBonusEdition
+                                ? 'Digital · +bonus edition'
+                                : 'Digital access'}
                           </span>
-                          <span className="text-base font-semibold text-fg tabular-nums">
-                            {formatNaira(product.price)}
-                          </span>
+                          {pricing.savings > 0 ? (
+                            <div className="flex flex-wrap items-baseline gap-2">
+                              <span className="text-lg font-extrabold text-accent-gold tabular-nums">
+                                {formatPrice(pricing.finalPrice)}
+                              </span>
+                              <span className="text-xs text-fg-muted line-through tabular-nums">
+                                {formatPrice(pricing.regularPrice)}
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="text-base font-bold text-fg tabular-nums">
+                              {formatPrice(product.price)}
+                            </span>
+                          )}
+                          {isConverted && (
+                            <span className="block text-[10px] text-fg-muted tabular-nums">
+                              Est. {currency} · {formatNaira(pricing.finalPrice)}
+                            </span>
+                          )}
                         </div>
 
                         <button
                           type="button"
+                          disabled={isSoldOut}
                           onClick={() => handleQuickAdd(product)}
-                          className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-md px-4 py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue ${
-                            wasAdded
-                              ? 'bg-accent-blue text-white'
-                              : 'bg-cta text-cta-ink hover:bg-cta-hover'
+                          className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-md px-4 py-2 text-xs font-semibold transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue ${
+                            isSoldOut
+                              ? 'border border-frame bg-panel-alt text-fg-muted cursor-not-allowed'
+                              : wasAdded
+                                ? 'bg-accent-blue text-white active:scale-[0.97] cursor-pointer'
+                                : 'bg-cta text-cta-ink hover:bg-cta-hover active:scale-[0.97] cursor-pointer'
                           }`}
                         >
-                          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>{wasAdded ? 'Added' : 'Add to Bag'}</span>
+                          {!isSoldOut && (
+                            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                          <span>
+                            {isSoldOut
+                              ? 'Sold Out'
+                              : wasAdded
+                                ? 'Added'
+                                : 'Add to Bag'}
+                          </span>
                         </button>
                       </div>
                     </div>

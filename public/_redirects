@@ -7,4 +7,7 @@
 /api/admin/encrypt-delivery /.netlify/functions/admin-encrypt-delivery 200
 /api/orders/my-history      /.netlify/functions/orders-my-history      200
 /api/orders/resend-email    /.netlify/functions/orders-resend-email    200
+/api/promo/validate         /.netlify/functions/promo-validate         200
+/api/orders/shipping-update /.netlify/functions/orders-shipping-update 200
+/api/reviews/verify-purchase /.netlify/functions/reviews-verify-purchase 200
 /*                          /index.html                                200

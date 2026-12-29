@@ -62,10 +62,14 @@ function decryptVaultDoc(fields) {
     const parsed = JSON.parse(decrypted);
     const url = typeof parsed?.deliveryUrl === 'string' ? parsed.deliveryUrl.trim() : '';
     if (!url || !url.startsWith('https://')) return null;
+    const rawSecondary = typeof parsed?.secondaryUrl === 'string' ? parsed.secondaryUrl.trim() : '';
+    const secondaryUrl = rawSecondary.startsWith('https://') ? rawSecondary : '';
     return {
       deliveryUrl: url,
       fileLabel: typeof parsed?.fileLabel === 'string' ? parsed.fileLabel.trim() : '',
       deliveryNote: typeof parsed?.deliveryNote === 'string' ? parsed.deliveryNote.trim() : '',
+      secondaryUrl,
+      secondaryLabel: typeof parsed?.secondaryLabel === 'string' ? parsed.secondaryLabel.trim() : '',
     };
   } catch {
     return null;
@@ -271,21 +275,47 @@ export async function handler(event) {
     });
 
     const orders = await Promise.all(
-      ownedPaid.map(async (tx) => ({
-        id: String(tx.id ?? ''),
-        txRef: String(tx.tx_ref ?? ''),
-        flwRef: String(tx.flw_ref ?? ''),
-        amount: Number(tx.amount ?? 0),
-        currency: String(tx.currency ?? 'NGN'),
-        createdAt: String(tx.created_at ?? ''),
-        deliveryMethod: String(tx.meta?.delivery_method ?? 'Digital delivery'),
-        address: String(tx.meta?.address ?? ''),
-        itemsSummary: String(tx.meta?.items_summary ?? ''),
-        customerName: String(tx.customer?.name ?? 'Customer'),
-        customerEmail: String(tx.customer?.email ?? authCheck.email),
-        customerPhone: String(tx.customer?.phone_number ?? ''),
-        digitalFiles: await resolveFilesForTx(fb, tx, catalog),
-      }))
+      ownedPaid.map(async (tx) => {
+        const pidSet = new Set();
+        if (typeof tx.meta?.items_spec === 'string' && tx.meta.items_spec) {
+          try {
+            const parsed = JSON.parse(tx.meta.items_spec);
+            if (Array.isArray(parsed)) {
+              for (const s of parsed) {
+                if (typeof s?.p === 'string' && SAFE_DOC_ID_REGEX.test(s.p)) {
+                  pidSet.add(s.p);
+                }
+              }
+            }
+          } catch {
+            // Fallback below
+          }
+        }
+        const summaryLower = String(tx.meta?.items_summary ?? '').toLowerCase();
+        if (summaryLower) {
+          for (const c of catalog) {
+            if (summaryLower.includes(c.name.toLowerCase())) {
+              pidSet.add(c.id);
+            }
+          }
+        }
+        return {
+          id: String(tx.id ?? ''),
+          txRef: String(tx.tx_ref ?? ''),
+          flwRef: String(tx.flw_ref ?? ''),
+          amount: Number(tx.amount ?? 0),
+          currency: String(tx.currency ?? 'NGN'),
+          createdAt: String(tx.created_at ?? ''),
+          deliveryMethod: String(tx.meta?.delivery_method ?? 'Digital delivery'),
+          address: String(tx.meta?.address ?? ''),
+          itemsSummary: String(tx.meta?.items_summary ?? ''),
+          customerName: String(tx.customer?.name ?? 'Customer'),
+          customerEmail: String(tx.customer?.email ?? authCheck.email),
+          customerPhone: String(tx.customer?.phone_number ?? ''),
+          productIds: [...pidSet],
+          digitalFiles: await resolveFilesForTx(fb, tx, catalog),
+        };
+      })
     );
 
     return jsonResponse({

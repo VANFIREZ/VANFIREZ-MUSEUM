@@ -48,6 +48,29 @@
           "description": "Accessible description of the product visual.",
           "maxLength": 240
         },
+        "galleryUrls": {
+          "type": "array",
+          "description": "Optional list (max 4) of additional gallery image HTTPS URLs or compressed data URIs."
+        },
+        "previewUrl": {
+          "type": "string",
+          "description": "Optional public HTTPS sample chapter / Look Inside preview URL.",
+          "maxLength": 2000,
+          "pattern": "^($|https://[^\\s]+$)"
+        },
+        "previewLabel": {
+          "type": "string",
+          "description": "Optional button label for the Look Inside preview link.",
+          "maxLength": 80
+        },
+        "stockQty": {
+          "type": "number",
+          "description": "Optional stock counter (-1 = unlimited, 0 = Sold Out, 1..100000 = units remaining)."
+        },
+        "weightKg": {
+          "type": "number",
+          "description": "Optional shipping weight in kilograms (0..1000) used to calculate extra weight delivery fees."
+        },
         "shortDescription": {
           "type": "string",
           "description": "Concise card summary shown in the storefront grid.",
@@ -185,6 +208,17 @@
           "description": "Optional buyer instructions included when delivering the digital file.",
           "maxLength": 1000
         },
+        "secondaryUrl": {
+          "type": "string",
+          "description": "Optional second private HTTPS URL for an alternate format such as EPUB or bonus file.",
+          "maxLength": 2000,
+          "pattern": "^($|https://[^\\s]+$)"
+        },
+        "secondaryLabel": {
+          "type": "string",
+          "description": "Optional label for the second file such as EPUB Edition.",
+          "maxLength": 160
+        },
         "updatedBy": {
           "type": "string",
           "description": "UID of the admin who last updated this delivery file.",
@@ -233,13 +267,28 @@
         },
         "fulfillmentStatus": {
           "type": "string",
-          "description": "Whether the product has been delivered to the buyer.",
-          "enum": ["pending", "delivered"]
+          "description": "Current fulfillment stage for the order.",
+          "enum": ["pending", "packed", "shipped", "delivered"]
         },
         "deliveryNote": {
           "type": "string",
           "description": "Optional admin note describing how/when the order was fulfilled.",
           "maxLength": 500
+        },
+        "courierName": {
+          "type": "string",
+          "description": "Optional courier or dispatch service name.",
+          "maxLength": 80
+        },
+        "trackingCode": {
+          "type": "string",
+          "description": "Optional shipment tracking code.",
+          "maxLength": 100
+        },
+        "riderPhone": {
+          "type": "string",
+          "description": "Optional dispatch rider phone number.",
+          "maxLength": 32
         },
         "paidAt": {
           "type": "string",
@@ -250,6 +299,16 @@
           "type": "string",
           "description": "Optional concise summary of purchased items saved with the permanent sales record.",
           "maxLength": 400
+        },
+        "deliveryZone": {
+          "type": "string",
+          "description": "Optional delivery zone (enugu, nigeria, outside_africa) for analytics.",
+          "maxLength": 32
+        },
+        "promoCode": {
+          "type": "string",
+          "description": "Optional uppercase promo code applied on the order for analytics and usage tracking.",
+          "maxLength": 32
         },
         "updatedBy": {
           "type": "string",
@@ -311,6 +370,256 @@
         }
       },
       "required": ["ciphertext", "iv", "tag", "updatedBy", "updatedAt"]
+    },
+    "Discount": {
+      "title": "Discount",
+      "description": "Optional storefront discount rule (percentage off or fixed sale price) applied to all, grouped, or selected products.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "Bold promotional headline shown on discount panels.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional short subtitle describing the offer.",
+          "maxLength": 240
+        },
+        "discountType": {
+          "type": "string",
+          "description": "Whether the discount takes a percentage off or sets a fixed NGN price.",
+          "enum": ["percentage", "fixed_price"]
+        },
+        "value": {
+          "type": "number",
+          "description": "Percentage (1-99) when percentage, or fixed sale price in NGN when fixed_price."
+        },
+        "scope": {
+          "type": "string",
+          "description": "Which products receive the discount.",
+          "enum": ["all", "group", "selected"]
+        },
+        "targetGroup": {
+          "type": "string",
+          "description": "Group key when scope is group (digital, physical, or category name).",
+          "enum": ["", "digital", "physical", "Digital Products", "Education", "Technology", "Physical Products"]
+        },
+        "productIds": {
+          "type": "array",
+          "description": "Selected product document IDs (max 100) when scope is selected."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "When true, discount is live and publicly readable."
+        },
+        "showBanner": {
+          "type": "boolean",
+          "description": "When true, displays a bold promotional panel above the catalog."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the admin who last updated this discount.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when this discount was last updated."
+        }
+      },
+      "required": [
+        "label",
+        "note",
+        "discountType",
+        "value",
+        "scope",
+        "targetGroup",
+        "productIds",
+        "active",
+        "showBanner",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "DeliverySettings": {
+      "title": "DeliverySettings",
+      "description": "Location-based physical product delivery fees editable by store admins.",
+      "type": "object",
+      "properties": {
+        "enuguFee": {
+          "type": "number",
+          "description": "Delivery fee in NGN within Enugu State (0 to 10,000,000)."
+        },
+        "nigeriaFee": {
+          "type": "number",
+          "description": "Delivery fee in NGN within Nigeria outside Enugu State (0 to 10,000,000)."
+        },
+        "outsideAfricaFee": {
+          "type": "number",
+          "description": "International delivery fee in NGN outside Africa (0 to 10,000,000)."
+        },
+        "includedWeightKg": {
+          "type": "number",
+          "description": "Optional base weight in kg covered by the flat delivery fee."
+        },
+        "enuguPerKgFee": {
+          "type": "number",
+          "description": "Optional extra NGN per kg above includedWeightKg within Enugu State."
+        },
+        "nigeriaPerKgFee": {
+          "type": "number",
+          "description": "Optional extra NGN per kg above includedWeightKg within Nigeria."
+        },
+        "outsideAfricaPerKgFee": {
+          "type": "number",
+          "description": "Optional extra NGN per kg above includedWeightKg outside Africa."
+        },
+        "maxWeightKg": {
+          "type": "number",
+          "description": "Optional max total physical weight in kg allowed for online checkout (0 = no limit)."
+        },
+        "usdRate": {
+          "type": "number",
+          "description": "Optional NGN per 1 USD display estimate rate."
+        },
+        "gbpRate": {
+          "type": "number",
+          "description": "Optional NGN per 1 GBP display estimate rate."
+        },
+        "eurRate": {
+          "type": "number",
+          "description": "Optional NGN per 1 EUR display estimate rate."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional shipping note shown to customers at checkout.",
+          "maxLength": 240
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the admin who last updated delivery fees.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when delivery fees were last updated."
+        }
+      },
+      "required": [
+        "enuguFee",
+        "nigeriaFee",
+        "outsideAfricaFee",
+        "note",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "PromoCodeRule": {
+      "title": "PromoCodeRule",
+      "description": "Private promo code or email-restricted discount campaign managed strictly by admins.",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "note": { "type": "string", "maxLength": 240 },
+        "mode": { "type": "string", "enum": ["code_anyone", "email_auto", "code_and_email"] },
+        "code": { "type": "string", "maxLength": 32 },
+        "approvedEmails": { "type": "array", "description": "Deduplicated lowercase email list (max 2000)." },
+        "discountType": { "type": "string", "enum": ["percentage", "fixed_price"] },
+        "value": { "type": "number" },
+        "scope": { "type": "string", "enum": ["all", "group", "selected"] },
+        "targetGroup": {
+          "type": "string",
+          "enum": ["", "digital", "physical", "Digital Products", "Education", "Technology", "Physical Products"]
+        },
+        "productIds": { "type": "array" },
+        "active": { "type": "boolean" },
+        "expiresAt": { "type": "string", "pattern": "^($|\\d{4}-\\d{2}-\\d{2})$" },
+        "maxUses": { "type": "number", "description": "Optional max total redemptions (0 = unlimited)." },
+        "onePerEmail": { "type": "boolean", "description": "When true, each customer email can redeem this code once." },
+        "usedCount": { "type": "number", "description": "Optional synced count of paid orders that used this rule." },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "label", "note", "mode", "code", "approvedEmails",
+        "discountType", "value", "scope", "targetGroup", "productIds",
+        "active", "expiresAt", "updatedBy", "updatedAt"
+      ]
+    },
+    "PromoGrant": {
+      "title": "PromoGrant",
+      "description": "Hashed exact-ID promo grant lookup containing zero email addresses or raw promo codes.",
+      "type": "object",
+      "properties": {
+        "ruleId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "note": { "type": "string", "maxLength": 240 },
+        "mode": { "type": "string", "enum": ["code_anyone", "email_auto", "code_and_email"] },
+        "discountType": { "type": "string", "enum": ["percentage", "fixed_price"] },
+        "value": { "type": "number" },
+        "scope": { "type": "string", "enum": ["all", "group", "selected"] },
+        "targetGroup": {
+          "type": "string",
+          "enum": ["", "digital", "physical", "Digital Products", "Education", "Technology", "Physical Products"]
+        },
+        "productIds": { "type": "array" },
+        "active": { "type": "boolean" },
+        "expiresAt": { "type": "string", "pattern": "^($|\\d{4}-\\d{2}-\\d{2})$" },
+        "maxUses": { "type": "number", "description": "Optional max total redemptions (0 = unlimited)." },
+        "onePerEmail": { "type": "boolean", "description": "When true, each customer email can redeem this code once." },
+        "usedCount": { "type": "number", "description": "Optional synced count of paid orders that used this rule." },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ruleId", "label", "note", "mode", "discountType", "value",
+        "scope", "targetGroup", "productIds", "active", "expiresAt",
+        "updatedBy", "updatedAt"
+      ]
+    },
+    "StorePolicies": {
+      "title": "StorePolicies",
+      "description": "Draft-gated storefront policies and FAQ saved under settings/policies; readable publicly only when published == true.",
+      "type": "object",
+      "properties": {
+        "published": { "type": "boolean" },
+        "refundPolicy": { "type": "string", "maxLength": 4000 },
+        "deliveryPolicy": { "type": "string", "maxLength": 4000 },
+        "privacyPolicy": { "type": "string", "maxLength": 4000 },
+        "termsOfService": { "type": "string", "maxLength": 4000 },
+        "faqItems": { "type": "array", "description": "Up to 20 question/answer FAQ entries." },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "published", "refundPolicy", "deliveryPolicy", "privacyPolicy",
+        "termsOfService", "faqItems", "updatedBy", "updatedAt"
+      ]
+    },
+    "ProductReview": {
+      "title": "ProductReview",
+      "description": "Moderated customer review with ZERO email/PII stored. Public submissions start pending and only appear after admin approval.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "rating": { "type": "number", "minimum": 1, "maximum": 5 },
+        "comment": { "type": "string", "minLength": 5, "maxLength": 800 },
+        "verified": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "approved"] },
+        "orderRef": { "type": "string", "pattern": "^VFZ-[A-Z0-9-]+$", "minLength": 4, "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "productId", "productName", "authorName", "rating",
+        "comment", "verified", "status", "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -333,6 +642,26 @@
     "/productVault/{productId}": {
       "schema": { "$ref": "#/entities/ProductVault" },
       "description": "Server-encrypted digital delivery payloads enabling automatic post-payment email delivery and verified buyer purchase history without exposing download links publicly."
+    },
+    "/discounts/{discountId}": {
+      "schema": { "$ref": "#/entities/Discount" },
+      "description": "Storefront promotions and bold discount panels. Active discounts are readable publicly; all writes are restricted to authorized admins."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/DeliverySettings" },
+      "description": "Storefront settings (document 'delivery' stores Enugu, Nigeria, and outside-Africa shipping fees). Readable publicly by exact ID; writes restricted to admins."
+    },
+    "/promoCodes/{ruleId}": {
+      "schema": { "$ref": "#/entities/PromoCodeRule" },
+      "description": "Private promo codes and bulk approved email lists. Strictly admin-only for read and write."
+    },
+    "/promoGrants/{grantKey}": {
+      "schema": { "$ref": "#/entities/PromoGrant" },
+      "description": "Hashed exact-ID promo grant lookup documents with zero PII. Publicly readable only by exact SHA-256 ID; listing and writes restricted to admins."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/ProductReview" },
+      "description": "Moderated customer product reviews with zero PII. Public visitors can submit pending reviews and read approved reviews; admins approve, verify, or delete."
     }
   }
 }

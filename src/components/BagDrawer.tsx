@@ -1,15 +1,21 @@
-import { useEffect } from 'react';
-import { X, Minus, Plus, Trash2, ArrowRight } from 'lucide-react';
+import { useEffect, useMemo } from 'react';
+import { X, Minus, Plus, Trash2, ArrowRight, Heart } from 'lucide-react';
+import { useCurrency } from '../contexts/CurrencyContext';
+import { useWishlist } from '../contexts/WishlistContext';
 import { formatNaira } from '../data/catalog';
-import type { CartItem, Product } from '../types/store';
+import { resolveDiscountedPrice } from '../lib/pricing';
+import { getRelatedProducts } from '../lib/recommendations';
+import type { CartItem, DiscountRule, Product } from '../types/store';
 
 interface BagDrawerProps {
   isOpen: boolean;
   items: CartItem[];
   products: Product[];
+  discounts?: DiscountRule[];
   onClose: () => void;
   onUpdateQuantity: (key: string, delta: number) => void;
   onRemoveItem: (key: string) => void;
+  onQuickAdd?: (product: Product) => void;
   onClearBag: () => void;
   onProceedToCheckout: () => void;
 }
@@ -18,12 +24,16 @@ export function BagDrawer({
   isOpen,
   items,
   products,
+  discounts = [],
   onClose,
   onUpdateQuantity,
   onRemoveItem,
+  onQuickAdd,
   onClearBag,
   onProceedToCheckout,
 }: BagDrawerProps) {
+  const { formatPrice, isConverted, currency } = useCurrency();
+  const { addSaved } = useWishlist();
   useEffect(() => {
     if (!isOpen) return;
     const handleKey = (e: KeyboardEvent) => {
@@ -33,11 +43,42 @@ export function BagDrawer({
     return () => window.removeEventListener('keydown', handleKey);
   }, [isOpen, onClose]);
 
+  const relatedSuggestions = useMemo(() => {
+    if (items.length === 0 || products.length === 0) return [];
+    const anchorProducts = items
+      .map((i) => products.find((p) => p.id === i.productId))
+      .filter((p): p is Product => Boolean(p));
+    const excludeIds = items.map((i) => i.productId);
+    return getRelatedProducts(anchorProducts, products, excludeIds, 2);
+  }, [items, products]);
+
   if (!isOpen) return null;
 
   const totalCount = items.reduce((sum, item) => sum + item.quantity, 0);
-  const subtotal = items.reduce(
-    (sum, item) => sum + item.unitPrice * item.quantity,
+  const pricedLines = items.map((item) => {
+    const product = products.find((p) => p.id === item.productId);
+    const variant = product?.variants.find((v) => v.id === item.variantId);
+    const regularUnit = product
+      ? product.price + (variant?.priceDelta ?? 0)
+      : item.unitPrice;
+    const resolved = product
+      ? resolveDiscountedPrice(regularUnit, product, discounts)
+      : {
+          regularPrice: item.unitPrice,
+          finalPrice: item.unitPrice,
+          savings: 0,
+          percentOff: 0,
+          badgeLabel: '',
+          appliedRule: null,
+        };
+    return { item, product, resolved };
+  });
+  const subtotal = pricedLines.reduce(
+    (sum, line) => sum + line.resolved.finalPrice * line.item.quantity,
+    0
+  );
+  const totalSavings = pricedLines.reduce(
+    (sum, line) => sum + line.resolved.savings * line.item.quantity,
     0
   );
 
@@ -96,8 +137,7 @@ export function BagDrawer({
             </div>
           ) : (
             <ul className="divide-y divide-frame">
-              {items.map((item) => {
-                const product = products.find((p) => p.id === item.productId);
+              {pricedLines.map(({ item, product, resolved }) => {
                 if (!product) return null;
                 return (
                   <li key={item.key} className="py-4 first:pt-0">
@@ -110,11 +150,16 @@ export function BagDrawer({
                           {product.name}
                         </h3>
                         <p className="text-xs text-fg-muted">
-                          {item.variantLabel} · {formatNaira(item.unitPrice)} each
+                          {item.variantLabel} · {formatPrice(resolved.finalPrice)} each
+                          {resolved.savings > 0 && (
+                            <span className="ml-1.5 line-through">
+                              {formatPrice(resolved.regularPrice)}
+                            </span>
+                          )}
                         </p>
                       </div>
-                      <p className="text-sm font-semibold text-fg tabular-nums shrink-0">
-                        {formatNaira(item.unitPrice * item.quantity)}
+                      <p className="text-sm font-bold text-fg tabular-nums shrink-0">
+                        {formatPrice(resolved.finalPrice * item.quantity)}
                       </p>
                     </div>
 
@@ -141,28 +186,88 @@ export function BagDrawer({
                         </button>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => onRemoveItem(item.key)}
-                        className="inline-flex items-center gap-1.5 text-xs font-medium text-fg-muted transition-colors hover:text-fg cursor-pointer"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Remove</span>
-                      </button>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            addSaved(product.id);
+                            onRemoveItem(item.key);
+                          }}
+                          className="inline-flex items-center gap-1 text-xs font-medium text-accent-gold transition-colors hover:underline cursor-pointer"
+                        >
+                          <Heart className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Save</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onRemoveItem(item.key)}
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-fg-muted transition-colors hover:text-fg cursor-pointer"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Remove</span>
+                        </button>
+                      </div>
                     </div>
                   </li>
                 );
               })}
             </ul>
           )}
+
+          {items.length > 0 && relatedSuggestions.length > 0 && onQuickAdd && (
+            <div className="mt-6 border-t border-frame pt-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-accent-gold">
+                Complete Your Order
+              </p>
+              <div className="mt-2.5 space-y-2">
+                {relatedSuggestions.map((rel) => {
+                  const relPricing = resolveDiscountedPrice(rel.price, rel, discounts);
+                  return (
+                    <div
+                      key={rel.id}
+                      className="flex items-center justify-between gap-3 rounded-md border border-frame bg-panel px-3 py-2"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-semibold text-fg">
+                          {rel.name}
+                        </p>
+                        <p className="text-[11px] font-medium text-accent-gold tabular-nums">
+                          {formatPrice(relPricing.finalPrice)}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onQuickAdd(rel)}
+                        className="inline-flex min-h-[30px] shrink-0 items-center gap-1 rounded-md border border-accent-gold/60 bg-accent-gold/10 px-2.5 py-1 text-[11px] font-semibold text-accent-gold hover:bg-accent-gold/20 cursor-pointer"
+                      >
+                        <Plus className="h-3 w-3" aria-hidden="true" />
+                        <span>Add</span>
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         {items.length > 0 && (
           <div className="border-t border-frame bg-panel px-6 py-5">
-            <div className="flex items-center justify-between text-base font-semibold text-fg">
+            {totalSavings > 0 && (
+              <div className="mb-1.5 flex items-center justify-between text-xs font-bold text-accent-gold">
+                <span>Discount Savings</span>
+                <span className="tabular-nums">−{formatPrice(totalSavings)}</span>
+              </div>
+            )}
+            <div className="flex items-center justify-between text-base font-bold text-fg">
               <span>Subtotal</span>
-              <span className="tabular-nums">{formatNaira(subtotal)}</span>
+              <span className="tabular-nums">{formatPrice(subtotal)}</span>
             </div>
+            {isConverted && (
+              <p className="mt-1 text-[11px] text-accent-gold tabular-nums">
+                {currency} estimate · Exact checkout total: {formatNaira(subtotal)} (charged in NGN ₦).
+              </p>
+            )}
             <p className="mt-1 text-xs text-fg-muted">
               Delivery fees, where applicable, are confirmed prior to payment.
             </p>

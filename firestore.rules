@@ -86,7 +86,8 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'accessionCode', 'name', 'category', 'fulfillment', 'price',
-          'imageUrl', 'imageAlt', 'shortDescription', 'curatorialNote',
+          'imageUrl', 'imageAlt', 'galleryUrls', 'previewUrl', 'previewLabel', 'stockQty', 'weightKg',
+          'shortDescription', 'curatorialNote',
           'format', 'delivery', 'scope', 'availability', 'variants',
           'published', 'sortOrder', 'createdBy', 'createdAt', 'updatedAt'
         ])
@@ -97,6 +98,11 @@ service cloud.firestore {
         && data.price is number && data.price >= 0 && data.price <= 100000000
         && isValidImageUrl(data.imageUrl)
         && data.imageAlt is string && data.imageAlt.size() <= 240
+        && (!('galleryUrls' in data) || (data.galleryUrls is list && data.galleryUrls.size() <= 4))
+        && (!('previewUrl' in data) || (data.previewUrl is string && data.previewUrl.size() <= 2000 && (data.previewUrl == '' || data.previewUrl.matches('^https://[^\\s]+$'))))
+        && (!('previewLabel' in data) || (data.previewLabel is string && data.previewLabel.size() <= 80))
+        && (!('stockQty' in data) || (data.stockQty is number && data.stockQty >= -1 && data.stockQty <= 100000))
+        && (!('weightKg' in data) || (data.weightKg is number && data.weightKg >= 0 && data.weightKg <= 1000))
         && data.shortDescription is string && data.shortDescription.size() >= 4 && data.shortDescription.size() <= 320
         && data.curatorialNote is string && data.curatorialNote.size() <= 2000
         && data.format is string && data.format.size() <= 160
@@ -153,7 +159,8 @@ service cloud.firestore {
           isAdmin()
           && incoming().diff(existing()).affectedKeys().hasOnly([
             'accessionCode', 'name', 'category', 'fulfillment', 'price',
-            'imageUrl', 'imageAlt', 'shortDescription', 'curatorialNote',
+            'imageUrl', 'imageAlt', 'galleryUrls', 'previewUrl', 'previewLabel', 'stockQty', 'weightKg',
+            'shortDescription', 'curatorialNote',
             'format', 'delivery', 'scope', 'availability', 'variants',
             'published', 'sortOrder', 'updatedAt'
           ])
@@ -200,11 +207,13 @@ service cloud.firestore {
     // -------------------------------------------------------------------------
     function isValidProductFile(data) {
       return data.keys().hasAll(['deliveryUrl', 'fileLabel', 'deliveryNote', 'updatedBy', 'updatedAt'])
-        && data.keys().hasOnly(['deliveryUrl', 'fileLabel', 'deliveryNote', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['deliveryUrl', 'fileLabel', 'deliveryNote', 'secondaryUrl', 'secondaryLabel', 'updatedBy', 'updatedAt'])
         && data.deliveryUrl is string && data.deliveryUrl.size() <= 2000
         && (data.deliveryUrl == '' || data.deliveryUrl.matches('^https://[^\\s]+$'))
         && data.fileLabel is string && data.fileLabel.size() <= 160
         && data.deliveryNote is string && data.deliveryNote.size() <= 1000
+        && (!('secondaryUrl' in data) || (data.secondaryUrl is string && data.secondaryUrl.size() <= 2000 && (data.secondaryUrl == '' || data.secondaryUrl.matches('^https://[^\\s]+$'))))
+        && (!('secondaryLabel' in data) || (data.secondaryLabel is string && data.secondaryLabel.size() <= 160))
         && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
         && data.updatedAt is timestamp;
     }
@@ -243,17 +252,23 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'txRef', 'transactionId', 'customerEmail', 'customerName',
           'amount', 'fulfillmentStatus', 'deliveryNote', 'updatedBy', 'updatedAt',
-          'paidAt', 'itemsSummary'
+          'courierName', 'trackingCode', 'riderPhone', 'paidAt', 'itemsSummary',
+          'deliveryZone', 'promoCode'
         ])
         && data.txRef is string && data.txRef.size() >= 3 && data.txRef.size() <= 80 && data.txRef.matches('^[A-Za-z0-9\\-_]+$')
         && data.transactionId is string && data.transactionId.size() <= 64
         && data.customerEmail is string && data.customerEmail.size() <= 160
         && data.customerName is string && data.customerName.size() <= 120
         && data.amount is number && data.amount >= 0 && data.amount <= 100000000
-        && data.fulfillmentStatus in ['pending', 'delivered']
+        && data.fulfillmentStatus in ['pending', 'packed', 'shipped', 'delivered']
         && data.deliveryNote is string && data.deliveryNote.size() <= 500
+        && (!('courierName' in data) || (data.courierName is string && data.courierName.size() <= 80))
+        && (!('trackingCode' in data) || (data.trackingCode is string && data.trackingCode.size() <= 100))
+        && (!('riderPhone' in data) || (data.riderPhone is string && data.riderPhone.size() <= 32))
         && (!('paidAt' in data) || (data.paidAt is string && data.paidAt.size() <= 48))
         && (!('itemsSummary' in data) || (data.itemsSummary is string && data.itemsSummary.size() <= 400))
+        && (!('deliveryZone' in data) || (data.deliveryZone is string && data.deliveryZone.size() <= 32))
+        && (!('promoCode' in data) || (data.promoCode is string && data.promoCode.size() <= 32))
         && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
         && data.updatedAt is timestamp;
     }
@@ -317,6 +332,311 @@ service cloud.firestore {
 
       allow delete: if isVerifiedUser()
         && isValidId(productId)
+        && isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // /discounts/{discountId} (Promotions & bold storefront discount panels)
+    // Public visitors can read only active discounts; admins manage all rules.
+    // -------------------------------------------------------------------------
+    function isValidDiscount(data) {
+      return data.keys().hasAll([
+          'label', 'note', 'discountType', 'value', 'scope',
+          'targetGroup', 'productIds', 'active', 'showBanner',
+          'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'label', 'note', 'discountType', 'value', 'scope',
+          'targetGroup', 'productIds', 'active', 'showBanner',
+          'updatedBy', 'updatedAt'
+        ])
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 80
+        && data.note is string && data.note.size() <= 240
+        && data.discountType in ['percentage', 'fixed_price']
+        && data.value is number && data.value >= 0 && data.value <= 100000000
+        && (data.discountType != 'percentage' || (data.value >= 1 && data.value <= 99))
+        && data.scope in ['all', 'group', 'selected']
+        && data.targetGroup in [
+          '', 'digital', 'physical', 'Digital Products',
+          'Education', 'Technology', 'Physical Products'
+        ]
+        && data.productIds is list && data.productIds.size() <= 100
+        && (data.productIds.size() == 0 || (data.productIds[0] is string && data.productIds[0].size() >= 1 && data.productIds[0].size() <= 128))
+        && data.active is bool
+        && data.showBanner is bool
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    match /discounts/{discountId} {
+      allow get: if isValidId(discountId)
+        && (existing().active == true || isAdmin());
+
+      allow list: if existing().active == true || isAdmin();
+
+      allow create: if isVerifiedUser()
+        && isValidId(discountId)
+        && isValidDiscount(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isVerifiedUser()
+        && isValidId(discountId)
+        && isValidDiscount(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow delete: if isVerifiedUser()
+        && isValidId(discountId)
+        && isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // /settings/{settingId} (Storefront delivery fee configuration)
+    // Publicly readable by exact ID 'delivery'; updates strictly admin-only.
+    // -------------------------------------------------------------------------
+    function isValidDeliverySettings(data) {
+      return data.keys().hasAll([
+          'enuguFee', 'nigeriaFee', 'outsideAfricaFee', 'note', 'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'enuguFee', 'nigeriaFee', 'outsideAfricaFee',
+          'includedWeightKg', 'enuguPerKgFee', 'nigeriaPerKgFee', 'outsideAfricaPerKgFee',
+          'maxWeightKg', 'usdRate', 'gbpRate', 'eurRate',
+          'note', 'updatedBy', 'updatedAt'
+        ])
+        && data.enuguFee is number && data.enuguFee >= 0 && data.enuguFee <= 10000000
+        && data.nigeriaFee is number && data.nigeriaFee >= 0 && data.nigeriaFee <= 10000000
+        && data.outsideAfricaFee is number && data.outsideAfricaFee >= 0 && data.outsideAfricaFee <= 10000000
+        && (!('includedWeightKg' in data) || (data.includedWeightKg is number && data.includedWeightKg >= 0 && data.includedWeightKg <= 1000))
+        && (!('enuguPerKgFee' in data) || (data.enuguPerKgFee is number && data.enuguPerKgFee >= 0 && data.enuguPerKgFee <= 1000000))
+        && (!('nigeriaPerKgFee' in data) || (data.nigeriaPerKgFee is number && data.nigeriaPerKgFee >= 0 && data.nigeriaPerKgFee <= 1000000))
+        && (!('outsideAfricaPerKgFee' in data) || (data.outsideAfricaPerKgFee is number && data.outsideAfricaPerKgFee >= 0 && data.outsideAfricaPerKgFee <= 1000000))
+        && (!('maxWeightKg' in data) || (data.maxWeightKg is number && data.maxWeightKg >= 0 && data.maxWeightKg <= 10000))
+        && (!('usdRate' in data) || (data.usdRate is number && data.usdRate >= 1 && data.usdRate <= 1000000))
+        && (!('gbpRate' in data) || (data.gbpRate is number && data.gbpRate >= 1 && data.gbpRate <= 1000000))
+        && (!('eurRate' in data) || (data.eurRate is number && data.eurRate >= 1 && data.eurRate <= 1000000))
+        && data.note is string && data.note.size() <= 240
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStorePolicies(data) {
+      return data.keys().hasAll([
+          'published', 'refundPolicy', 'deliveryPolicy', 'privacyPolicy',
+          'termsOfService', 'faqItems', 'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'published', 'refundPolicy', 'deliveryPolicy', 'privacyPolicy',
+          'termsOfService', 'faqItems', 'updatedBy', 'updatedAt'
+        ])
+        && data.published is bool
+        && data.refundPolicy is string && data.refundPolicy.size() <= 4000
+        && data.deliveryPolicy is string && data.deliveryPolicy.size() <= 4000
+        && data.privacyPolicy is string && data.privacyPolicy.size() <= 4000
+        && data.termsOfService is string && data.termsOfService.size() <= 4000
+        && data.faqItems is list && data.faqItems.size() <= 20
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    match /settings/{settingId} {
+      allow get: if settingId == 'delivery'
+        || (settingId == 'policies' && (existing().published == true || isAdmin()));
+      allow list: if isAdmin();
+
+      allow create: if isVerifiedUser()
+        && isAdmin()
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && (
+          (settingId == 'delivery' && isValidDeliverySettings(incoming()))
+          || (settingId == 'policies' && isValidStorePolicies(incoming()))
+        );
+
+      allow update: if isVerifiedUser()
+        && isAdmin()
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && (
+          (settingId == 'delivery' && isValidDeliverySettings(incoming()))
+          || (settingId == 'policies' && isValidStorePolicies(incoming()))
+        );
+
+      allow delete: if isSuperAdmin()
+        && settingId in ['delivery', 'policies'];
+    }
+
+    // -------------------------------------------------------------------------
+    // /promoCodes/{ruleId} (Private/email-restricted promo campaigns; admin-only)
+    // Stores raw promo codes & approved email lists strictly for admin editing.
+    // -------------------------------------------------------------------------
+    function isValidPromoCodeRule(data) {
+      return data.keys().hasAll([
+          'label', 'note', 'mode', 'code', 'approvedEmails',
+          'discountType', 'value', 'scope', 'targetGroup', 'productIds',
+          'active', 'expiresAt', 'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'label', 'note', 'mode', 'code', 'approvedEmails',
+          'discountType', 'value', 'scope', 'targetGroup', 'productIds',
+          'active', 'expiresAt', 'maxUses', 'onePerEmail', 'usedCount',
+          'updatedBy', 'updatedAt'
+        ])
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 80
+        && data.note is string && data.note.size() <= 240
+        && data.mode in ['code_anyone', 'email_auto', 'code_and_email']
+        && data.code is string && data.code.size() <= 32
+        && (data.mode == 'email_auto' || (data.code.size() >= 2 && data.code.matches('^[A-Z0-9_\\-]+$')))
+        && data.approvedEmails is list && data.approvedEmails.size() <= 2000
+        && data.discountType in ['percentage', 'fixed_price']
+        && data.value is number && data.value >= 0 && data.value <= 100000000
+        && (data.discountType != 'percentage' || (data.value >= 1 && data.value <= 99))
+        && data.scope in ['all', 'group', 'selected']
+        && data.targetGroup in [
+          '', 'digital', 'physical', 'Digital Products',
+          'Education', 'Technology', 'Physical Products'
+        ]
+        && data.productIds is list && data.productIds.size() <= 100
+        && data.active is bool
+        && data.expiresAt is string && (data.expiresAt == '' || data.expiresAt.matches('^\\d{4}-\\d{2}-\\d{2}$'))
+        && (!('maxUses' in data) || (data.maxUses is number && data.maxUses >= 0 && data.maxUses <= 100000))
+        && (!('onePerEmail' in data) || (data.onePerEmail is bool))
+        && (!('usedCount' in data) || (data.usedCount is number && data.usedCount >= 0 && data.usedCount <= 1000000))
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    match /promoCodes/{ruleId} {
+      allow get: if isValidId(ruleId) && isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isVerifiedUser()
+        && isValidId(ruleId)
+        && isValidPromoCodeRule(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isVerifiedUser()
+        && isValidId(ruleId)
+        && isValidPromoCodeRule(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow delete: if isVerifiedUser()
+        && isValidId(ruleId)
+        && isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // /promoGrants/{grantKey} (Hashed exact-ID lookup docs; ZERO emails stored)
+    // Readable only by exact SHA-256 hash ID; listing and writes are admin-only.
+    // -------------------------------------------------------------------------
+    function isValidPromoGrant(data) {
+      return data.keys().hasAll([
+          'ruleId', 'label', 'note', 'mode', 'discountType', 'value',
+          'scope', 'targetGroup', 'productIds', 'active', 'expiresAt',
+          'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ruleId', 'label', 'note', 'mode', 'discountType', 'value',
+          'scope', 'targetGroup', 'productIds', 'active', 'expiresAt',
+          'maxUses', 'onePerEmail', 'usedCount',
+          'updatedBy', 'updatedAt'
+        ])
+        && data.ruleId is string && isValidId(data.ruleId)
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 80
+        && data.note is string && data.note.size() <= 240
+        && data.mode in ['code_anyone', 'email_auto', 'code_and_email']
+        && data.discountType in ['percentage', 'fixed_price']
+        && data.value is number && data.value >= 0 && data.value <= 100000000
+        && (data.discountType != 'percentage' || (data.value >= 1 && data.value <= 99))
+        && data.scope in ['all', 'group', 'selected']
+        && data.targetGroup in [
+          '', 'digital', 'physical', 'Digital Products',
+          'Education', 'Technology', 'Physical Products'
+        ]
+        && data.productIds is list && data.productIds.size() <= 100
+        && data.active is bool
+        && data.expiresAt is string && (data.expiresAt == '' || data.expiresAt.matches('^\\d{4}-\\d{2}-\\d{2}$'))
+        && (!('maxUses' in data) || (data.maxUses is number && data.maxUses >= 0 && data.maxUses <= 100000))
+        && (!('onePerEmail' in data) || (data.onePerEmail is bool))
+        && (!('usedCount' in data) || (data.usedCount is number && data.usedCount >= 0 && data.usedCount <= 1000000))
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    match /promoGrants/{grantKey} {
+      allow get: if isValidId(grantKey);
+      allow list: if isAdmin();
+
+      allow create: if isVerifiedUser()
+        && isValidId(grantKey)
+        && isValidPromoGrant(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isVerifiedUser()
+        && isValidId(grantKey)
+        && isValidPromoGrant(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow delete: if isVerifiedUser()
+        && isValidId(grantKey)
+        && isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // /reviews/{reviewId} (Moderated customer reviews; ZERO PII stored)
+    // Public visitors submit reviews as 'pending'; only approved show publicly.
+    // -------------------------------------------------------------------------
+    function isValidReview(data) {
+      return data.keys().hasAll([
+          'productId', 'productName', 'authorName', 'rating',
+          'comment', 'verified', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'productId', 'productName', 'authorName', 'rating',
+          'comment', 'verified', 'status', 'orderRef', 'createdAt'
+        ])
+        && data.productId is string && isValidId(data.productId)
+        && data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 120
+        && data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 60
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && data.comment is string && data.comment.size() >= 5 && data.comment.size() <= 800
+        && data.verified is bool
+        && data.status in ['pending', 'approved']
+        && (!('orderRef' in data) || (data.orderRef is string && data.orderRef.size() >= 4 && data.orderRef.size() <= 80 && data.orderRef.matches('^VFZ-[A-Z0-9-]+$')))
+        && data.createdAt is timestamp;
+    }
+
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId)
+        && (existing().status == 'approved' || isAdmin());
+      allow list: if existing().status == 'approved' || isAdmin();
+
+      allow create: if isValidId(reviewId)
+        && isValidReview(incoming())
+        && incoming().status == 'pending'
+        && incoming().verified == false
+        && incoming().createdAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(reviewId)
+        && isValidReview(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'verified'])
+        && isAdmin();
+
+      allow delete: if isVerifiedUser()
+        && isValidId(reviewId)
         && isAdmin();
     }
   }

@@ -60,6 +60,11 @@ export interface ValidatedProductPayload {
   price: number;
   imageUrl: string;
   imageAlt: string;
+  galleryUrls: string[];
+  previewUrl: string;
+  previewLabel: string;
+  stockQty: number;
+  weightKg: number;
   shortDescription: string;
   curatorialNote: string;
   format: string;
@@ -129,6 +134,65 @@ export function validateProductDraft(
     0,
     LIMITS.imageAltMax
   );
+
+  const rawGallery = Array.isArray(draft.galleryUrls) ? draft.galleryUrls : [];
+  const galleryUrls: string[] = [];
+  for (const item of rawGallery.slice(0, 4)) {
+    const clean = String(item ?? '').trim();
+    if (!clean) continue;
+    const itemIsDataUri = clean.startsWith('data:image/');
+    if (
+      clean.length > LIMITS.imageUrlMax ||
+      (!itemIsDataUri && clean.length > 2000) ||
+      !IMAGE_URL_PATTERN.test(clean)
+    ) {
+      return {
+        ok: false,
+        error:
+          'Each extra gallery photo must be a valid https:// link or compressed JPG/PNG/WebP image under 260 KB.',
+      };
+    }
+    galleryUrls.push(clean);
+  }
+
+  const previewUrl = (draft.previewUrl ?? '').trim();
+  if (
+    previewUrl &&
+    (previewUrl.length > 2000 || !/^https:\/\/[^\s]+$/.test(previewUrl))
+  ) {
+    return {
+      ok: false,
+      error:
+        'Sample / Look Inside preview link must start with https:// (or be left blank).',
+    };
+  }
+  const previewLabel = (draft.previewLabel ?? '').trim().slice(0, 80);
+
+  const rawStock = (draft.stockQty ?? '').trim();
+  let stockQty = -1;
+  if (rawStock !== '') {
+    const parsedStock = Math.round(Number(rawStock));
+    if (!Number.isFinite(parsedStock) || parsedStock < -1 || parsedStock > 100000) {
+      return {
+        ok: false,
+        error: 'Stock quantity must be blank (unlimited), 0 (sold out), or up to 100,000.',
+      };
+    }
+    stockQty = parsedStock;
+  }
+
+  const rawWeight = (draft.weightKg ?? '').trim();
+  let weightKg = 0;
+  if (rawWeight !== '') {
+    const parsedWeight = Number(rawWeight);
+    if (!Number.isFinite(parsedWeight) || parsedWeight < 0 || parsedWeight > 1000) {
+      return {
+        ok: false,
+        error: 'Shipping weight must be blank (0 kg) or between 0 and 1,000 kg.',
+      };
+    }
+    weightKg = Math.round(parsedWeight * 100) / 100;
+  }
 
   const shortDescription = draft.shortDescription.trim();
   if (
@@ -224,6 +288,11 @@ export function validateProductDraft(
       price: Math.round(price),
       imageUrl,
       imageAlt,
+      galleryUrls,
+      previewUrl,
+      previewLabel,
+      stockQty,
+      weightKg,
       shortDescription,
       curatorialNote: curatorialNote || shortDescription,
       format:
@@ -253,25 +322,38 @@ export interface ValidatedDeliveryFile {
   deliveryUrl: string;
   fileLabel: string;
   deliveryNote: string;
+  secondaryUrl: string;
+  secondaryLabel: string;
 }
 
 export function validateDeliveryFile(input: {
   deliveryUrl: string;
   fileLabel: string;
   deliveryNote: string;
+  secondaryUrl?: string;
+  secondaryLabel?: string;
 }): { ok: true; data: ValidatedDeliveryFile } | { ok: false; error: string } {
   const deliveryUrl = input.deliveryUrl.trim();
   if (deliveryUrl.length > 2000 || !DELIVERY_URL_PATTERN.test(deliveryUrl)) {
     return {
       ok: false,
       error:
-        'Digital file link must start with https:// (for example a Google Drive, Dropbox, or direct PDF link) or be left blank.',
+        'Primary file link must start with https:// (for example a Google Drive, Dropbox, or direct PDF link) or be left blank.',
+    };
+  }
+  const secondaryUrl = (input.secondaryUrl ?? '').trim();
+  if (secondaryUrl.length > 2000 || !DELIVERY_URL_PATTERN.test(secondaryUrl)) {
+    return {
+      ok: false,
+      error:
+        'Second file link (EPUB / Bonus) must start with https:// or be left blank.',
     };
   }
   const fileLabel = input.fileLabel.trim().slice(0, 160);
   const deliveryNote = input.deliveryNote.trim().slice(0, 1000);
+  const secondaryLabel = (input.secondaryLabel ?? '').trim().slice(0, 160);
   return {
     ok: true,
-    data: { deliveryUrl, fileLabel, deliveryNote },
+    data: { deliveryUrl, fileLabel, deliveryNote, secondaryUrl, secondaryLabel },
   };
 }

@@ -31,9 +31,94 @@ const VALID_DELIVERY_METHODS: DeliveryMethod[] = [
 interface ResolvedCatalogProduct {
   id: string;
   name: string;
+  category: string;
   price: number;
   fulfillment: 'digital' | 'physical';
+  stockQty: number;
+  weightKg: number;
   variants: { id: string; label: string; priceDelta: number }[];
+}
+
+interface ActiveDiscountRule {
+  discountType: 'percentage' | 'fixed_price';
+  value: number;
+  scope: 'all' | 'group' | 'selected';
+  targetGroup: string;
+  productIds: string[];
+}
+
+type DeliveryZone = 'enugu' | 'nigeria' | 'outside_africa';
+
+interface DeliveryFeeSettings {
+  enuguFee: number;
+  nigeriaFee: number;
+  outsideAfricaFee: number;
+  includedWeightKg: number;
+  enuguPerKgFee: number;
+  nigeriaPerKgFee: number;
+  outsideAfricaPerKgFee: number;
+  maxWeightKg: number;
+}
+
+const DEFAULT_DELIVERY_FEES: DeliveryFeeSettings = {
+  enuguFee: 2000,
+  nigeriaFee: 5000,
+  outsideAfricaFee: 25000,
+  includedWeightKg: 2,
+  enuguPerKgFee: 500,
+  nigeriaPerKgFee: 1000,
+  outsideAfricaPerKgFee: 5000,
+  maxWeightKg: 20,
+};
+
+const VALID_DELIVERY_ZONES: DeliveryZone[] = [
+  'enugu',
+  'nigeria',
+  'outside_africa',
+];
+
+const DELIVERY_ZONE_LABELS: Record<DeliveryZone, string> = {
+  enugu: 'Within Enugu State',
+  nigeria: 'Within Nigeria (Other States)',
+  outside_africa: 'Outside Africa (International)',
+};
+
+function getZoneFee(zone: DeliveryZone, fees: DeliveryFeeSettings): number {
+  if (zone === 'enugu') return Math.max(0, Math.round(fees.enuguFee));
+  if (zone === 'nigeria') return Math.max(0, Math.round(fees.nigeriaFee));
+  return Math.max(0, Math.round(fees.outsideAfricaFee));
+}
+
+function getZonePerKgFee(zone: DeliveryZone, fees: DeliveryFeeSettings): number {
+  if (zone === 'enugu') return Math.max(0, Math.round(fees.enuguPerKgFee));
+  if (zone === 'nigeria') return Math.max(0, Math.round(fees.nigeriaPerKgFee));
+  return Math.max(0, Math.round(fees.outsideAfricaPerKgFee));
+}
+
+function computeShippingQuoteServer(
+  zone: DeliveryZone,
+  rawWeightKg: number,
+  fees: DeliveryFeeSettings
+) {
+  const baseFee = getZoneFee(zone, fees);
+  const perKgFee = getZonePerKgFee(zone, fees);
+  const includedWeightKg = Math.max(0, Number(fees.includedWeightKg) || 0);
+  const maxWeightKg = Math.max(0, Number(fees.maxWeightKg) || 0);
+  const totalWeightKg = Math.max(0, Math.round(rawWeightKg * 100) / 100);
+  const extraWeightKg =
+    totalWeightKg > includedWeightKg ? Math.ceil(totalWeightKg - includedWeightKg) : 0;
+  const extraFee = extraWeightKg * perKgFee;
+  return {
+    baseFee,
+    includedWeightKg,
+    totalWeightKg,
+    extraWeightKg,
+    perKgFee,
+    extraFee,
+    totalFee: baseFee + extraFee,
+    maxWeightKg,
+    exceedsMaxWeight: maxWeightKg > 0 && totalWeightKg > maxWeightKg,
+  };
 }
 
 interface FirestoreConfigFile {
@@ -110,12 +195,25 @@ async function resolveCatalogProduct(
                 )
             : [];
 
+          const rawStock =
+            f.stockQty !== undefined ? Math.round(readFirestoreNumber(f.stockQty)) : -1;
+          const stockQty =
+            Number.isFinite(rawStock) && rawStock >= 0 ? rawStock : -1;
+
+          const rawWeight =
+            f.weightKg !== undefined ? readFirestoreNumber(f.weightKg) : 0;
+          const weightKg =
+            Number.isFinite(rawWeight) && rawWeight > 0 ? rawWeight : 0;
+
           return {
             id: productId,
             name: String(f.name?.stringValue ?? ''),
+            category: String(f.category?.stringValue ?? ''),
             price: readFirestoreNumber(f.price),
             fulfillment:
               f.fulfillment?.stringValue === 'physical' ? 'physical' : 'digital',
+            stockQty,
+            weightKg,
             variants:
               variants.length > 0
                 ? variants
@@ -133,14 +231,425 @@ async function resolveCatalogProduct(
   return {
     id: starter.id,
     name: starter.name,
+    category: starter.category,
     price: starter.price,
     fulfillment: starter.fulfillment,
+    stockQty:
+      typeof starter.stockQty === 'number' && starter.stockQty >= 0
+        ? starter.stockQty
+        : -1,
+    weightKg:
+      typeof starter.weightKg === 'number' && starter.weightKg > 0
+        ? starter.weightKg
+        : 0,
     variants: starter.variants.map((v) => ({
       id: v.id,
       label: v.label,
       priceDelta: v.priceDelta,
     })),
   };
+}
+
+async function fetchActiveDiscountsRest(): Promise<ActiveDiscountRule[]> {
+  const fb = readFirestoreConfig();
+  if (!fb.projectId || !fb.firestoreDatabaseId) return [];
+  try {
+    const res = await fetch(
+      `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+        fb.projectId
+      )}/databases/${encodeURIComponent(
+        fb.firestoreDatabaseId
+      )}/documents:runQuery`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          structuredQuery: {
+            from: [{ collectionId: 'discounts' }],
+            where: {
+              fieldFilter: {
+                field: { fieldPath: 'active' },
+                op: 'EQUAL',
+                value: { booleanValue: true },
+              },
+            },
+            limit: 50,
+          },
+        }),
+      }
+    );
+    if (!res.ok) return [];
+    const rows = (await res.json()) as Array<{
+      document?: { fields?: Record<string, Record<string, unknown>> };
+    }>;
+    const list: ActiveDiscountRule[] = [];
+    for (const row of rows) {
+      const f = row?.document?.fields;
+      if (!f) continue;
+      const discountType =
+        f.discountType?.stringValue === 'fixed_price'
+          ? 'fixed_price'
+          : 'percentage';
+      const rawScope = String(f.scope?.stringValue ?? 'all');
+      const scope: 'all' | 'group' | 'selected' =
+        rawScope === 'group' || rawScope === 'selected' ? rawScope : 'all';
+      const rawIds = (
+        f.productIds?.arrayValue as { values?: { stringValue?: string }[] } | undefined
+      )?.values;
+      const productIds = Array.isArray(rawIds)
+        ? rawIds.map((v) => String(v?.stringValue ?? '').trim()).filter(Boolean)
+        : [];
+      list.push({
+        discountType,
+        value: readFirestoreNumber(f.value),
+        scope,
+        targetGroup: String(f.targetGroup?.stringValue ?? ''),
+        productIds,
+      });
+    }
+    return list;
+  } catch {
+    return [];
+  }
+}
+
+async function fetchDeliverySettingsRest(): Promise<DeliveryFeeSettings> {
+  const fb = readFirestoreConfig();
+  if (!fb.projectId || !fb.firestoreDatabaseId) return DEFAULT_DELIVERY_FEES;
+  try {
+    const restUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+      fb.projectId
+    )}/databases/${encodeURIComponent(
+      fb.firestoreDatabaseId
+    )}/documents/settings/delivery`;
+    const res = await fetch(restUrl, { method: 'GET' });
+    if (!res.ok) return DEFAULT_DELIVERY_FEES;
+    const docJson = (await res.json()) as {
+      fields?: Record<string, Record<string, unknown>>;
+    };
+    const f = docJson.fields;
+    if (!f) return DEFAULT_DELIVERY_FEES;
+    return {
+      enuguFee:
+        f.enuguFee !== undefined
+          ? Math.max(0, Math.round(readFirestoreNumber(f.enuguFee)))
+          : DEFAULT_DELIVERY_FEES.enuguFee,
+      nigeriaFee:
+        f.nigeriaFee !== undefined
+          ? Math.max(0, Math.round(readFirestoreNumber(f.nigeriaFee)))
+          : DEFAULT_DELIVERY_FEES.nigeriaFee,
+      outsideAfricaFee:
+        f.outsideAfricaFee !== undefined
+          ? Math.max(0, Math.round(readFirestoreNumber(f.outsideAfricaFee)))
+          : DEFAULT_DELIVERY_FEES.outsideAfricaFee,
+      includedWeightKg:
+        f.includedWeightKg !== undefined
+          ? Math.max(0, readFirestoreNumber(f.includedWeightKg))
+          : DEFAULT_DELIVERY_FEES.includedWeightKg,
+      enuguPerKgFee:
+        f.enuguPerKgFee !== undefined
+          ? Math.max(0, Math.round(readFirestoreNumber(f.enuguPerKgFee)))
+          : DEFAULT_DELIVERY_FEES.enuguPerKgFee,
+      nigeriaPerKgFee:
+        f.nigeriaPerKgFee !== undefined
+          ? Math.max(0, Math.round(readFirestoreNumber(f.nigeriaPerKgFee)))
+          : DEFAULT_DELIVERY_FEES.nigeriaPerKgFee,
+      outsideAfricaPerKgFee:
+        f.outsideAfricaPerKgFee !== undefined
+          ? Math.max(0, Math.round(readFirestoreNumber(f.outsideAfricaPerKgFee)))
+          : DEFAULT_DELIVERY_FEES.outsideAfricaPerKgFee,
+      maxWeightKg:
+        f.maxWeightKg !== undefined
+          ? Math.max(0, readFirestoreNumber(f.maxWeightKg))
+          : DEFAULT_DELIVERY_FEES.maxWeightKg,
+    };
+  } catch {
+    return DEFAULT_DELIVERY_FEES;
+  }
+}
+
+interface PromoGrantRecord extends ActiveDiscountRule {
+  id: string;
+  label: string;
+  note: string;
+  mode: string;
+  expiresAt: string;
+  maxUses: number;
+  onePerEmail: boolean;
+  usedCount: number;
+}
+
+function normalizePromoCodeServer(raw: unknown): string {
+  return String(raw ?? '')
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, '')
+    .replace(/[^A-Z0-9_-]/g, '')
+    .slice(0, 32);
+}
+
+function sha256HexServer(input: string): string {
+  return crypto.createHash('sha256').update(input, 'utf8').digest('hex');
+}
+
+function isPromoExpiredServer(expiresAt: string): boolean {
+  const clean = expiresAt.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(clean)) return false;
+  return new Date().toISOString().slice(0, 10) > clean;
+}
+
+async function fetchPromoGrantRest(
+  grantKey: string
+): Promise<PromoGrantRecord | null> {
+  const fb = readFirestoreConfig();
+  if (!fb.projectId || !fb.firestoreDatabaseId) return null;
+  try {
+    const restUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+      fb.projectId
+    )}/databases/${encodeURIComponent(
+      fb.firestoreDatabaseId
+    )}/documents/promoGrants/${encodeURIComponent(grantKey)}`;
+    const res = await fetch(restUrl, { method: 'GET' });
+    if (!res.ok) return null;
+    const docJson = (await res.json()) as {
+      fields?: Record<string, Record<string, unknown>>;
+    };
+    const f = docJson.fields;
+    if (!f || f.active?.booleanValue !== true) return null;
+    const expiresAt = String(f.expiresAt?.stringValue ?? '');
+    if (isPromoExpiredServer(expiresAt)) return null;
+
+    const rawIds = (
+      f.productIds?.arrayValue as { values?: { stringValue?: string }[] } | undefined
+    )?.values;
+    const productIds = Array.isArray(rawIds)
+      ? rawIds.map((v) => String(v?.stringValue ?? '').trim()).filter(Boolean)
+      : [];
+    const discountType: 'percentage' | 'fixed_price' =
+      f.discountType?.stringValue === 'fixed_price'
+        ? 'fixed_price'
+        : 'percentage';
+    const rawScope = String(f.scope?.stringValue ?? 'all');
+    const scope: 'all' | 'group' | 'selected' =
+      rawScope === 'group' || rawScope === 'selected' ? rawScope : 'all';
+
+    return {
+      id: String(f.ruleId?.stringValue ?? grantKey),
+      label: String(f.label?.stringValue ?? 'Private Offer'),
+      note: String(f.note?.stringValue ?? ''),
+      mode: String(f.mode?.stringValue ?? 'code_anyone'),
+      discountType,
+      value: readFirestoreNumber(f.value),
+      scope,
+      targetGroup: String(f.targetGroup?.stringValue ?? ''),
+      productIds,
+      expiresAt,
+      maxUses: Math.max(0, Math.round(readFirestoreNumber(f.maxUses))),
+      onePerEmail: Boolean(f.onePerEmail?.booleanValue),
+      usedCount: Math.max(0, Math.round(readFirestoreNumber(f.usedCount))),
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function fetchMatchingPromoGrantsRest(
+  promoCode: string,
+  customerEmail: string
+): Promise<Array<{ source: 'email' | 'code' | 'code_email'; grant: PromoGrantRecord }>> {
+  const cleanCode = normalizePromoCodeServer(promoCode);
+  const cleanEmail = customerEmail.trim().toLowerCase();
+  const hasValidEmail = EMAIL_REGEX.test(cleanEmail) && cleanEmail.length <= 160;
+  const lookups: Array<{ source: 'email' | 'code' | 'code_email'; key: string }> = [];
+
+  if (hasValidEmail) {
+    lookups.push({
+      source: 'email',
+      key: `e_${sha256HexServer(`vfz:v1:e:${cleanEmail}`)}`,
+    });
+  }
+  if (cleanCode.length >= 2) {
+    lookups.push({
+      source: 'code',
+      key: `c_${sha256HexServer(`vfz:v1:c:${cleanCode}`)}`,
+    });
+    if (hasValidEmail) {
+      lookups.push({
+        source: 'code_email',
+        key: `ce_${sha256HexServer(`vfz:v1:ce:${cleanCode}:${cleanEmail}`)}`,
+      });
+    }
+  }
+  if (lookups.length === 0) return [];
+
+  const results = await Promise.all(
+    lookups.map(async (entry) => ({
+      source: entry.source,
+      grant: await fetchPromoGrantRest(entry.key),
+    }))
+  );
+  return results.filter(
+    (entry): entry is { source: 'email' | 'code' | 'code_email'; grant: PromoGrantRecord } =>
+      Boolean(entry.grant)
+  );
+}
+
+interface FlwPromoCheckTx {
+  email: string;
+  promoCode: string;
+  promoLabels: string;
+}
+
+async function fetchPaidPromoTxSummary(secretKey: string): Promise<FlwPromoCheckTx[]> {
+  if (!secretKey) return [];
+  const nowMs = Date.now();
+  const fromDate = new Date(nowMs - 29 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const toDate = new Date(nowMs).toISOString().slice(0, 10);
+  const seenIds = new Set<string>();
+  const rows: FlwPromoCheckTx[] = [];
+
+  for (let page = 1; page <= 5; page += 1) {
+    try {
+      const params = new URLSearchParams({ from: fromDate, to: toDate, page: String(page) });
+      const res = await fetch(`${FLW_API_BASE}/transactions?${params.toString()}`, {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${secretKey}` },
+      });
+      if (!res.ok) break;
+      const json = (await res.json()) as {
+        status?: string;
+        data?: Array<{
+          id?: string | number;
+          tx_ref?: string;
+          status?: string;
+          currency?: string;
+          customer?: { email?: string };
+          meta?: { promo_code?: string; promo_labels?: string };
+        }>;
+        meta?: { page_info?: { total_pages?: number } };
+      };
+      if (json.status !== 'success' || !Array.isArray(json.data)) break;
+      for (const tx of json.data) {
+        if (tx.status !== 'successful' || tx.currency !== 'NGN') continue;
+        const key = String(tx.id ?? tx.tx_ref ?? '');
+        if (key && seenIds.has(key)) continue;
+        if (key) seenIds.add(key);
+        rows.push({
+          email: String(tx.customer?.email ?? '').trim().toLowerCase(),
+          promoCode: normalizePromoCodeServer(tx.meta?.promo_code ?? ''),
+          promoLabels: String(tx.meta?.promo_labels ?? '').toLowerCase(),
+        });
+      }
+      const totalPages = Number(json.meta?.page_info?.total_pages ?? 1);
+      if (page >= totalPages || json.data.length === 0) break;
+    } catch {
+      break;
+    }
+  }
+  return rows;
+}
+
+async function filterPromoMatchesByLimits(
+  matches: Array<{ source: 'email' | 'code' | 'code_email'; grant: PromoGrantRecord }>,
+  cleanCode: string,
+  cleanEmail: string,
+  secretKey: string
+): Promise<{
+  allowed: Array<{ source: 'email' | 'code' | 'code_email'; grant: PromoGrantRecord }>;
+  codeBlockedReason: string | null;
+}> {
+  if (matches.length === 0) {
+    return { allowed: [], codeBlockedReason: null };
+  }
+  const needsFlwCheck = matches.some(
+    (m) => m.grant.maxUses > 0 || m.grant.onePerEmail
+  );
+  if (!needsFlwCheck) {
+    return { allowed: matches, codeBlockedReason: null };
+  }
+
+  const paidTxs = await fetchPaidPromoTxSummary(secretKey);
+  const allowed: Array<{ source: 'email' | 'code' | 'code_email'; grant: PromoGrantRecord }> = [];
+  let codeBlockedReason: string | null = null;
+  const normalizedLabelCache = new Map<string, { count: number; emails: Set<string> }>();
+
+  const countMatchesForGrant = (
+    source: 'email' | 'code' | 'code_email',
+    grant: PromoGrantRecord
+  ) => {
+    const cacheKey = source === 'email' ? `label:${grant.label.toLowerCase()}` : `code:${cleanCode}`;
+    const cached = normalizedLabelCache.get(cacheKey);
+    if (cached) return cached;
+    let count = 0;
+    const emails = new Set<string>();
+    const lowerLabel = grant.label.trim().toLowerCase();
+    for (const tx of paidTxs) {
+      const hit =
+        source === 'email'
+          ? Boolean(lowerLabel && tx.promoLabels.includes(lowerLabel))
+          : Boolean(cleanCode && tx.promoCode === cleanCode);
+      if (hit) {
+        count += 1;
+        if (tx.email) emails.add(tx.email);
+      }
+    }
+    const result = { count, emails };
+    normalizedLabelCache.set(cacheKey, result);
+    return result;
+  };
+
+  for (const entry of matches) {
+    const { source, grant } = entry;
+    const stats = countMatchesForGrant(source, grant);
+    const effectiveUsed = Math.max(grant.usedCount || 0, stats.count);
+    let blockedReason: string | null = null;
+
+    if (grant.maxUses > 0 && effectiveUsed >= grant.maxUses) {
+      blockedReason = `This promo offer has reached its limit of ${grant.maxUses} use${grant.maxUses === 1 ? '' : 's'}.`;
+    } else if (grant.onePerEmail && cleanEmail && stats.emails.has(cleanEmail)) {
+      blockedReason = 'This promo offer can only be used once per email address.';
+    }
+
+    if (blockedReason) {
+      if ((source === 'code' || source === 'code_email') && !codeBlockedReason) {
+        codeBlockedReason = blockedReason;
+      }
+      continue;
+    }
+    allowed.push(entry);
+  }
+
+  return { allowed, codeBlockedReason };
+}
+
+function applyBestDiscount(
+  regularPrice: number,
+  product: ResolvedCatalogProduct,
+  discounts: ActiveDiscountRule[]
+): number {
+  let best = regularPrice;
+  for (const rule of discounts) {
+    let matches = false;
+    if (rule.scope === 'all') matches = true;
+    else if (rule.scope === 'group') {
+      if (rule.targetGroup === 'digital') matches = product.fulfillment === 'digital';
+      else if (rule.targetGroup === 'physical') matches = product.fulfillment === 'physical';
+      else matches = rule.targetGroup !== '' && product.category === rule.targetGroup;
+    } else if (rule.scope === 'selected') {
+      matches = rule.productIds.includes(product.id);
+    }
+    if (!matches) continue;
+
+    let candidate = regularPrice;
+    if (rule.discountType === 'percentage') {
+      const pct = Math.min(99, Math.max(0, Number(rule.value) || 0));
+      if (pct > 0) candidate = Math.max(0, Math.round(regularPrice * (1 - pct / 100)));
+    } else {
+      candidate = Math.max(0, Math.round(Number(rule.value) || 0));
+    }
+    if (candidate < best) best = candidate;
+  }
+  return best;
 }
 
 interface RequestedItem {
@@ -158,6 +667,7 @@ interface PendingOrderRecord {
   deliveryMethod: DeliveryMethod;
   address: string;
   items: {
+    productId?: string;
     name: string;
     variantLabel: string;
     quantity: number;
@@ -232,6 +742,65 @@ async function createServer() {
     });
   });
 
+  app.post('/api/promo/validate', async (req: Request, res: Response) => {
+    const body = req.body as { code?: unknown; email?: unknown };
+    const code = normalizePromoCodeServer(body?.code);
+    const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const hasValidEmail = EMAIL_REGEX.test(email) && email.length <= 160;
+
+    const rawMatches = await fetchMatchingPromoGrantsRest(code, hasValidEmail ? email : '');
+    const { allowed: matches, codeBlockedReason } = await filterPromoMatchesByLimits(
+      rawMatches,
+      code,
+      hasValidEmail ? email : '',
+      getSecretKey()
+    );
+    const seenIds = new Set<string>();
+    const appliedRules = [];
+    let codeMatched = false;
+
+    for (const { source, grant } of matches) {
+      if (source === 'code' || source === 'code_email') {
+        codeMatched = true;
+      }
+      if (seenIds.has(grant.id)) continue;
+      seenIds.add(grant.id);
+      appliedRules.push({
+        id: grant.id,
+        label: grant.label,
+        note: grant.note,
+        discountType: grant.discountType,
+        value: grant.value,
+        scope: grant.scope,
+        targetGroup: grant.targetGroup,
+        productIds: grant.productIds,
+        active: true,
+        showBanner: false,
+        source,
+      });
+    }
+
+    if (code.length >= 2 && !codeMatched) {
+      res.json({
+        valid: false,
+        codeMatched: false,
+        appliedRules,
+        error:
+          codeBlockedReason ||
+          (hasValidEmail
+            ? 'That promo code is invalid, expired, or not approved for this email address.'
+            : 'Promo code not found or expired. If this is a personal code, enter your email address first and try again.'),
+      });
+      return;
+    }
+
+    res.json({
+      valid: appliedRules.length > 0,
+      codeMatched,
+      appliedRules,
+    });
+  });
+
   app.post('/api/payments/initialize', async (req: Request, res: Response) => {
     const secretKey = getSecretKey();
     if (!secretKey) {
@@ -250,6 +819,8 @@ async function createServer() {
         phone?: unknown;
       };
       deliveryMethod?: unknown;
+      deliveryZone?: unknown;
+      promoCode?: unknown;
       address?: unknown;
     };
 
@@ -287,9 +858,37 @@ async function createServer() {
 
     let hasPhysical = false;
     let hasDigital = false;
+    let totalPhysicalWeightKg = 0;
     let totalAmount = 0;
     const resolvedItems: PendingOrderRecord['items'] = [];
     const itemsSpec: { p: string; v: string; q: number }[] = [];
+    const cleanPromoCode = normalizePromoCodeServer(body.promoCode);
+    const [publicDiscounts, rawPrivateMatches] = await Promise.all([
+      fetchActiveDiscountsRest(),
+      fetchMatchingPromoGrantsRest(cleanPromoCode, customerEmail),
+    ]);
+    const { allowed: privateMatches, codeBlockedReason } = await filterPromoMatchesByLimits(
+      rawPrivateMatches,
+      cleanPromoCode,
+      customerEmail.trim().toLowerCase(),
+      secretKey
+    );
+    if (
+      cleanPromoCode.length >= 2 &&
+      codeBlockedReason &&
+      !privateMatches.some((m) => m.source === 'code' || m.source === 'code_email')
+    ) {
+      res.status(400).json({ error: codeBlockedReason });
+      return;
+    }
+    const activeDiscounts = [
+      ...publicDiscounts,
+      ...privateMatches.map((m) => m.grant),
+    ];
+    const appliedPromoLabels = privateMatches
+      .map((m) => m.grant.label)
+      .join(', ')
+      .slice(0, 160);
 
     for (const rawItem of body.items as RequestedItem[]) {
       const productId =
@@ -313,16 +912,34 @@ async function createServer() {
         return;
       }
 
+      if (product.stockQty === 0) {
+        res.status(400).json({ error: `"${product.name}" is currently sold out.` });
+        return;
+      }
+      if (product.stockQty > 0 && quantity > product.stockQty) {
+        res.status(400).json({
+          error: `Only ${product.stockQty} left of "${product.name}". Please adjust quantity.`,
+        });
+        return;
+      }
+
       const variant =
         product.variants.find((v) => v.id === variantId) ?? product.variants[0];
-      const unitPrice = product.price + (variant?.priceDelta ?? 0);
+      const regularUnitPrice = product.price + (variant?.priceDelta ?? 0);
+      const unitPrice = applyBestDiscount(regularUnitPrice, product, activeDiscounts);
       const lineTotal = unitPrice * quantity;
       totalAmount += lineTotal;
 
-      if (product.fulfillment === 'physical') hasPhysical = true;
+      if (product.fulfillment === 'physical') {
+        hasPhysical = true;
+        if (product.weightKg > 0) {
+          totalPhysicalWeightKg += product.weightKg * quantity;
+        }
+      }
       if (product.fulfillment === 'digital') hasDigital = true;
 
       resolvedItems.push({
+        productId: product.id,
         name: product.name,
         variantLabel: variant.label,
         quantity,
@@ -354,6 +971,45 @@ async function createServer() {
         error: 'Please enter a delivery address for physical products.',
       });
       return;
+    }
+
+    let selectedDeliveryZone: DeliveryZone | null = null;
+    let deliveryFee = 0;
+    let parcelWeightKg = 0;
+    if (hasPhysical) {
+      const rawZone =
+        typeof body.deliveryZone === 'string' ? body.deliveryZone.trim() : '';
+      if (rawZone && !VALID_DELIVERY_ZONES.includes(rawZone as DeliveryZone)) {
+        res.status(400).json({
+          error: 'Please choose a valid delivery location zone.',
+        });
+        return;
+      }
+      selectedDeliveryZone = (rawZone || 'enugu') as DeliveryZone;
+      const deliveryFees = await fetchDeliverySettingsRest();
+      const shippingQuote = computeShippingQuoteServer(
+        selectedDeliveryZone,
+        totalPhysicalWeightKg,
+        deliveryFees
+      );
+      if (shippingQuote.exceedsMaxWeight) {
+        res.status(400).json({
+          error: `Your physical parcel weighs ${shippingQuote.totalWeightKg} kg, exceeding our ${shippingQuote.maxWeightKg} kg standard online limit. Please contact us on Telegram (+234 916 158 5677) for a custom bulk courier quote.`,
+        });
+        return;
+      }
+      deliveryFee = shippingQuote.totalFee;
+      parcelWeightKg = shippingQuote.totalWeightKg;
+      totalAmount += deliveryFee;
+      resolvedItems.push({
+        name: 'Delivery',
+        variantLabel:
+          shippingQuote.extraWeightKg > 0
+            ? `${DELIVERY_ZONE_LABELS[selectedDeliveryZone]} (${shippingQuote.totalWeightKg} kg · incl. ${shippingQuote.extraWeightKg} extra kg)`
+            : DELIVERY_ZONE_LABELS[selectedDeliveryZone],
+        quantity: 1,
+        lineTotal: deliveryFee,
+      });
     }
 
     pruneOldOrders();
@@ -406,6 +1062,11 @@ async function createServer() {
             subdivision: 'VANFIREZ MUSEUM',
             parent_group: 'VANFIREZ GROUP',
             delivery_method: deliveryMethod,
+            delivery_zone: selectedDeliveryZone ?? '',
+            delivery_fee: String(deliveryFee),
+            parcel_weight_kg: String(parcelWeightKg),
+            promo_code: cleanPromoCode,
+            promo_labels: appliedPromoLabels,
             address: address.slice(0, 200),
             items_summary: resolvedItems
               .map((item) => `${item.name} (${item.variantLabel}) x${item.quantity}`)
@@ -575,12 +1236,24 @@ async function createServer() {
             toEmail: buyerEmail,
             customerName: buyerName,
             orderRef: verifiedTxRef,
-            items: autoFiles.map((f) => ({
-              name: f.name,
-              label: f.fileLabel,
-              url: f.deliveryUrl,
-              note: f.deliveryNote,
-            })),
+            items: autoFiles.flatMap((f) => [
+              {
+                name: f.name,
+                label: f.fileLabel,
+                url: f.deliveryUrl,
+                note: f.deliveryNote,
+              },
+              ...(f.secondaryUrl
+                ? [
+                    {
+                      name: `${f.name} — ${f.secondaryLabel || 'EPUB / Bonus Edition'}`,
+                      label: f.secondaryLabel || 'EPUB / Bonus Edition',
+                      url: f.secondaryUrl,
+                      note: f.deliveryNote,
+                    },
+                  ]
+                : []),
+            ]),
             extraNote: '',
           });
           if (sendOutcome.sent) {
@@ -697,12 +1370,24 @@ async function createServer() {
                 toEmail: buyerEmail,
                 customerName: buyerName,
                 orderRef: txRef,
-                items: autoFiles.map((f) => ({
-                  name: f.name,
-                  label: f.fileLabel,
-                  url: f.deliveryUrl,
-                  note: f.deliveryNote,
-                })),
+                items: autoFiles.flatMap((f) => [
+                  {
+                    name: f.name,
+                    label: f.fileLabel,
+                    url: f.deliveryUrl,
+                    note: f.deliveryNote,
+                  },
+                  ...(f.secondaryUrl
+                    ? [
+                        {
+                          name: `${f.name} — ${f.secondaryLabel || 'EPUB / Bonus Edition'}`,
+                          label: f.secondaryLabel || 'EPUB / Bonus Edition',
+                          url: f.secondaryUrl,
+                          note: f.deliveryNote,
+                        },
+                      ]
+                    : []),
+                ]),
                 extraNote: '',
               });
               if (outcome.sent) {
@@ -839,6 +1524,8 @@ async function createServer() {
         customerEmail: String(tx.customer?.email ?? ''),
         customerPhone: String(tx.customer?.phone_number ?? ''),
         deliveryMethod: String(tx.meta?.delivery_method ?? 'Digital delivery'),
+        deliveryZone: String(tx.meta?.delivery_zone ?? ''),
+        promoCode: String(tx.meta?.promo_code ?? ''),
         address: String(tx.meta?.address ?? ''),
         itemsSummary: String(tx.meta?.items_summary ?? ''),
         itemsSpec: String(tx.meta?.items_spec ?? ''),
@@ -876,6 +1563,8 @@ async function createServer() {
     };
     meta?: {
       delivery_method?: string;
+      delivery_zone?: string;
+      promo_code?: string;
       address?: string;
       items_summary?: string;
       items_spec?: string;
@@ -966,6 +1655,8 @@ async function createServer() {
     deliveryUrl: string;
     fileLabel: string;
     deliveryNote: string;
+    secondaryUrl?: string;
+    secondaryLabel?: string;
   }): { ciphertext: string; iv: string; tag: string } | null {
     const key = getDeliveryVaultKey();
     if (!key) return null;
@@ -988,7 +1679,13 @@ async function createServer() {
     ciphertext: string;
     iv: string;
     tag: string;
-  }): { deliveryUrl: string; fileLabel: string; deliveryNote: string } | null {
+  }): {
+    deliveryUrl: string;
+    fileLabel: string;
+    deliveryNote: string;
+    secondaryUrl: string;
+    secondaryLabel: string;
+  } | null {
     const key = getDeliveryVaultKey();
     if (!key) return null;
     try {
@@ -1005,13 +1702,20 @@ async function createServer() {
         deliveryUrl?: unknown;
         fileLabel?: unknown;
         deliveryNote?: unknown;
+        secondaryUrl?: unknown;
+        secondaryLabel?: unknown;
       };
       const url = typeof parsed?.deliveryUrl === 'string' ? parsed.deliveryUrl.trim() : '';
       if (!url || !url.startsWith('https://')) return null;
+      const rawSecondary = typeof parsed?.secondaryUrl === 'string' ? parsed.secondaryUrl.trim() : '';
+      const secondaryUrl = rawSecondary.startsWith('https://') ? rawSecondary : '';
       return {
         deliveryUrl: url,
         fileLabel: typeof parsed?.fileLabel === 'string' ? parsed.fileLabel.trim() : '',
         deliveryNote: typeof parsed?.deliveryNote === 'string' ? parsed.deliveryNote.trim() : '',
+        secondaryUrl,
+        secondaryLabel:
+          typeof parsed?.secondaryLabel === 'string' ? parsed.secondaryLabel.trim() : '',
       };
     } catch {
       return null;
@@ -1020,7 +1724,15 @@ async function createServer() {
 
   async function fetchDecryptedProductFile(
     productId: string
-  ): Promise<{ productId: string; name: string; deliveryUrl: string; fileLabel: string; deliveryNote: string } | null> {
+  ): Promise<{
+    productId: string;
+    name: string;
+    deliveryUrl: string;
+    fileLabel: string;
+    deliveryNote: string;
+    secondaryUrl: string;
+    secondaryLabel: string;
+  } | null> {
     if (!SAFE_DOC_ID_REGEX.test(productId)) return null;
     const fb = readFirestoreConfig();
     if (!fb.projectId || !fb.firestoreDatabaseId) return null;
@@ -1052,6 +1764,8 @@ async function createServer() {
         deliveryUrl: decrypted.deliveryUrl,
         fileLabel: decrypted.fileLabel,
         deliveryNote: decrypted.deliveryNote,
+        secondaryUrl: decrypted.secondaryUrl,
+        secondaryLabel: decrypted.secondaryLabel,
       };
     } catch {
       return null;
@@ -1120,7 +1834,17 @@ async function createServer() {
     itemsSummaryRaw: string | undefined,
     fallbackSpec?: { p: string; v: string; q: number }[],
     preloadedCatalog?: { id: string; name: string; fulfillment: 'digital' | 'physical' }[]
-  ): Promise<{ productId: string; name: string; deliveryUrl: string; fileLabel: string; deliveryNote: string }[]> {
+  ): Promise<
+    {
+      productId: string;
+      name: string;
+      deliveryUrl: string;
+      fileLabel: string;
+      deliveryNote: string;
+      secondaryUrl: string;
+      secondaryLabel: string;
+    }[]
+  > {
     const productIds = new Set<string>();
 
     if (Array.isArray(fallbackSpec)) {
@@ -1159,7 +1883,15 @@ async function createServer() {
       }
     }
 
-    const files: { productId: string; name: string; deliveryUrl: string; fileLabel: string; deliveryNote: string }[] = [];
+    const files: {
+      productId: string;
+      name: string;
+      deliveryUrl: string;
+      fileLabel: string;
+      deliveryNote: string;
+      secondaryUrl: string;
+      secondaryLabel: string;
+    }[] = [];
     for (const pid of productIds) {
       const file = await fetchDecryptedProductFile(pid);
       if (file) files.push(file);
@@ -1303,6 +2035,8 @@ async function createServer() {
       deliveryUrl?: unknown;
       fileLabel?: unknown;
       deliveryNote?: unknown;
+      secondaryUrl?: unknown;
+      secondaryLabel?: unknown;
     };
     const deliveryUrl =
       typeof body?.deliveryUrl === 'string' ? body.deliveryUrl.trim() : '';
@@ -1310,13 +2044,26 @@ async function createServer() {
       typeof body?.fileLabel === 'string' ? body.fileLabel.trim().slice(0, 160) : '';
     const deliveryNote =
       typeof body?.deliveryNote === 'string' ? body.deliveryNote.trim().slice(0, 1000) : '';
+    const secondaryUrl =
+      typeof body?.secondaryUrl === 'string' ? body.secondaryUrl.trim() : '';
+    const secondaryLabel =
+      typeof body?.secondaryLabel === 'string' ? body.secondaryLabel.trim().slice(0, 160) : '';
 
     if (!deliveryUrl || !deliveryUrl.startsWith('https://') || deliveryUrl.length > 2000) {
       res.status(400).json({ error: 'A valid https:// file link is required.' });
       return;
     }
+    if (secondaryUrl && (!secondaryUrl.startsWith('https://') || secondaryUrl.length > 2000)) {
+      res.status(400).json({ error: 'Second file link must start with https://.' });
+      return;
+    }
 
-    const encrypted = encryptDeliveryPayload({ deliveryUrl, fileLabel, deliveryNote });
+    const encrypted = encryptDeliveryPayload({
+      deliveryUrl,
+      fileLabel,
+      deliveryNote,
+      ...(secondaryUrl ? { secondaryUrl, secondaryLabel } : {}),
+    });
     if (!encrypted) {
       res.status(503).json({
         error: 'Server encryption key is not configured. Check FLUTTERWAVE_SECRET_KEY.',
@@ -1364,6 +2111,29 @@ async function createServer() {
             undefined,
             catalogIndex
           );
+          const pidSet = new Set<string>();
+          if (typeof tx.meta?.items_spec === 'string' && tx.meta.items_spec) {
+            try {
+              const parsed = JSON.parse(tx.meta.items_spec) as { p?: unknown }[];
+              if (Array.isArray(parsed)) {
+                for (const s of parsed) {
+                  if (typeof s?.p === 'string' && SAFE_DOC_ID_REGEX.test(s.p)) {
+                    pidSet.add(s.p);
+                  }
+                }
+              }
+            } catch {
+              // Fallback below
+            }
+          }
+          const summaryLower = String(tx.meta?.items_summary ?? '').toLowerCase();
+          if (summaryLower) {
+            for (const c of catalogIndex) {
+              if (summaryLower.includes(c.name.toLowerCase())) {
+                pidSet.add(c.id);
+              }
+            }
+          }
           return {
             id: String(tx.id ?? ''),
             txRef: String(tx.tx_ref ?? ''),
@@ -1377,6 +2147,7 @@ async function createServer() {
             customerName: String(tx.customer?.name ?? 'Customer'),
             customerEmail: String(tx.customer?.email ?? authCheck.email),
             customerPhone: String(tx.customer?.phone_number ?? ''),
+            productIds: [...pidSet],
             digitalFiles,
           };
         })
@@ -1389,6 +2160,157 @@ async function createServer() {
       });
     } catch {
       res.status(502).json({ error: 'Unable to reach order records right now.' });
+    }
+  });
+
+  app.post('/api/reviews/verify-purchase', async (req: Request, res: Response) => {
+    const secretKey = getSecretKey();
+    if (!secretKey) {
+      res.status(503).json({ error: 'Payment records are unavailable right now.' });
+      return;
+    }
+
+    const body = (req.body || {}) as {
+      txRef?: unknown;
+      email?: unknown;
+      productId?: unknown;
+    };
+    const targetPid = typeof body.productId === 'string' ? body.productId.trim() : '';
+    const catalogIndex = await listCatalogNameIndex();
+
+    const extractIds = (itemsSpec?: string, itemsSummary?: string): string[] => {
+      const ids = new Set<string>();
+      if (typeof itemsSpec === 'string' && itemsSpec) {
+        try {
+          const parsed = JSON.parse(itemsSpec) as { p?: unknown }[];
+          if (Array.isArray(parsed)) {
+            for (const s of parsed) {
+              if (typeof s?.p === 'string' && SAFE_DOC_ID_REGEX.test(s.p)) {
+                ids.add(s.p);
+              }
+            }
+          }
+        } catch {
+          // Fallback below
+        }
+      }
+      const summaryLower = String(itemsSummary ?? '').toLowerCase();
+      if (summaryLower) {
+        for (const c of catalogIndex) {
+          if (summaryLower.includes(c.name.toLowerCase())) {
+            ids.add(c.id);
+          }
+        }
+      }
+      return [...ids];
+    };
+
+    // Mode 1: Signed-in verified customer
+    const authHeader = req.headers.authorization || '';
+    if (authHeader.toLowerCase().startsWith('bearer ')) {
+      const authCheck = await verifyVerifiedCustomerRequest(req);
+      if (authCheck.ok) {
+        try {
+          const rawList = await fetchAllFlutterwaveTransactions(secretKey, authCheck.email);
+          const orderRefsByProduct: Record<string, string> = {};
+          for (const tx of rawList) {
+            const txEmail = String(tx.customer?.email ?? '').trim().toLowerCase();
+            if (txEmail !== authCheck.email || tx.status !== 'successful' || tx.currency !== 'NGN') {
+              continue;
+            }
+            const ref = String(tx.tx_ref ?? '').trim();
+            for (const pid of extractIds(tx.meta?.items_spec, tx.meta?.items_summary)) {
+              if (!orderRefsByProduct[pid] && ref) {
+                orderRefsByProduct[pid] = ref;
+              }
+            }
+          }
+          const purchasedProductIds = Object.keys(orderRefsByProduct);
+          res.setHeader('Cache-Control', 'no-store');
+          res.json({
+            eligible: targetPid
+              ? Boolean(orderRefsByProduct[targetPid])
+              : purchasedProductIds.length > 0,
+            purchasedProductIds,
+            orderRefsByProduct,
+          });
+          return;
+        } catch {
+          res.status(502).json({ error: 'Could not verify purchases right now.' });
+          return;
+        }
+      }
+    }
+
+    // Mode 2: Guest verification with exact Order Ref + checkout email
+    const txRef = typeof body.txRef === 'string' ? body.txRef.trim().toUpperCase() : '';
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+    if (!txRef || !/^VFZ-[A-Z0-9-]+$/.test(txRef)) {
+      res.status(400).json({ error: 'Enter a valid order reference starting with VFZ-.' });
+      return;
+    }
+    if (!email || !EMAIL_REGEX.test(email)) {
+      res.status(400).json({ error: 'Enter the email address you used when buying.' });
+      return;
+    }
+
+    try {
+      const flwRes = await fetch(
+        `${FLW_API_BASE}/transactions/verify_by_reference?tx_ref=${encodeURIComponent(txRef)}`,
+        {
+          method: 'GET',
+          headers: { Authorization: `Bearer ${secretKey}` },
+        }
+      );
+      const flwJson = (await flwRes.json()) as {
+        status?: string;
+        data?: {
+          status?: string;
+          currency?: string;
+          tx_ref?: string;
+          customer?: { email?: string };
+          meta?: { items_spec?: string; items_summary?: string };
+        };
+      };
+      const tx = flwJson?.data;
+      if (!flwRes.ok || flwJson?.status !== 'success' || !tx) {
+        res.status(404).json({
+          eligible: false,
+          error: 'No completed order was found for that reference.',
+        });
+        return;
+      }
+      const txEmail = String(tx.customer?.email ?? '').trim().toLowerCase();
+      if (tx.status !== 'successful' || tx.currency !== 'NGN' || txEmail !== email) {
+        res.status(403).json({
+          eligible: false,
+          error: 'Order reference and email address do not match a completed paid order.',
+        });
+        return;
+      }
+      const orderRefsByProduct: Record<string, string> = {};
+      for (const pid of extractIds(tx.meta?.items_spec, tx.meta?.items_summary)) {
+        orderRefsByProduct[pid] = tx.tx_ref || txRef;
+      }
+      const purchasedProductIds = Object.keys(orderRefsByProduct);
+      if (targetPid && !orderRefsByProduct[targetPid]) {
+        res.json({
+          eligible: false,
+          purchasedProductIds,
+          orderRefsByProduct,
+          error: 'That order did not include this product.',
+        });
+        return;
+      }
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({
+        eligible: purchasedProductIds.length > 0,
+        purchasedProductIds,
+        orderRefsByProduct,
+        orderRef: tx.tx_ref || txRef,
+      });
+    } catch {
+      res.status(502).json({ error: 'Unable to verify order right now.' });
     }
   });
 
@@ -1457,12 +2379,24 @@ async function createServer() {
         toEmail: authCheck.email,
         customerName: String(tx.customer?.name ?? 'Customer'),
         orderRef: tx.tx_ref || txRef,
-        items: files.map((f) => ({
-          name: f.name,
-          label: f.fileLabel,
-          url: f.deliveryUrl,
-          note: f.deliveryNote,
-        })),
+        items: files.flatMap((f) => [
+          {
+            name: f.name,
+            label: f.fileLabel,
+            url: f.deliveryUrl,
+            note: f.deliveryNote,
+          },
+          ...(f.secondaryUrl
+            ? [
+                {
+                  name: `${f.name} — ${f.secondaryLabel || 'EPUB / Bonus Edition'}`,
+                  label: f.secondaryLabel || 'EPUB / Bonus Edition',
+                  url: f.secondaryUrl,
+                  note: f.deliveryNote,
+                },
+              ]
+            : []),
+        ]),
         extraNote: '',
       });
       if (!outcome.sent) {
@@ -1538,6 +2472,132 @@ async function createServer() {
       return;
     }
     res.json(outcome);
+  });
+
+  app.post('/api/orders/shipping-update', async (req: Request, res: Response) => {
+    const authCheck = await verifyAdminRequest(req);
+    if (!authCheck.ok) {
+      res.status(authCheck.status).json({ error: authCheck.error });
+      return;
+    }
+
+    const resendApiKey = (process.env.RESEND_API_KEY || '').trim();
+    const fromEmail =
+      (process.env.RESEND_FROM_EMAIL || '').trim() ||
+      'VANFIREZ MUSEUM <onboarding@resend.dev>';
+    if (!resendApiKey) {
+      res.status(503).json({
+        sent: false,
+        configured: false,
+        error:
+          'Automatic server email is not connected yet. Add RESEND_API_KEY in Settings → Secrets to send shipping emails.',
+      });
+      return;
+    }
+
+    const body = req.body as {
+      toEmail?: unknown;
+      customerName?: unknown;
+      orderRef?: unknown;
+      status?: unknown;
+      courierName?: unknown;
+      trackingCode?: unknown;
+      riderPhone?: unknown;
+      extraNote?: unknown;
+    };
+
+    const toEmail = typeof body?.toEmail === 'string' ? body.toEmail.trim() : '';
+    const customerName =
+      typeof body?.customerName === 'string' && body.customerName.trim()
+        ? body.customerName.trim().slice(0, 120)
+        : 'Valued Customer';
+    const orderRef =
+      typeof body?.orderRef === 'string' ? body.orderRef.trim().slice(0, 80) : '';
+    const status =
+      typeof body?.status === 'string' ? body.status.trim().toLowerCase() : '';
+    const courierName =
+      typeof body?.courierName === 'string' ? body.courierName.trim().slice(0, 80) : '';
+    const trackingCode =
+      typeof body?.trackingCode === 'string' ? body.trackingCode.trim().slice(0, 100) : '';
+    const riderPhone =
+      typeof body?.riderPhone === 'string' ? body.riderPhone.trim().slice(0, 32) : '';
+    const extraNote =
+      typeof body?.extraNote === 'string' ? body.extraNote.trim().slice(0, 500) : '';
+
+    if (!EMAIL_REGEX.test(toEmail) || toEmail.length > 160) {
+      res.status(400).json({ error: 'Valid buyer email is required.' });
+      return;
+    }
+    const statusMeta: Record<string, { label: string; color: string }> = {
+      packed: { label: 'Packed & Ready for Dispatch', color: '#2c67bf' },
+      shipped: { label: 'Shipped — On the Way', color: '#b58e3d' },
+      delivered: { label: 'Delivered', color: '#15803d' },
+    };
+    const meta = statusMeta[status];
+    if (!meta) {
+      res.status(400).json({ error: 'Choose Packed, Shipped, or Delivered status.' });
+      return;
+    }
+
+    const trackingRows = [
+      courierName ? `<p style="margin:6px 0;font-size:13px;"><strong>Courier / Service:</strong> ${escapeEmailHtml(courierName)}</p>` : '',
+      trackingCode ? `<p style="margin:6px 0;font-size:13px;"><strong>Tracking Code:</strong> <span style="font-family:monospace;">${escapeEmailHtml(trackingCode)}</span></p>` : '',
+      riderPhone ? `<p style="margin:6px 0;font-size:13px;"><strong>Rider / Dispatch Phone:</strong> ${escapeEmailHtml(riderPhone)}</p>` : '',
+    ]
+      .filter(Boolean)
+      .join('');
+
+    const html = `<!doctype html><html><body style="font-family:-apple-system,Segoe UI,sans-serif;background:#f4f7fb;padding:24px;color:#0b1c36;">
+      <div style="max-width:600px;margin:0 auto;background:#fff;border:1px solid #ced8e8;border-radius:10px;overflow:hidden;">
+        <div style="background:#0b1c36;color:#f4f7fb;padding:20px 28px;border-bottom:3px solid #d4af5a;">
+          <p style="margin:0;font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:#d4af5a;">VANFIREZ GROUP · Order Update</p>
+          <h1 style="margin:4px 0 0;font-family:Georgia,serif;font-size:24px;">VANFIREZ MUSEUM</h1>
+        </div>
+        <div style="padding:24px 28px;">
+          <p style="margin:0 0 12px;">Hello <strong>${escapeEmailHtml(customerName)}</strong>,</p>
+          <p style="margin:0 0 16px;font-size:14px;color:#334155;">Here is the latest update on your order${orderRef ? ` (Ref: <strong>${escapeEmailHtml(orderRef)}</strong>)` : ''}:</p>
+          <div style="display:inline-block;background:${meta.color};color:#ffffff;font-weight:700;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;padding:7px 14px;border-radius:6px;">
+            ${escapeEmailHtml(meta.label)}
+          </div>
+          ${trackingRows ? `<div style="margin:18px 0 0;padding:14px;border:1px solid #ced8e8;border-radius:8px;background:#f8fafc;">${trackingRows}</div>` : ''}
+          ${extraNote ? `<p style="margin:16px 0 0;font-size:13px;color:#334155;white-space:pre-line;">${escapeEmailHtml(extraNote)}</p>` : ''}
+          <p style="margin:22px 0 0;font-size:12px;color:#64748b;">Need help with your delivery? Reply to this email or contact us on Telegram (+234 916 158 5677).</p>
+        </div>
+      </div>
+    </body></html>`;
+
+    try {
+      const emailRes = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: fromEmail,
+          to: [toEmail],
+          reply_to: (process.env.SUPPORT_REPLY_EMAIL || 'vanfirez091@gmail.com').trim(),
+          subject: `Order Update (${meta.label})${orderRef ? ` — ${orderRef}` : ''}`,
+          html,
+        }),
+      });
+      const emailJson = (await emailRes.json()) as { id?: string; message?: string };
+      if (!emailRes.ok) {
+        res.status(502).json({
+          sent: false,
+          configured: true,
+          error: emailJson?.message || 'Email provider rejected the shipping update.',
+        });
+        return;
+      }
+      res.json({ sent: true, configured: true, messageId: emailJson?.id });
+    } catch {
+      res.status(502).json({
+        sent: false,
+        configured: true,
+        error: 'Unable to send shipping update email right now.',
+      });
+    }
   });
 
   // Preview-only Netlify export routes (not exposed in production or static hosting)

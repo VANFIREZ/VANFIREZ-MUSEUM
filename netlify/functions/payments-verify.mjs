@@ -98,6 +98,7 @@ async function computeExpectedOrder(itemsSpecRaw) {
     const lineTotal = (basePrice + variant.priceDelta) * qty;
     expectedTotal += lineTotal;
     items.push({
+      productId: pid,
       name: String(f.name?.stringValue ?? 'VANFIREZ MUSEUM Item'),
       variantLabel: variant.label,
       quantity: qty,
@@ -149,10 +150,14 @@ function decryptVaultDoc(fields) {
     const parsed = JSON.parse(decrypted);
     const url = typeof parsed?.deliveryUrl === 'string' ? parsed.deliveryUrl.trim() : '';
     if (!url || !url.startsWith('https://')) return null;
+    const rawSecondary = typeof parsed?.secondaryUrl === 'string' ? parsed.secondaryUrl.trim() : '';
+    const secondaryUrl = rawSecondary.startsWith('https://') ? rawSecondary : '';
     return {
       deliveryUrl: url,
       fileLabel: typeof parsed?.fileLabel === 'string' ? parsed.fileLabel.trim() : '',
       deliveryNote: typeof parsed?.deliveryNote === 'string' ? parsed.deliveryNote.trim() : '',
+      secondaryUrl,
+      secondaryLabel: typeof parsed?.secondaryLabel === 'string' ? parsed.secondaryLabel.trim() : '',
     };
   } catch {
     return null;
@@ -231,7 +236,8 @@ async function tryAutoSendDigitalEmail(tx, orderRef) {
       <div style="margin:14px 0;padding:14px;border:1px solid #ced8e8;border-radius:8px;background:#f8fafc;">
         <p style="margin:0 0 4px;font-weight:700;color:#0b1c36;">${escapeEmailHtml(item.name)}</p>
         ${item.fileLabel ? `<p style="margin:0 0 8px;font-size:12px;color:#475569;">${escapeEmailHtml(item.fileLabel)}</p>` : ''}
-        <a href="${escapeEmailHtml(item.deliveryUrl)}" style="display:inline-block;background:#d4af5a;color:#0b1c36;text-decoration:none;font-weight:700;font-size:13px;padding:10px 18px;border-radius:6px;">Open Your Digital Item</a>
+        <a href="${escapeEmailHtml(item.deliveryUrl)}" style="display:inline-block;background:#d4af5a;color:#0b1c36;text-decoration:none;font-weight:700;font-size:13px;padding:10px 18px;border-radius:6px;">Open Primary File</a>
+        ${item.secondaryUrl ? `<a href="${escapeEmailHtml(item.secondaryUrl)}" style="display:inline-block;margin-left:8px;background:#0b1c36;color:#f4f7fb;text-decoration:none;font-weight:700;font-size:13px;padding:10px 18px;border-radius:6px;">${escapeEmailHtml(item.secondaryLabel || 'Open EPUB / Bonus')}</a>` : ''}
         ${item.deliveryNote ? `<p style="margin:10px 0 0;font-size:12px;color:#475569;">${escapeEmailHtml(item.deliveryNote)}</p>` : ''}
       </div>`
     )

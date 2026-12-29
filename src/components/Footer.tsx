@@ -19,6 +19,8 @@ interface FooterProps {
   onOpenCheckout: () => void;
   onOpenOrders: () => void;
   onOpenAdmin: () => void;
+  showPoliciesLink?: boolean;
+  onOpenPolicies?: () => void;
 }
 
 export function Footer({
@@ -28,6 +30,8 @@ export function Footer({
   onOpenCheckout,
   onOpenOrders,
   onOpenAdmin,
+  showPoliciesLink = false,
+  onOpenPolicies,
 }: FooterProps) {
   const year = new Date().getFullYear();
 
@@ -152,6 +156,15 @@ export function Footer({
               >
                 My Purchases
               </button>
+              {showPoliciesLink && onOpenPolicies && (
+                <button
+                  type="button"
+                  onClick={onOpenPolicies}
+                  className="hover:text-accent-gold cursor-pointer"
+                >
+                  Policies &amp; FAQ
+                </button>
+              )}
               <button
                 type="button"
                 onClick={onOpenAdmin}

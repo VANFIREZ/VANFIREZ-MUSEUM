@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
+  BookOpen,
   ExternalLink,
   FileText,
+  ImagePlus,
   Plus,
   RefreshCw,
   Trash2,
@@ -58,6 +60,17 @@ function buildInitialDraft(
       price: String(product.price),
       imageUrl: product.image ?? '',
       imageAlt: product.imageAlt,
+      galleryUrls: product.galleryUrls ?? [],
+      previewUrl: product.previewUrl ?? '',
+      previewLabel: product.previewLabel ?? '',
+      stockQty:
+        typeof product.stockQty === 'number' && product.stockQty >= 0
+          ? String(product.stockQty)
+          : '',
+      weightKg:
+        typeof product.weightKg === 'number' && product.weightKg > 0
+          ? String(product.weightKg)
+          : '',
       shortDescription: product.shortDescription,
       curatorialNote: product.curatorialNote,
       format: product.specs.format,
@@ -83,6 +96,11 @@ function buildInitialDraft(
     price: '',
     imageUrl: '',
     imageAlt: '',
+    galleryUrls: [],
+    previewUrl: '',
+    previewLabel: '',
+    stockQty: '',
+    weightKg: '',
     shortDescription: '',
     curatorialNote: '',
     format: '',
@@ -117,11 +135,16 @@ export function AdminProductModal({
   const [deliveryUrl, setDeliveryUrl] = useState('');
   const [fileLabel, setFileLabel] = useState('');
   const [deliveryNote, setDeliveryNote] = useState('');
+  const [secondaryUrl, setSecondaryUrl] = useState('');
+  const [secondaryLabel, setSecondaryLabel] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadingGallery, setUploadingGallery] = useState(false);
+  const [galleryUrlInput, setGalleryUrlInput] = useState('');
   const [uploadMeta, setUploadMeta] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const galleryFileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -129,9 +152,13 @@ export function AdminProductModal({
       setDeliveryUrl(initialDeliveryFile?.deliveryUrl ?? '');
       setFileLabel(initialDeliveryFile?.fileLabel ?? '');
       setDeliveryNote(initialDeliveryFile?.deliveryNote ?? '');
+      setSecondaryUrl(initialDeliveryFile?.secondaryUrl ?? '');
+      setSecondaryLabel(initialDeliveryFile?.secondaryLabel ?? '');
       setError(null);
       setIsSaving(false);
       setUploadingImage(false);
+      setUploadingGallery(false);
+      setGalleryUrlInput('');
       setUploadMeta(
         editingProduct?.image?.startsWith('data:image/')
           ? 'Device photo attached'
@@ -213,6 +240,64 @@ export function AdminProductModal({
     setUploadMeta(null);
   };
 
+  const handleAddGalleryUrl = () => {
+    const clean = galleryUrlInput.trim();
+    if (!clean) return;
+    const current = draft.galleryUrls ?? [];
+    if (current.length >= 4) {
+      setError('You can attach up to 4 extra gallery photos per product.');
+      return;
+    }
+    if (!/^https:\/\/[^\s]+$/.test(clean)) {
+      setError('Gallery photo URL must start with https://');
+      return;
+    }
+    setError(null);
+    setDraft((prev) => ({
+      ...prev,
+      galleryUrls: [...(prev.galleryUrls ?? []), clean].slice(0, 4),
+    }));
+    setGalleryUrlInput('');
+  };
+
+  const handleGalleryFileChange = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const current = draft.galleryUrls ?? [];
+    if (current.length >= 4) {
+      setError('You can attach up to 4 extra gallery photos per product.');
+      return;
+    }
+    setError(null);
+    setUploadingGallery(true);
+    try {
+      // Keep each extra gallery image under ~110 KB so total doc stays safely under Firestore 1 MiB limit
+      const result = await compressDeviceImage(file, 145_000);
+      setDraft((prev) => ({
+        ...prev,
+        galleryUrls: [...(prev.galleryUrls ?? []), result.dataUrl].slice(0, 4),
+      }));
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Could not optimize that gallery photo.'
+      );
+    } finally {
+      setUploadingGallery(false);
+    }
+  };
+
+  const handleRemoveGalleryPhoto = (idx: number) => {
+    setDraft((prev) => ({
+      ...prev,
+      galleryUrls: (prev.galleryUrls ?? []).filter((_, i) => i !== idx),
+    }));
+  };
+
   const handleAddVariant = () => {
     if (draft.variants.length >= LIMITS.variantsMax) return;
     setDraft((prev) => ({
@@ -270,6 +355,8 @@ export function AdminProductModal({
         deliveryUrl,
         fileLabel,
         deliveryNote,
+        secondaryUrl,
+        secondaryLabel,
       });
       if (!fileResult.ok) {
         setError(fileResult.error);
@@ -618,6 +705,75 @@ export function AdminProductModal({
                       />
                     </div>
                   </div>
+
+                  <div className="border-t border-accent-gold/30 pt-3 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <label
+                        htmlFor="prod-secondary-url"
+                        className="block text-xs font-semibold text-fg"
+                      >
+                        Second File Link — EPUB / Bonus (Optional)
+                      </label>
+                      {secondaryUrl.trim().startsWith('https://') && (
+                        <a
+                          href={secondaryUrl.trim()}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-accent-blue hover:text-fg"
+                        >
+                          <span>Test Link</span>
+                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        </a>
+                      )}
+                    </div>
+                    <input
+                      id="prod-secondary-url"
+                      type="url"
+                      maxLength={2000}
+                      value={secondaryUrl}
+                      onChange={(e) => setSecondaryUrl(e.target.value)}
+                      placeholder="https://drive.google.com/file/d/... (EPUB or bonus file)"
+                      className="min-h-[40px] w-full rounded-md border border-frame bg-canvas px-3 py-2 text-xs text-fg placeholder:text-fg-muted/60 focus:border-accent-gold focus:outline-none"
+                    />
+                    {(() => {
+                      const trimmed = secondaryUrl.trim();
+                      if (!trimmed) return null;
+                      const sameAsPrimary = trimmed === deliveryUrl.trim();
+                      const matches = existingFileOwners.filter(
+                        (item) =>
+                          item.url.trim() === trimmed &&
+                          item.productId !== editingProduct?.id
+                      );
+                      if (!sameAsPrimary && matches.length === 0) return null;
+                      return (
+                        <p className="flex items-start gap-1.5 rounded-md border border-amber-500/50 bg-amber-500/10 px-2.5 py-2 text-[11px] leading-snug text-fg">
+                          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" aria-hidden="true" />
+                          <span>
+                            {sameAsPrimary
+                              ? 'Heads up: your EPUB / second file link is identical to your primary file link.'
+                              : `Heads up: this link is already attached to ${matches.map((m) => m.productName).join(', ')}.`}
+                          </span>
+                        </p>
+                      );
+                    })()}
+                    <div>
+                      <label
+                        htmlFor="prod-secondary-label"
+                        className="block text-xs font-medium text-fg"
+                      >
+                        Second File Label (Optional)
+                      </label>
+                      <input
+                        id="prod-secondary-label"
+                        type="text"
+                        maxLength={160}
+                        value={secondaryLabel}
+                        onChange={(e) => setSecondaryLabel(e.target.value)}
+                        placeholder="e.g. EPUB Edition (for e-readers)"
+                        className="mt-1 min-h-[38px] w-full rounded-md border border-frame bg-canvas px-3 py-1.5 text-xs text-fg placeholder:text-fg-muted/60 focus:border-accent-gold focus:outline-none"
+                      />
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
@@ -804,6 +960,196 @@ export function AdminProductModal({
                   <span>Published</span>
                 </label>
               </div>
+
+              {/* Stock quantity */}
+              <div className="rounded-md border border-frame bg-panel p-3.5">
+                <label
+                  htmlFor="prod-stock-qty"
+                  className="block text-xs font-semibold uppercase tracking-wider text-fg"
+                >
+                  Stock Quantity (Optional)
+                </label>
+                <input
+                  id="prod-stock-qty"
+                  type="number"
+                  min={0}
+                  max={100000}
+                  step={1}
+                  value={draft.stockQty ?? ''}
+                  onChange={(e) =>
+                    setDraft((prev) => ({ ...prev, stockQty: e.target.value }))
+                  }
+                  placeholder="Leave blank for unlimited"
+                  className="mt-1.5 min-h-[40px] w-full rounded-md border border-frame bg-canvas px-3 py-2 text-xs text-fg tabular-nums placeholder:text-fg-muted/60 focus:border-accent-gold focus:outline-none"
+                />
+                <p className="mt-1.5 text-[11px] leading-relaxed text-fg-muted">
+                  Leave blank for unlimited (ideal for digital files). Enter{' '}
+                  <strong className="text-fg">0</strong> to mark Sold Out, or a
+                  number like <strong className="text-fg">5</strong> to show
+                  &ldquo;Only 5 left&rdquo; and prevent overselling.
+                </p>
+              </div>
+
+              {/* Shipping weight (for physical goods) */}
+              <div className="rounded-md border border-frame bg-panel p-3.5">
+                <label
+                  htmlFor="prod-weight-kg"
+                  className="block text-xs font-semibold uppercase tracking-wider text-fg"
+                >
+                  Shipping Weight in kg (Optional)
+                </label>
+                <input
+                  id="prod-weight-kg"
+                  type="number"
+                  min={0}
+                  max={1000}
+                  step="0.01"
+                  value={draft.weightKg ?? ''}
+                  onChange={(e) =>
+                    setDraft((prev) => ({ ...prev, weightKg: e.target.value }))
+                  }
+                  placeholder="e.g. 0.5 or 2.5 (leave blank for 0 kg)"
+                  className="mt-1.5 min-h-[40px] w-full rounded-md border border-frame bg-canvas px-3 py-2 text-xs text-fg tabular-nums placeholder:text-fg-muted/60 focus:border-accent-gold focus:outline-none"
+                />
+                <p className="mt-1.5 text-[11px] leading-relaxed text-fg-muted">
+                  Used for physical orders to calculate total parcel weight.
+                  Above your included weight in{' '}
+                  <strong className="text-fg">Admin → Delivery</strong>, extra
+                  kg fees apply automatically. Leave blank or{' '}
+                  <strong className="text-fg">0</strong> for digital items.
+                </p>
+              </div>
+
+              {/* Extra Gallery Photos (up to 4) */}
+              <div className="rounded-md border border-frame bg-panel p-3.5 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-fg">
+                    <ImagePlus className="h-3.5 w-3.5 text-accent-gold" aria-hidden="true" />
+                    <span>Extra Gallery Photos ({(draft.galleryUrls ?? []).length}/4)</span>
+                  </span>
+                </div>
+                <p className="text-[11px] leading-relaxed text-fg-muted">
+                  Add extra angles, inside pages, or packaging photos. HTTPS
+                  links load fastest; device photos are auto-resized.
+                </p>
+
+                {(draft.galleryUrls ?? []).length > 0 && (
+                  <div className="grid grid-cols-4 gap-2">
+                    {(draft.galleryUrls ?? []).map((url, idx) => (
+                      <div
+                        key={`gal-${idx}`}
+                        className="group relative aspect-square overflow-hidden rounded border border-frame bg-canvas"
+                      >
+                        <img
+                          src={url}
+                          alt={`Gallery view ${idx + 1}`}
+                          className="h-full w-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveGalleryPhoto(idx)}
+                          aria-label={`Remove gallery photo ${idx + 1}`}
+                          className="absolute right-1 top-1 inline-flex h-6 w-6 items-center justify-center rounded bg-black/75 text-white hover:bg-red-700 cursor-pointer"
+                        >
+                          <X className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {(draft.galleryUrls ?? []).length < 4 && (
+                  <div className="space-y-2">
+                    <div className="flex gap-2">
+                      <input
+                        type="url"
+                        value={galleryUrlInput}
+                        onChange={(e) => setGalleryUrlInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAddGalleryUrl();
+                          }
+                        }}
+                        placeholder="Paste https:// image URL"
+                        aria-label="Extra gallery photo URL"
+                        className="min-h-[38px] min-w-0 flex-1 rounded-md border border-frame bg-canvas px-3 py-1.5 text-xs text-fg placeholder:text-fg-muted/60 focus:border-accent-gold focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAddGalleryUrl}
+                        className="min-h-[38px] shrink-0 rounded-md border border-frame bg-panel-alt px-3 py-1.5 text-xs font-semibold text-fg hover:border-accent-gold hover:text-accent-gold cursor-pointer"
+                      >
+                        Add
+                      </button>
+                    </div>
+                    <input
+                      ref={galleryFileInputRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/avif"
+                      onChange={(e) => void handleGalleryFileChange(e)}
+                      className="sr-only"
+                      aria-label="Upload extra gallery photo from device"
+                    />
+                    <button
+                      type="button"
+                      disabled={uploadingGallery}
+                      onClick={() => galleryFileInputRef.current?.click()}
+                      className="inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-md border border-dashed border-accent-gold/50 bg-canvas px-3 py-1.5 text-[11px] font-semibold text-fg hover:border-accent-gold disabled:opacity-60 cursor-pointer"
+                    >
+                      {uploadingGallery ? (
+                        <RefreshCw className="h-3 w-3 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Upload className="h-3 w-3" aria-hidden="true" />
+                      )}
+                      <span>
+                        {uploadingGallery
+                          ? 'Compressing...'
+                          : 'Or Upload Extra Photo from Device'}
+                      </span>
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Book Look Inside / Free Preview Link */}
+              <div className="rounded-md border border-frame bg-panel p-3.5 space-y-2.5">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-fg">
+                  <BookOpen className="h-3.5 w-3.5 text-accent-gold" aria-hidden="true" />
+                  <span>&ldquo;Look Inside&rdquo; Sample Link (Optional)</span>
+                </span>
+                <p className="text-[11px] leading-relaxed text-fg-muted">
+                  Share a free sample chapter, preview PDF, or demo video so
+                  buyers feel confident before paying.
+                </p>
+                <input
+                  id="prod-preview-url"
+                  type="url"
+                  maxLength={2000}
+                  value={draft.previewUrl ?? ''}
+                  onChange={(e) =>
+                    setDraft((prev) => ({ ...prev, previewUrl: e.target.value }))
+                  }
+                  placeholder="https://drive.google.com/... (public sample)"
+                  aria-label="Sample preview link"
+                  className="min-h-[38px] w-full rounded-md border border-frame bg-canvas px-3 py-1.5 text-xs text-fg placeholder:text-fg-muted/60 focus:border-accent-gold focus:outline-none"
+                />
+                <input
+                  id="prod-preview-label"
+                  type="text"
+                  maxLength={80}
+                  value={draft.previewLabel ?? ''}
+                  onChange={(e) =>
+                    setDraft((prev) => ({
+                      ...prev,
+                      previewLabel: e.target.value,
+                    }))
+                  }
+                  placeholder="Button label (e.g. Look Inside — Free Chapter)"
+                  aria-label="Sample preview button label"
+                  className="min-h-[38px] w-full rounded-md border border-frame bg-canvas px-3 py-1.5 text-xs text-fg placeholder:text-fg-muted/60 focus:border-accent-gold focus:outline-none"
+                />
+              </div>
             </div>
           </div>
 
@@ -873,16 +1219,45 @@ export function AdminProductModal({
                   below (max {LIMITS.variantsMax}).
                 </p>
               </div>
-              {draft.variants.length < LIMITS.variantsMax && (
-                <button
-                  type="button"
-                  onClick={handleAddVariant}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-frame bg-panel px-3.5 py-1.5 text-xs font-semibold text-fg transition-colors hover:border-accent-gold hover:text-accent-gold cursor-pointer"
-                >
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Add Edition</span>
-                </button>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {draft.fulfillment === 'digital' && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        variants: [
+                          {
+                            id: 'pdf-only',
+                            label: 'PDF Edition',
+                            priceDelta: '0',
+                            note: 'Fixed base price · Complete PDF download',
+                          },
+                          {
+                            id: 'pdf-epub-bundle',
+                            label: 'PDF + EPUB Bundle',
+                            priceDelta: '1000',
+                            note: 'Includes PDF plus bonus EPUB e-reader edition',
+                          },
+                        ],
+                      }))
+                    }
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-accent-gold/60 bg-accent-gold/10 px-3.5 py-1.5 text-xs font-semibold text-accent-gold transition-colors hover:bg-accent-gold/20 cursor-pointer"
+                  >
+                    <span>Set PDF + EPUB Bonus</span>
+                  </button>
+                )}
+                {draft.variants.length < LIMITS.variantsMax && (
+                  <button
+                    type="button"
+                    onClick={handleAddVariant}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-frame bg-panel px-3.5 py-1.5 text-xs font-semibold text-fg transition-colors hover:border-accent-gold hover:text-accent-gold cursor-pointer"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Add Edition</span>
+                  </button>
+                )}
+              </div>
             </div>
 
             <div className="mt-4 space-y-3">
@@ -953,7 +1328,7 @@ export function AdminProductModal({
             </button>
             <button
               type="submit"
-              disabled={isSaving || uploadingImage}
+              disabled={isSaving || uploadingImage || uploadingGallery}
               className="min-h-[42px] rounded-md bg-cta px-6 py-2.5 text-sm font-semibold text-cta-ink transition-colors hover:bg-cta-hover disabled:opacity-50 cursor-pointer"
             >
               {isSaving

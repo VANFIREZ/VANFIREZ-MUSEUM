@@ -79,9 +79,14 @@ export function getDirectDownloadUrl(rawUrl: string): {
     };
   }
 
-  // Fallback for direct PDFs or other hosted files
+  // Fallback for direct PDFs, EPUBs, or other hosted files
+  const label = /\.pdf(\?|$)/i.test(trimmed)
+    ? 'Download PDF'
+    : /\.epub(\?|$)/i.test(trimmed)
+      ? 'Download EPUB'
+      : 'Download File';
   return {
     downloadUrl: trimmed,
-    label: /\.pdf(\?|$)/i.test(trimmed) ? 'Download PDF' : 'Download File',
+    label,
   };
 }

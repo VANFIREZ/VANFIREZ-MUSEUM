@@ -61,6 +61,24 @@
   force = true
 
 [[redirects]]
+  from = "/api/promo/validate"
+  to = "/.netlify/functions/promo-validate"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/orders/shipping-update"
+  to = "/.netlify/functions/orders-shipping-update"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/reviews/verify-purchase"
+  to = "/.netlify/functions/reviews-verify-purchase"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200

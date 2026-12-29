@@ -109,9 +109,14 @@ export async function handler(event) {
   const deliveryUrl = typeof body?.deliveryUrl === 'string' ? body.deliveryUrl.trim() : '';
   const fileLabel = typeof body?.fileLabel === 'string' ? body.fileLabel.trim().slice(0, 160) : '';
   const deliveryNote = typeof body?.deliveryNote === 'string' ? body.deliveryNote.trim().slice(0, 1000) : '';
+  const secondaryUrl = typeof body?.secondaryUrl === 'string' ? body.secondaryUrl.trim() : '';
+  const secondaryLabel = typeof body?.secondaryLabel === 'string' ? body.secondaryLabel.trim().slice(0, 160) : '';
 
   if (!deliveryUrl || !deliveryUrl.startsWith('https://') || deliveryUrl.length > 2000) {
     return jsonResponse({ error: 'A valid https:// file link is required.' }, 400);
+  }
+  if (secondaryUrl && (!secondaryUrl.startsWith('https://') || secondaryUrl.length > 2000)) {
+    return jsonResponse({ error: 'Second file link must start with https://.' }, 400);
   }
 
   const seed = (
@@ -132,8 +137,14 @@ export async function handler(event) {
     .digest();
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const payloadObj = {
+    deliveryUrl,
+    fileLabel,
+    deliveryNote,
+    ...(secondaryUrl ? { secondaryUrl, secondaryLabel } : {}),
+  };
   const encrypted = Buffer.concat([
-    cipher.update(JSON.stringify({ deliveryUrl, fileLabel, deliveryNote }), 'utf8'),
+    cipher.update(JSON.stringify(payloadObj), 'utf8'),
     cipher.final(),
   ]);
   const tag = cipher.getAuthTag();

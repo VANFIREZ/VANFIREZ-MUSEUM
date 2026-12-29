@@ -10,6 +10,56 @@ const VALID_DELIVERY_METHODS = [
   'Physical delivery',
   'Mixed order',
 ];
+const VALID_DELIVERY_ZONES = ['enugu', 'nigeria', 'outside_africa'];
+const DEFAULT_DELIVERY_FEES = {
+  enuguFee: 2000,
+  nigeriaFee: 5000,
+  outsideAfricaFee: 25000,
+  includedWeightKg: 2,
+  enuguPerKgFee: 500,
+  nigeriaPerKgFee: 1000,
+  outsideAfricaPerKgFee: 5000,
+  maxWeightKg: 20,
+};
+const DELIVERY_ZONE_LABELS = {
+  enugu: 'Within Enugu State',
+  nigeria: 'Within Nigeria (Other States)',
+  outside_africa: 'Outside Africa (International)',
+};
+
+function getZoneFee(zone, fees) {
+  if (zone === 'enugu') return Math.max(0, Math.round(fees.enuguFee));
+  if (zone === 'nigeria') return Math.max(0, Math.round(fees.nigeriaFee));
+  return Math.max(0, Math.round(fees.outsideAfricaFee));
+}
+
+function getZonePerKgFee(zone, fees) {
+  if (zone === 'enugu') return Math.max(0, Math.round(fees.enuguPerKgFee));
+  if (zone === 'nigeria') return Math.max(0, Math.round(fees.nigeriaPerKgFee));
+  return Math.max(0, Math.round(fees.outsideAfricaPerKgFee));
+}
+
+function computeShippingQuote(zone, rawWeightKg, fees) {
+  const baseFee = getZoneFee(zone, fees);
+  const perKgFee = getZonePerKgFee(zone, fees);
+  const includedWeightKg = Math.max(0, Number(fees.includedWeightKg) || 0);
+  const maxWeightKg = Math.max(0, Number(fees.maxWeightKg) || 0);
+  const totalWeightKg = Math.max(0, Math.round(rawWeightKg * 100) / 100);
+  const extraWeightKg =
+    totalWeightKg > includedWeightKg ? Math.ceil(totalWeightKg - includedWeightKg) : 0;
+  const extraFee = extraWeightKg * perKgFee;
+  return {
+    baseFee,
+    includedWeightKg,
+    totalWeightKg,
+    extraWeightKg,
+    perKgFee,
+    extraFee,
+    totalFee: baseFee + extraFee,
+    maxWeightKg,
+    exceedsMaxWeight: maxWeightKg > 0 && totalWeightKg > maxWeightKg,
+  };
+}
 
 function jsonResponse(body, status = 200) {
   return {
@@ -79,17 +129,334 @@ async function resolvePublishedProduct(productId) {
         .filter((v) => Boolean(v && v.id))
     : [];
 
+  const rawStock = f.stockQty !== undefined ? Math.round(readFirestoreNumber(f.stockQty)) : -1;
+  const stockQty = Number.isFinite(rawStock) && rawStock >= 0 ? rawStock : -1;
+
+  const rawWeight = f.weightKg !== undefined ? readFirestoreNumber(f.weightKg) : 0;
+  const weightKg = Number.isFinite(rawWeight) && rawWeight > 0 ? rawWeight : 0;
+
   return {
     id: productId,
     name: String(f.name?.stringValue ?? ''),
+    category: String(f.category?.stringValue ?? ''),
     price: readFirestoreNumber(f.price),
     fulfillment:
       f.fulfillment?.stringValue === 'physical' ? 'physical' : 'digital',
+    stockQty,
+    weightKg,
     variants:
       variants.length > 0
         ? variants
         : [{ id: 'standard', label: 'Standard Edition', priceDelta: 0 }],
   };
+}
+
+async function fetchActiveDiscounts() {
+  const fb = readFirestoreConfig();
+  if (!fb.projectId || !fb.firestoreDatabaseId) return [];
+  try {
+    const res = await fetch(
+      `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+        fb.projectId
+      )}/databases/${encodeURIComponent(
+        fb.firestoreDatabaseId
+      )}/documents:runQuery`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          structuredQuery: {
+            from: [{ collectionId: 'discounts' }],
+            where: {
+              fieldFilter: {
+                field: { fieldPath: 'active' },
+                op: 'EQUAL',
+                value: { booleanValue: true },
+              },
+            },
+            limit: 50,
+          },
+        }),
+      }
+    );
+    if (!res.ok) return [];
+    const rows = await res.json();
+    const list = [];
+    for (const row of rows) {
+      const f = row?.document?.fields;
+      if (!f) continue;
+      const discountType =
+        f.discountType?.stringValue === 'fixed_price'
+          ? 'fixed_price'
+          : 'percentage';
+      const rawScope = String(f.scope?.stringValue ?? 'all');
+      const scope =
+        rawScope === 'group' || rawScope === 'selected' ? rawScope : 'all';
+      const rawIds = f.productIds?.arrayValue?.values;
+      const productIds = Array.isArray(rawIds)
+        ? rawIds.map((v) => String(v?.stringValue ?? '').trim()).filter(Boolean)
+        : [];
+      list.push({
+        discountType,
+        value: readFirestoreNumber(f.value),
+        scope,
+        targetGroup: String(f.targetGroup?.stringValue ?? ''),
+        productIds,
+      });
+    }
+    return list;
+  } catch {
+    return [];
+  }
+}
+
+async function fetchDeliverySettings() {
+  const fb = readFirestoreConfig();
+  if (!fb.projectId || !fb.firestoreDatabaseId) return DEFAULT_DELIVERY_FEES;
+  try {
+    const restUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+      fb.projectId
+    )}/databases/${encodeURIComponent(
+      fb.firestoreDatabaseId
+    )}/documents/settings/delivery`;
+    const res = await fetch(restUrl, { method: 'GET' });
+    if (!res.ok) return DEFAULT_DELIVERY_FEES;
+    const docJson = await res.json();
+    const f = docJson?.fields;
+    if (!f) return DEFAULT_DELIVERY_FEES;
+    return {
+      enuguFee:
+        f.enuguFee !== undefined
+          ? Math.max(0, Math.round(readFirestoreNumber(f.enuguFee)))
+          : DEFAULT_DELIVERY_FEES.enuguFee,
+      nigeriaFee:
+        f.nigeriaFee !== undefined
+          ? Math.max(0, Math.round(readFirestoreNumber(f.nigeriaFee)))
+          : DEFAULT_DELIVERY_FEES.nigeriaFee,
+      outsideAfricaFee:
+        f.outsideAfricaFee !== undefined
+          ? Math.max(0, Math.round(readFirestoreNumber(f.outsideAfricaFee)))
+          : DEFAULT_DELIVERY_FEES.outsideAfricaFee,
+      includedWeightKg:
+        f.includedWeightKg !== undefined
+          ? Math.max(0, readFirestoreNumber(f.includedWeightKg))
+          : DEFAULT_DELIVERY_FEES.includedWeightKg,
+      enuguPerKgFee:
+        f.enuguPerKgFee !== undefined
+          ? Math.max(0, Math.round(readFirestoreNumber(f.enuguPerKgFee)))
+          : DEFAULT_DELIVERY_FEES.enuguPerKgFee,
+      nigeriaPerKgFee:
+        f.nigeriaPerKgFee !== undefined
+          ? Math.max(0, Math.round(readFirestoreNumber(f.nigeriaPerKgFee)))
+          : DEFAULT_DELIVERY_FEES.nigeriaPerKgFee,
+      outsideAfricaPerKgFee:
+        f.outsideAfricaPerKgFee !== undefined
+          ? Math.max(0, Math.round(readFirestoreNumber(f.outsideAfricaPerKgFee)))
+          : DEFAULT_DELIVERY_FEES.outsideAfricaPerKgFee,
+      maxWeightKg:
+        f.maxWeightKg !== undefined
+          ? Math.max(0, readFirestoreNumber(f.maxWeightKg))
+          : DEFAULT_DELIVERY_FEES.maxWeightKg,
+    };
+  } catch {
+    return DEFAULT_DELIVERY_FEES;
+  }
+}
+
+function normalizePromoCode(raw) {
+  return String(raw || '')
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, '')
+    .replace(/[^A-Z0-9_-]/g, '')
+    .slice(0, 32);
+}
+
+function sha256Hex(input) {
+  return crypto.createHash('sha256').update(input, 'utf8').digest('hex');
+}
+
+function isPromoExpired(expiresAt) {
+  const clean = String(expiresAt || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(clean)) return false;
+  return new Date().toISOString().slice(0, 10) > clean;
+}
+
+async function fetchPromoGrantByKey(grantKey) {
+  const fb = readFirestoreConfig();
+  if (!fb.projectId || !fb.firestoreDatabaseId) return null;
+  try {
+    const restUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+      fb.projectId
+    )}/databases/${encodeURIComponent(
+      fb.firestoreDatabaseId
+    )}/documents/promoGrants/${encodeURIComponent(grantKey)}`;
+    const res = await fetch(restUrl, { method: 'GET' });
+    if (!res.ok) return null;
+    const docJson = await res.json();
+    const f = docJson?.fields;
+    if (!f || f.active?.booleanValue !== true) return null;
+    if (isPromoExpired(f.expiresAt?.stringValue ?? '')) return null;
+
+    const rawIds = f.productIds?.arrayValue?.values;
+    const productIds = Array.isArray(rawIds)
+      ? rawIds.map((v) => String(v?.stringValue ?? '').trim()).filter(Boolean)
+      : [];
+    const discountType =
+      f.discountType?.stringValue === 'fixed_price' ? 'fixed_price' : 'percentage';
+    const rawScope = String(f.scope?.stringValue ?? 'all');
+    const scope =
+      rawScope === 'group' || rawScope === 'selected' ? rawScope : 'all';
+
+    return {
+      label: String(f.label?.stringValue ?? 'Private Offer'),
+      discountType,
+      value: readFirestoreNumber(f.value),
+      scope,
+      targetGroup: String(f.targetGroup?.stringValue ?? ''),
+      productIds,
+      maxUses: Math.max(0, Math.round(readFirestoreNumber(f.maxUses))),
+      onePerEmail: Boolean(f.onePerEmail?.booleanValue),
+      usedCount: Math.max(0, Math.round(readFirestoreNumber(f.usedCount))),
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function fetchMatchingPromoGrants(promoCode, customerEmail) {
+  const cleanCode = normalizePromoCode(promoCode);
+  const cleanEmail = String(customerEmail || '').trim().toLowerCase();
+  const entries = [];
+  if (EMAIL_REGEX.test(cleanEmail)) {
+    entries.push({ source: 'email', key: `e_${sha256Hex(`vfz:v1:e:${cleanEmail}`)}` });
+  }
+  if (cleanCode.length >= 2) {
+    entries.push({ source: 'code', key: `c_${sha256Hex(`vfz:v1:c:${cleanCode}`)}` });
+    if (EMAIL_REGEX.test(cleanEmail)) {
+      entries.push({ source: 'code_email', key: `ce_${sha256Hex(`vfz:v1:ce:${cleanCode}:${cleanEmail}`)}` });
+    }
+  }
+  if (entries.length === 0) return [];
+  const results = await Promise.all(
+    entries.map(async (e) => ({ source: e.source, grant: await fetchPromoGrantByKey(e.key) }))
+  );
+  return results.filter((r) => Boolean(r.grant));
+}
+
+async function fetchPaidPromoTxSummary(secretKey) {
+  if (!secretKey) return [];
+  const nowMs = Date.now();
+  const fromDate = new Date(nowMs - 29 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const toDate = new Date(nowMs).toISOString().slice(0, 10);
+  const seenIds = new Set();
+  const rows = [];
+  for (let page = 1; page <= 5; page += 1) {
+    try {
+      const params = new URLSearchParams({ from: fromDate, to: toDate, page: String(page) });
+      const res = await fetch(`${FLW_API_BASE}/transactions?${params.toString()}`, {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${secretKey}` },
+      });
+      if (!res.ok) break;
+      const json = await res.json();
+      if (json?.status !== 'success' || !Array.isArray(json.data)) break;
+      for (const tx of json.data) {
+        if (tx.status !== 'successful' || tx.currency !== 'NGN') continue;
+        const key = String(tx.id ?? tx.tx_ref ?? '');
+        if (key && seenIds.has(key)) continue;
+        if (key) seenIds.add(key);
+        rows.push({
+          email: String(tx.customer?.email ?? '').trim().toLowerCase(),
+          promoCode: normalizePromoCode(tx.meta?.promo_code ?? ''),
+          promoLabels: String(tx.meta?.promo_labels ?? '').toLowerCase(),
+        });
+      }
+      const totalPages = Number(json.meta?.page_info?.total_pages ?? 1);
+      if (page >= totalPages || json.data.length === 0) break;
+    } catch {
+      break;
+    }
+  }
+  return rows;
+}
+
+async function filterPromoMatchesByLimits(matches, cleanCode, cleanEmail, secretKey) {
+  if (matches.length === 0) {
+    return { allowed: [], codeBlockedReason: null, hasAllowedCodeMatch: false };
+  }
+  const needsCheck = matches.some((m) => m.grant.maxUses > 0 || m.grant.onePerEmail);
+  if (!needsCheck) {
+    return {
+      allowed: matches.map((m) => m.grant),
+      codeBlockedReason: null,
+      hasAllowedCodeMatch: matches.some((m) => m.source === 'code' || m.source === 'code_email'),
+    };
+  }
+
+  const paidTxs = await fetchPaidPromoTxSummary(secretKey);
+  const allowed = [];
+  let codeBlockedReason = null;
+  let hasAllowedCodeMatch = false;
+  for (const { source, grant } of matches) {
+    const lowerLabel = String(grant.label || '').trim().toLowerCase();
+    let count = 0;
+    const emails = new Set();
+    for (const tx of paidTxs) {
+      const hit =
+        source === 'email'
+          ? Boolean(lowerLabel && tx.promoLabels.includes(lowerLabel))
+          : Boolean(cleanCode && tx.promoCode === cleanCode);
+      if (hit) {
+        count += 1;
+        if (tx.email) emails.add(tx.email);
+      }
+    }
+    const effectiveUsed = Math.max(grant.usedCount || 0, count);
+    let blockedReason = null;
+    if (grant.maxUses > 0 && effectiveUsed >= grant.maxUses) {
+      blockedReason = `This promo offer has reached its limit of ${grant.maxUses} use${grant.maxUses === 1 ? '' : 's'}.`;
+    } else if (grant.onePerEmail && cleanEmail && emails.has(cleanEmail)) {
+      blockedReason = 'This promo offer can only be used once per email address.';
+    }
+    if (blockedReason) {
+      if ((source === 'code' || source === 'code_email') && !codeBlockedReason) {
+        codeBlockedReason = blockedReason;
+      }
+      continue;
+    }
+    if (source === 'code' || source === 'code_email') {
+      hasAllowedCodeMatch = true;
+    }
+    allowed.push(grant);
+  }
+  return { allowed, codeBlockedReason, hasAllowedCodeMatch };
+}
+
+function applyBestDiscount(regularPrice, product, discounts) {
+  let best = regularPrice;
+  for (const rule of discounts) {
+    let matches = false;
+    if (rule.scope === 'all') matches = true;
+    else if (rule.scope === 'group') {
+      if (rule.targetGroup === 'digital') matches = product.fulfillment === 'digital';
+      else if (rule.targetGroup === 'physical') matches = product.fulfillment === 'physical';
+      else matches = rule.targetGroup !== '' && product.category === rule.targetGroup;
+    } else if (rule.scope === 'selected') {
+      matches = rule.productIds.includes(product.id);
+    }
+    if (!matches) continue;
+
+    let candidate = regularPrice;
+    if (rule.discountType === 'percentage') {
+      const pct = Math.min(99, Math.max(0, Number(rule.value) || 0));
+      if (pct > 0) candidate = Math.max(0, Math.round(regularPrice * (1 - pct / 100)));
+    } else {
+      candidate = Math.max(0, Math.round(Number(rule.value) || 0));
+    }
+    if (candidate < best) best = candidate;
+  }
+  return best;
 }
 
 function resolveOrigin(headers) {
@@ -173,9 +540,27 @@ export async function handler(event) {
 
   let hasPhysical = false;
   let hasDigital = false;
+  let totalPhysicalWeightKg = 0;
   let totalAmount = 0;
   const resolvedItems = [];
   const itemsSpec = [];
+  const cleanPromoCode = normalizePromoCode(body.promoCode);
+  const [publicDiscounts, rawPrivateMatches] = await Promise.all([
+    fetchActiveDiscounts(),
+    fetchMatchingPromoGrants(cleanPromoCode, customerEmail),
+  ]);
+  const { allowed: privateDiscounts, codeBlockedReason, hasAllowedCodeMatch } =
+    await filterPromoMatchesByLimits(
+      rawPrivateMatches,
+      cleanPromoCode,
+      customerEmail.trim().toLowerCase(),
+      secretKey
+    );
+  if (cleanPromoCode.length >= 2 && codeBlockedReason && !hasAllowedCodeMatch) {
+    return jsonResponse({ error: codeBlockedReason }, 400);
+  }
+  const activeDiscounts = [...publicDiscounts, ...privateDiscounts];
+  const appliedPromoLabels = privateDiscounts.map((d) => d.label).join(', ').slice(0, 160);
 
   for (const rawItem of body.items) {
     const productId =
@@ -201,13 +586,32 @@ export async function handler(event) {
       );
     }
 
+    if (product.stockQty === 0) {
+      return jsonResponse(
+        { error: `"${product.name}" is currently sold out.` },
+        400
+      );
+    }
+    if (product.stockQty > 0 && quantity > product.stockQty) {
+      return jsonResponse(
+        { error: `Only ${product.stockQty} left of "${product.name}". Please adjust quantity.` },
+        400
+      );
+    }
+
     const variant =
       product.variants.find((v) => v.id === variantId) ?? product.variants[0];
-    const unitPrice = product.price + (variant?.priceDelta ?? 0);
+    const regularUnitPrice = product.price + (variant?.priceDelta ?? 0);
+    const unitPrice = applyBestDiscount(regularUnitPrice, product, activeDiscounts);
     const lineTotal = unitPrice * quantity;
     totalAmount += lineTotal;
 
-    if (product.fulfillment === 'physical') hasPhysical = true;
+    if (product.fulfillment === 'physical') {
+      hasPhysical = true;
+      if (product.weightKg > 0) {
+        totalPhysicalWeightKg += product.weightKg * quantity;
+      }
+    }
     if (product.fulfillment === 'digital') hasDigital = true;
 
     resolvedItems.push({
@@ -244,6 +648,47 @@ export async function handler(event) {
     );
   }
 
+  let selectedDeliveryZone = null;
+  let deliveryFee = 0;
+  let parcelWeightKg = 0;
+  if (hasPhysical) {
+    const rawZone =
+      typeof body.deliveryZone === 'string' ? body.deliveryZone.trim() : '';
+    if (rawZone && !VALID_DELIVERY_ZONES.includes(rawZone)) {
+      return jsonResponse(
+        { error: 'Please choose a valid delivery location zone.' },
+        400
+      );
+    }
+    selectedDeliveryZone = rawZone || 'enugu';
+    const deliveryFees = await fetchDeliverySettings();
+    const shippingQuote = computeShippingQuote(
+      selectedDeliveryZone,
+      totalPhysicalWeightKg,
+      deliveryFees
+    );
+    if (shippingQuote.exceedsMaxWeight) {
+      return jsonResponse(
+        {
+          error: `Your physical parcel weighs ${shippingQuote.totalWeightKg} kg, exceeding our ${shippingQuote.maxWeightKg} kg standard online limit. Please contact us on Telegram (+234 916 158 5677) for a custom bulk courier quote.`,
+        },
+        400
+      );
+    }
+    deliveryFee = shippingQuote.totalFee;
+    parcelWeightKg = shippingQuote.totalWeightKg;
+    totalAmount += deliveryFee;
+    resolvedItems.push({
+      name: 'Delivery',
+      variantLabel:
+        shippingQuote.extraWeightKg > 0
+          ? `${DELIVERY_ZONE_LABELS[selectedDeliveryZone]} (${shippingQuote.totalWeightKg} kg · incl. ${shippingQuote.extraWeightKg} extra kg)`
+          : DELIVERY_ZONE_LABELS[selectedDeliveryZone],
+      quantity: 1,
+      lineTotal: deliveryFee,
+    });
+  }
+
   const txRef = `VFZ-${Date.now()}-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
   const redirectUrl = `${resolveOrigin(event.headers)}/?flw_callback=1#checkout`;
 
@@ -272,6 +717,11 @@ export async function handler(event) {
           subdivision: 'VANFIREZ MUSEUM',
           parent_group: 'VANFIREZ GROUP',
           delivery_method: deliveryMethod,
+          delivery_zone: selectedDeliveryZone ?? '',
+          delivery_fee: String(deliveryFee),
+          parcel_weight_kg: String(parcelWeightKg),
+          promo_code: cleanPromoCode,
+          promo_labels: appliedPromoLabels,
           address: address.slice(0, 200),
           items_summary: resolvedItems
             .map((item) => `${item.name} (${item.variantLabel}) x${item.quantity}`)

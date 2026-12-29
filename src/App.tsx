@@ -19,16 +19,41 @@ import {
   EMAIL_SIGNIN_TARGET_KEY,
   OrderHistoryPage,
 } from './components/OrderHistoryPage';
+import { PoliciesPage } from './components/PoliciesPage';
 import { PreviewExportButton } from './components/PreviewExportButton';
 import { ProductDetailModal } from './components/ProductDetailModal';
+import { WishlistDrawer } from './components/WishlistDrawer';
+import { CurrencyProvider } from './contexts/CurrencyContext';
+import { useWishlist, WishlistProvider } from './contexts/WishlistContext';
 import { PRODUCTS as STARTER_PRODUCTS } from './data/catalog';
 import { useTheme } from './hooks/useTheme';
-import { checkAdminAccess, fetchPublishedProducts } from './lib/catalogService';
+import {
+  checkAdminAccess,
+  fetchActiveDiscounts,
+  fetchApprovedReviews,
+  fetchDeliverySettings,
+  fetchPublishedProducts,
+  fetchStorePolicies,
+} from './lib/catalogService';
+import { DEFAULT_STORE_POLICIES } from './lib/defaultPolicies';
 import { auth } from './lib/firebase';
-import type { CartItem, OrderReceipt, Product } from './types/store';
+import {
+  DEFAULT_DELIVERY_SETTINGS,
+  resolveDiscountedPrice,
+} from './lib/pricing';
+import type {
+  CartItem,
+  DeliverySettings,
+  DiscountRule,
+  OrderReceipt,
+  Product,
+  ProductReview,
+  StorePolicies,
+} from './types/store';
 
 const BAG_STORAGE_KEY = 'vanfirez_museum_bag_v2';
 const RECEIPT_STORAGE_KEY = 'vanfirez_museum_last_receipt_v1';
+const VERIFIED_PURCHASES_KEY = 'vanfirez_verified_purchases_v1';
 export const EMAIL_SIGNIN_STORAGE_KEY = 'vanfirez_email_signin_v1';
 
 export default function App() {
@@ -57,9 +82,19 @@ export default function App() {
 
   const [catalogProducts, setCatalogProducts] =
     useState<Product[]>(STARTER_PRODUCTS);
+  const [discounts, setDiscounts] = useState<DiscountRule[]>([]);
+  const [deliverySettings, setDeliverySettings] = useState<DeliverySettings>(
+    DEFAULT_DELIVERY_SETTINGS
+  );
+  const [reviews, setReviews] = useState<ProductReview[]>([]);
+  const [policies, setPolicies] = useState<StorePolicies>({
+    ...DEFAULT_STORE_POLICIES,
+  });
   const [catalogLoading, setCatalogLoading] = useState(true);
 
-  const [activeView, setActiveView] = useState<'store' | 'checkout' | 'admin' | 'orders'>(() => {
+  const [activeView, setActiveView] = useState<
+    'store' | 'checkout' | 'admin' | 'orders' | 'policies'
+  >(() => {
     const params = new URLSearchParams(window.location.search);
     if (
       window.location.hash === '#checkout' ||
@@ -72,13 +107,38 @@ export default function App() {
     if (window.location.hash === '#orders' || params.get('view') === 'orders') {
       return 'orders';
     }
+    if (window.location.hash === '#policies') {
+      return 'policies';
+    }
     if (window.location.hash === '#admin') {
       return 'admin';
     }
     return 'store';
   });
   const [isBagOpen, setIsBagOpen] = useState(false);
+  const [isWishlistOpen, setIsWishlistOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [openReviewOnLoad, setOpenReviewOnLoad] = useState(false);
+  const [verifiedPurchases, setVerifiedPurchases] = useState<
+    Record<string, string>
+  >(() => {
+    try {
+      const raw = localStorage.getItem(VERIFIED_PURCHASES_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw) as Record<string, unknown>;
+      const clean: Record<string, string> = {};
+      if (parsed && typeof parsed === 'object') {
+        for (const [k, v] of Object.entries(parsed)) {
+          if (typeof v === 'string' && /^VFZ-[A-Z0-9-]+$/.test(v)) {
+            clean[k] = v;
+          }
+        }
+      }
+      return clean;
+    } catch {
+      return {};
+    }
+  });
 
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
@@ -91,12 +151,28 @@ export default function App() {
   const loadStorefrontCatalog = useCallback(async () => {
     setCatalogLoading(true);
     try {
-      const liveProducts = await fetchPublishedProducts();
+      const [
+        liveProducts,
+        liveDiscounts,
+        liveDelivery,
+        liveReviews,
+        livePolicies,
+      ] = await Promise.all([
+        fetchPublishedProducts(),
+        fetchActiveDiscounts().catch(() => [] as DiscountRule[]),
+        fetchDeliverySettings().catch(() => DEFAULT_DELIVERY_SETTINGS),
+        fetchApprovedReviews().catch(() => [] as ProductReview[]),
+        fetchStorePolicies().catch(() => ({ ...DEFAULT_STORE_POLICIES })),
+      ]);
       if (liveProducts.length > 0) {
         setCatalogProducts(liveProducts);
       } else {
         setCatalogProducts(STARTER_PRODUCTS);
       }
+      setDiscounts(liveDiscounts);
+      setDeliverySettings(liveDelivery);
+      setReviews(liveReviews);
+      setPolicies(livePolicies);
     } catch {
       setCatalogProducts(STARTER_PRODUCTS);
     } finally {
@@ -198,6 +274,7 @@ export default function App() {
     const onHashChange = () => {
       if (window.location.hash === '#admin') setActiveView('admin');
       else if (window.location.hash === '#orders') setActiveView('orders');
+      else if (window.location.hash === '#policies') setActiveView('policies');
       else if (window.location.hash === '#checkout') setActiveView('checkout');
       else setActiveView('store');
     };
@@ -224,6 +301,93 @@ export default function App() {
       // Ignore storage quota errors
     }
   }, [lastReceipt]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        VERIFIED_PURCHASES_KEY,
+        JSON.stringify(verifiedPurchases)
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }, [verifiedPurchases]);
+
+  const mergeVerifiedPurchases = useCallback(
+    (incoming: Record<string, string>) => {
+      if (!incoming || Object.keys(incoming).length === 0) return;
+      setVerifiedPurchases((prev) => {
+        const next = { ...prev };
+        for (const [pid, ref] of Object.entries(incoming)) {
+          if (pid && typeof ref === 'string' && /^VFZ-[A-Z0-9-]+$/.test(ref)) {
+            next[pid] = ref;
+          }
+        }
+        return next;
+      });
+    },
+    []
+  );
+
+  // Sync verified purchases from lastReceipt immediately after paying
+  useEffect(() => {
+    if (!lastReceipt || lastReceipt.paymentStatus !== 'paid') return;
+    const ref = lastReceipt.reference?.trim().toUpperCase();
+    if (!ref || !/^VFZ-[A-Z0-9-]+$/.test(ref)) return;
+    const map: Record<string, string> = {};
+    for (const line of lastReceipt.items) {
+      if (line.name === 'Delivery') continue;
+      const pid =
+        line.productId ||
+        catalogProducts.find((p) => p.name === line.name)?.id;
+      if (pid) map[pid] = ref;
+    }
+    if (Object.keys(map).length > 0) {
+      mergeVerifiedPurchases(map);
+    }
+  }, [lastReceipt, catalogProducts, mergeVerifiedPurchases]);
+
+  // Sync verified purchases from Flutterwave for any signed-in customer
+  useEffect(() => {
+    if (!authReady || !user) return;
+    let cancelled = false;
+    user
+      .getIdToken()
+      .then((idToken) =>
+        fetch('/api/reviews/verify-purchase', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${idToken}`,
+          },
+          body: JSON.stringify({}),
+        })
+      )
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (data: { orderRefsByProduct?: Record<string, string> } | null) => {
+          if (!cancelled && data?.orderRefsByProduct) {
+            mergeVerifiedPurchases(data.orderRefsByProduct);
+          }
+        }
+      )
+      .catch(() => {
+        // Non-fatal
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [authReady, user, mergeVerifiedPurchases]);
+
+  const handleReviewProduct = useCallback(
+    (productId: string) => {
+      const target = catalogProducts.find((p) => p.id === productId);
+      if (!target) return;
+      setOpenReviewOnLoad(true);
+      setSelectedProduct(target);
+    },
+    [catalogProducts]
+  );
 
   const bagCount = bagItems.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -263,6 +427,12 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const handleOpenPolicies = useCallback(() => {
+    setActiveView('policies');
+    window.history.replaceState({}, '', `${window.location.pathname}#policies`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   const handleAddToBag = (
     product: Product,
     variantId: string,
@@ -270,16 +440,26 @@ export default function App() {
     unitPrice: number,
     quantity: number
   ) => {
+    const stockCap =
+      typeof product.stockQty === 'number' && product.stockQty >= 0
+        ? product.stockQty
+        : null;
+    if (stockCap === 0) return;
+
     const key = `${product.id}:${variantId}`;
     setBagItems((prev) => {
       const existing = prev.find((item) => item.key === key);
       if (existing) {
+        const nextQty =
+          stockCap !== null
+            ? Math.min(stockCap, existing.quantity + quantity)
+            : existing.quantity + quantity;
         return prev.map((item) =>
-          item.key === key
-            ? { ...item, quantity: item.quantity + quantity }
-            : item
+          item.key === key ? { ...item, quantity: nextQty } : item
         );
       }
+      const initialQty =
+        stockCap !== null ? Math.min(stockCap, quantity) : quantity;
       return [
         ...prev,
         {
@@ -288,7 +468,7 @@ export default function App() {
           variantId,
           variantLabel,
           unitPrice,
-          quantity,
+          quantity: initialQty,
         },
       ];
     });
@@ -296,11 +476,17 @@ export default function App() {
 
   const handleQuickAdd = (product: Product) => {
     const defaultVariant = product.variants[0];
+    if (!defaultVariant) return;
+    const resolved = resolveDiscountedPrice(
+      product.price + defaultVariant.priceDelta,
+      product,
+      discounts
+    );
     handleAddToBag(
       product,
       defaultVariant.id,
       defaultVariant.label,
-      product.price + defaultVariant.priceDelta,
+      resolved.finalPrice,
       1
     );
   };
@@ -308,11 +494,18 @@ export default function App() {
   const handleUpdateQuantity = (key: string, delta: number) => {
     setBagItems((prev) =>
       prev
-        .map((item) =>
-          item.key === key
-            ? { ...item, quantity: item.quantity + delta }
-            : item
-        )
+        .map((item) => {
+          if (item.key !== key) return item;
+          const product = catalogProducts.find((p) => p.id === item.productId);
+          const stockCap =
+            typeof product?.stockQty === 'number' && product.stockQty >= 0
+              ? product.stockQty
+              : null;
+          const rawNext = item.quantity + delta;
+          const capped =
+            stockCap !== null && delta > 0 ? Math.min(stockCap, rawNext) : rawNext;
+          return { ...item, quantity: capped };
+        })
         .filter((item) => item.quantity > 0)
     );
   };
@@ -348,6 +541,8 @@ export default function App() {
 
   return (
     <ErrorBoundary>
+      <CurrencyProvider deliverySettings={deliverySettings}>
+      <WishlistProvider>
       <div className="min-h-screen bg-canvas text-fg transition-colors duration-300">
         <Header
           bagCount={bagCount}
@@ -355,6 +550,7 @@ export default function App() {
           theme={theme}
           onChangeTheme={setTheme}
           onOpenBag={() => setIsBagOpen(true)}
+          onOpenWishlist={() => setIsWishlistOpen(true)}
           onNavigateStore={handleNavigateStore}
           onOpenCheckout={handleOpenCheckout}
           onOpenOrders={handleOpenOrders}
@@ -369,6 +565,7 @@ export default function App() {
               isAdmin={isAdmin}
               isSuperAdmin={isSuperAdmin}
               checkingAccess={checkingAccess}
+              policies={policies}
               onBackToStorefront={() => handleNavigateStore()}
               onCatalogMutated={loadStorefrontCatalog}
               pendingEmailLink={pendingEmailLink}
@@ -383,7 +580,10 @@ export default function App() {
             <OrderHistoryPage
               user={user}
               authReady={authReady}
+              products={catalogProducts}
+              policies={policies}
               onBackToStorefront={() => handleNavigateStore()}
+              onReviewProduct={handleReviewProduct}
               pendingEmailLink={pendingEmailLink}
               initialEmailLinkError={emailLinkError}
               onEmailLinkResolved={() => {
@@ -392,16 +592,27 @@ export default function App() {
                 window.history.replaceState({}, '', `${window.location.pathname}#orders`);
               }}
             />
+          ) : activeView === 'policies' && (policies.published || isAdmin) ? (
+            <PoliciesPage
+              policies={policies}
+              previewMode={!policies.published && isAdmin}
+              onBack={() => handleNavigateStore()}
+            />
           ) : activeView === 'checkout' ? (
             <CheckoutSection
               items={bagItems}
               products={catalogProducts}
+              discounts={discounts}
+              deliverySettings={deliverySettings}
+              policies={policies}
               lastReceipt={lastReceipt}
               onUpdateQuantity={handleUpdateQuantity}
               onRemoveItem={handleRemoveItem}
+              onQuickAdd={handleQuickAdd}
               onSubmitOrder={handleSubmitOrder}
               onClearReceipt={() => setLastReceipt(null)}
               onOpenOrders={handleOpenOrders}
+              onReviewProduct={handleReviewProduct}
               onBackToCollection={() => handleNavigateStore('collection')}
             />
           ) : (
@@ -412,8 +623,13 @@ export default function App() {
               />
               <CatalogSection
                 products={catalogProducts}
+                discounts={discounts}
+                reviews={reviews}
                 loading={catalogLoading}
-                onSelectProduct={(product) => setSelectedProduct(product)}
+                onSelectProduct={(product) => {
+                  setOpenReviewOnLoad(false);
+                  setSelectedProduct(product);
+                }}
                 onQuickAdd={handleQuickAdd}
               />
               <DivisionSection />
@@ -428,11 +644,30 @@ export default function App() {
           onOpenCheckout={handleOpenCheckout}
           onOpenOrders={handleOpenOrders}
           onOpenAdmin={handleOpenAdmin}
+          showPoliciesLink={policies.published}
+          onOpenPolicies={handleOpenPolicies}
         />
 
         <ProductDetailModal
           product={selectedProduct}
-          onClose={() => setSelectedProduct(null)}
+          allProducts={catalogProducts}
+          discounts={discounts}
+          reviews={reviews}
+          verifiedOrderRef={
+            selectedProduct ? verifiedPurchases[selectedProduct.id] ?? null : null
+          }
+          openReviewOnLoad={openReviewOnLoad}
+          onPurchaseVerified={mergeVerifiedPurchases}
+          onOpenOrders={handleOpenOrders}
+          onSelectProduct={(next) => {
+            setOpenReviewOnLoad(false);
+            setSelectedProduct(next);
+          }}
+          onQuickAdd={handleQuickAdd}
+          onClose={() => {
+            setSelectedProduct(null);
+            setOpenReviewOnLoad(false);
+          }}
           onAddToBag={handleAddToBag}
           onBuyNow={handleBuyNow}
         />
@@ -441,16 +676,68 @@ export default function App() {
           isOpen={isBagOpen}
           items={bagItems}
           products={catalogProducts}
+          discounts={discounts}
           onClose={() => setIsBagOpen(false)}
           onUpdateQuantity={handleUpdateQuantity}
           onRemoveItem={handleRemoveItem}
+          onQuickAdd={handleQuickAdd}
           onClearBag={handleClearBag}
           onProceedToCheckout={handleProceedToCheckout}
+        />
+
+        <WishlistDrawerBridge
+          isOpen={isWishlistOpen}
+          products={catalogProducts}
+          discounts={discounts}
+          onClose={() => setIsWishlistOpen(false)}
+          onMoveToBag={(product) => {
+            handleQuickAdd(product);
+          }}
+          onSelectProduct={(product) => {
+            setOpenReviewOnLoad(false);
+            setSelectedProduct(product);
+          }}
         />
 
         <OfflineBanner />
         <PreviewExportButton />
       </div>
+      </WishlistProvider>
+      </CurrencyProvider>
     </ErrorBoundary>
+  );
+}
+
+function WishlistDrawerBridge({
+  isOpen,
+  products,
+  discounts,
+  onClose,
+  onMoveToBag,
+  onSelectProduct,
+}: {
+  isOpen: boolean;
+  products: Product[];
+  discounts: DiscountRule[];
+  onClose: () => void;
+  onMoveToBag: (product: Product) => void;
+  onSelectProduct: (product: Product) => void;
+}) {
+  const { savedIds, removeSaved, clearSaved } = useWishlist();
+  return (
+    <WishlistDrawer
+      isOpen={isOpen}
+      savedIds={savedIds}
+      products={products}
+      discounts={discounts}
+      onClose={onClose}
+      onRemove={removeSaved}
+      onClearAll={clearSaved}
+      onMoveToBag={(product) => {
+        onMoveToBag(product);
+        removeSaved(product.id);
+      }}
+      onSelectProduct={onSelectProduct}
+    />
   );
 }

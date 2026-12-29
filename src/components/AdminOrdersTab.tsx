@@ -7,8 +7,10 @@ import {
   Download,
   FileText,
   Mail,
+  Package,
   RefreshCw,
   Send,
+  Truck,
 } from 'lucide-react';
 import { formatNaira } from '../data/catalog';
 import { getDirectDownloadUrl } from '../lib/downloadLink';
@@ -18,6 +20,7 @@ import {
 } from '../lib/catalogService';
 import type {
   FlutterwaveTransaction,
+  FulfillmentStatus,
   OrderFulfillmentRecord,
   Product,
   ProductDeliveryFile,
@@ -43,7 +46,7 @@ interface SalesLedgerEntry {
   paidAtRaw: string;
   paidDate: Date | null;
   itemsSummary: string;
-  fulfillmentStatus: 'pending' | 'delivered';
+  fulfillmentStatus: FulfillmentStatus;
   source: 'live' | 'saved';
 }
 
@@ -120,6 +123,13 @@ export function AdminOrdersTab({
   );
   const [pickedProductId, setPickedProductId] = useState('');
   const [customNote, setCustomNote] = useState('');
+  const [shippingStatus, setShippingStatus] =
+    useState<FulfillmentStatus>('pending');
+  const [courierName, setCourierName] = useState('');
+  const [trackingCode, setTrackingCode] = useState('');
+  const [riderPhone, setRiderPhone] = useState('');
+  const [savingTracking, setSavingTracking] = useState(false);
+  const [sendingShippingEmail, setSendingShippingEmail] = useState(false);
   const [sendingEmail, setSendingEmail] = useState(false);
   const [markingDelivered, setMarkingDelivered] = useState(false);
   const [copiedTxRef, setCopiedTxRef] = useState<string | null>(null);
@@ -140,12 +150,12 @@ export function AdminOrdersTab({
         ),
       ]);
 
-      const txJson = (await txRes.json()) as {
+      const txJson = (await txRes.json().catch(() => null)) as {
         transactions?: FlutterwaveTransaction[];
         emailDeliveryConfigured?: boolean;
         error?: string;
-      };
-      if (!txRes.ok) {
+      } | null;
+      if (!txRes.ok || !txJson) {
         throw new Error(
           txJson?.error || 'Could not load Flutterwave transaction history.'
         );
@@ -171,6 +181,8 @@ export function AdminOrdersTab({
         return (
           (!existing.paidAt && Boolean(tx.createdAt)) ||
           (!existing.itemsSummary && Boolean(nextItemsSummary)) ||
+          (!existing.deliveryZone && Boolean(tx.deliveryZone)) ||
+          (!existing.promoCode && Boolean(tx.promoCode)) ||
           existing.amount !== roundedAmount ||
           (!existing.customerEmail && Boolean(tx.customerEmail))
         );
@@ -199,6 +211,8 @@ export function AdminOrdersTab({
                     tx.deliveryMethod ||
                     existing?.itemsSummary ||
                     '',
+                  deliveryZone: tx.deliveryZone || existing?.deliveryZone || '',
+                  promoCode: tx.promoCode || existing?.promoCode || '',
                 },
                 user.uid
               );
@@ -252,8 +266,7 @@ export function AdminOrdersTab({
         paidAtRaw,
         paidDate: parseOrderDate(record.paidAt) || parseOrderDate(record.updatedAt),
         itemsSummary: record.itemsSummary || '',
-        fulfillmentStatus:
-          record.fulfillmentStatus === 'delivered' ? 'delivered' : 'pending',
+        fulfillmentStatus: record.fulfillmentStatus,
         source: 'saved',
       });
     }
@@ -274,10 +287,7 @@ export function AdminOrdersTab({
         paidDate: parseOrderDate(paidAtRaw),
         itemsSummary:
           tx.itemsSummary || tx.deliveryMethod || existingEntry?.itemsSummary || '',
-        fulfillmentStatus:
-          existingRecord?.fulfillmentStatus === 'delivered'
-            ? 'delivered'
-            : 'pending',
+        fulfillmentStatus: existingRecord?.fulfillmentStatus ?? 'pending',
         source: 'live',
       });
     }
@@ -430,7 +440,7 @@ export function AdminOrdersTab({
   const digitalProductsWithFiles = useMemo(() => {
     return products.filter((p) => {
       const f = productFiles[p.id];
-      return Boolean(f?.deliveryUrl);
+      return Boolean(f?.deliveryUrl || f?.secondaryUrl);
     });
   }, [products, productFiles]);
 
@@ -445,34 +455,38 @@ export function AdminOrdersTab({
       note: string;
     }[] = [];
 
+    const pushProductFiles = (pid: string) => {
+      const file = productFiles[pid];
+      const prod = products.find((p) => p.id === pid);
+      const name = prod?.name || pid;
+      if (file?.deliveryUrl) {
+        matched.push({
+          productId: pid,
+          name,
+          label: file.fileLabel,
+          url: file.deliveryUrl,
+          note: file.deliveryNote,
+        });
+      }
+      if (file?.secondaryUrl) {
+        matched.push({
+          productId: `${pid}-secondary`,
+          name,
+          label: file.secondaryLabel || 'EPUB / Bonus Edition',
+          url: file.secondaryUrl,
+          note: file.deliveryNote,
+        });
+      }
+    };
+
     for (const s of specs) {
       if (!s?.p || seenProductIds.has(s.p)) continue;
       seenProductIds.add(s.p);
-      const file = productFiles[s.p];
-      const prod = products.find((p) => p.id === s.p);
-      if (file?.deliveryUrl) {
-        matched.push({
-          productId: s.p,
-          name: prod?.name || s.p,
-          label: file.fileLabel,
-          url: file.deliveryUrl,
-          note: file.deliveryNote,
-        });
-      }
+      pushProductFiles(s.p);
     }
 
     if (matched.length === 0 && pickedProductId) {
-      const file = productFiles[pickedProductId];
-      const prod = products.find((p) => p.id === pickedProductId);
-      if (file?.deliveryUrl) {
-        matched.push({
-          productId: pickedProductId,
-          name: prod?.name || pickedProductId,
-          label: file.fileLabel,
-          url: file.deliveryUrl,
-          note: file.deliveryNote,
-        });
-      }
+      pushProductFiles(pickedProductId);
     }
 
     return matched;
@@ -509,7 +523,7 @@ export function AdminOrdersTab({
   const handleMarkDelivered = async (
     tx: FlutterwaveTransaction,
     note: string
-  ) => {
+  ): Promise<boolean> => {
     setMarkingDelivered(true);
     setFeedback(null);
     try {
@@ -527,6 +541,8 @@ export function AdminOrdersTab({
           paidAt: tx.createdAt || existing?.paidAt || '',
           itemsSummary:
             tx.itemsSummary || tx.deliveryMethod || existing?.itemsSummary || '',
+          deliveryZone: tx.deliveryZone || existing?.deliveryZone || '',
+          promoCode: tx.promoCode || existing?.promoCode || '',
         },
         user.uid
       );
@@ -536,6 +552,7 @@ export function AdminOrdersTab({
         type: 'success',
         text: `Marked order ${tx.txRef} as delivered.`,
       });
+      return true;
     } catch (err: unknown) {
       setFeedback({
         type: 'error',
@@ -544,8 +561,107 @@ export function AdminOrdersTab({
             ? err.message
             : 'Could not update delivery status.',
       });
+      return false;
     } finally {
       setMarkingDelivered(false);
+    }
+  };
+
+  const handleSaveTracking = async (
+    tx: FlutterwaveTransaction,
+    sendBuyerEmail: boolean
+  ) => {
+    setFeedback(null);
+    if (sendBuyerEmail) setSendingShippingEmail(true);
+    else setSavingTracking(true);
+
+    try {
+      const safeKey = normalizeOrderKey(tx.txRef || `FLW-${tx.id}`);
+      const existing = fulfillments[safeKey];
+      await saveOrderFulfillment(
+        {
+          txRef: safeKey,
+          transactionId: tx.id || existing?.transactionId || '',
+          customerEmail: tx.customerEmail || existing?.customerEmail || '',
+          customerName: tx.customerName || existing?.customerName || '',
+          amount: tx.amount,
+          fulfillmentStatus: shippingStatus,
+          deliveryNote:
+            customNote.trim() ||
+            existing?.deliveryNote ||
+            `Status updated to ${shippingStatus}`,
+          courierName: courierName.trim(),
+          trackingCode: trackingCode.trim(),
+          riderPhone: riderPhone.trim(),
+          paidAt: tx.createdAt || existing?.paidAt || '',
+          itemsSummary:
+            tx.itemsSummary || tx.deliveryMethod || existing?.itemsSummary || '',
+          deliveryZone: tx.deliveryZone || existing?.deliveryZone || '',
+          promoCode: tx.promoCode || existing?.promoCode || '',
+        },
+        user.uid
+      );
+      const updated = await fetchOrderFulfillments();
+      setFulfillments(updated);
+
+      if (sendBuyerEmail) {
+        if (shippingStatus === 'pending') {
+          setFeedback({
+            type: 'error',
+            text: 'Status saved. Choose Packed, Shipped, or Delivered to send a tracking email to the buyer.',
+          });
+          return;
+        }
+        const idToken = await user.getIdToken();
+        const res = await fetch('/api/orders/shipping-update', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${idToken}`,
+          },
+          body: JSON.stringify({
+            toEmail: tx.customerEmail,
+            customerName: tx.customerName,
+            orderRef: tx.txRef,
+            status: shippingStatus,
+            courierName: courierName.trim(),
+            trackingCode: trackingCode.trim(),
+            riderPhone: riderPhone.trim(),
+            extraNote: customNote.trim(),
+          }),
+        });
+        const json = (await res.json()) as { sent?: boolean; error?: string };
+        if (!res.ok || !json.sent) {
+          setFeedback({
+            type: 'error',
+            text:
+              json?.error ||
+              'Tracking saved, but could not send the email notification right now.',
+          });
+          return;
+        }
+        setFeedback({
+          type: 'success',
+          text: `Saved "${shippingStatus}" status and emailed update to ${tx.customerEmail}.`,
+        });
+      } else {
+        setFeedback({
+          type: 'success',
+          text: `Saved tracking status "${shippingStatus}" for order ${tx.txRef}.`,
+        });
+      }
+      setSelectedTx(null);
+    } catch (err: unknown) {
+      setFeedback({
+        type: 'error',
+        text:
+          err instanceof Error
+            ? err.message
+            : 'Could not save order tracking details.',
+      });
+    } finally {
+      setSavingTracking(false);
+      setSendingShippingEmail(false);
     }
   };
 
@@ -938,20 +1054,42 @@ export function AdminOrdersTab({
                     <td className="px-4 py-3.5 text-right">
                       {isPaid ? (
                         <div className="inline-flex items-center gap-2">
-                          {isDelivered && (
+                          {record?.fulfillmentStatus === 'delivered' ? (
                             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-accent-gold">
                               <CheckCircle2
                                 className="h-3.5 w-3.5"
                                 aria-hidden="true"
                               />
-                              Sent
+                              Delivered
                             </span>
-                          )}
+                          ) : record?.fulfillmentStatus === 'shipped' ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-accent-blue">
+                              <Truck
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
+                              Shipped
+                            </span>
+                          ) : record?.fulfillmentStatus === 'packed' ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-400">
+                              <Package
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
+                              Packed
+                            </span>
+                          ) : null}
                           <button
                             type="button"
                             onClick={() => {
                               setSelectedTx(tx);
-                              setCustomNote('');
+                              setCustomNote(record?.deliveryNote ?? '');
+                              setShippingStatus(
+                                record?.fulfillmentStatus ?? 'pending'
+                              );
+                              setCourierName(record?.courierName ?? '');
+                              setTrackingCode(record?.trackingCode ?? '');
+                              setRiderPhone(record?.riderPhone ?? '');
                               setPickedProductId(
                                 digitalProductsWithFiles[0]?.id ?? ''
                               );
@@ -959,7 +1097,7 @@ export function AdminOrdersTab({
                             className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md bg-cta px-3 py-1.5 text-xs font-semibold text-cta-ink transition-colors hover:bg-cta-hover whitespace-nowrap cursor-pointer"
                           >
                             <Send className="h-3 w-3" aria-hidden="true" />
-                            <span>{isDelivered ? 'Resend' : 'Deliver'}</span>
+                            <span>{isDelivered ? 'Manage' : 'Deliver'}</span>
                           </button>
                         </div>
                       ) : (
@@ -1054,6 +1192,116 @@ export function AdminOrdersTab({
                 </div>
               )}
 
+              {/* Physical Order Tracking Status */}
+              <div className="rounded-md border border-frame bg-panel p-3.5 space-y-3">
+                <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-fg">
+                  <Truck className="h-3.5 w-3.5 text-accent-gold" aria-hidden="true" />
+                  <span>Order Tracking &amp; Shipping Update</span>
+                </div>
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="tracking-status"
+                      className="block text-[11px] font-semibold text-fg"
+                    >
+                      Status
+                    </label>
+                    <select
+                      id="tracking-status"
+                      value={shippingStatus}
+                      onChange={(e) =>
+                        setShippingStatus(e.target.value as FulfillmentStatus)
+                      }
+                      className="mt-1 min-h-[38px] w-full rounded-md border border-frame bg-canvas px-2.5 py-1.5 text-xs text-fg focus:border-accent-gold focus:outline-none"
+                    >
+                      <option value="pending">Pending</option>
+                      <option value="packed">Packed</option>
+                      <option value="shipped">Shipped</option>
+                      <option value="delivered">Delivered</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="tracking-courier"
+                      className="block text-[11px] font-semibold text-fg"
+                    >
+                      Courier / Dispatch Service
+                    </label>
+                    <input
+                      id="tracking-courier"
+                      type="text"
+                      maxLength={80}
+                      value={courierName}
+                      onChange={(e) => setCourierName(e.target.value)}
+                      placeholder="e.g. GIG Logistics / DHL"
+                      className="mt-1 min-h-[38px] w-full rounded-md border border-frame bg-canvas px-2.5 py-1.5 text-xs text-fg placeholder:text-fg-muted/60 focus:border-accent-gold focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="tracking-code"
+                      className="block text-[11px] font-semibold text-fg"
+                    >
+                      Tracking Code (Optional)
+                    </label>
+                    <input
+                      id="tracking-code"
+                      type="text"
+                      maxLength={100}
+                      value={trackingCode}
+                      onChange={(e) => setTrackingCode(e.target.value)}
+                      placeholder="e.g. GIG-492018"
+                      className="mt-1 min-h-[38px] w-full rounded-md border border-frame bg-canvas px-2.5 py-1.5 font-mono text-xs text-fg placeholder:font-sans placeholder:text-fg-muted/60 focus:border-accent-gold focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="tracking-rider-phone"
+                      className="block text-[11px] font-semibold text-fg"
+                    >
+                      Rider Phone (Optional)
+                    </label>
+                    <input
+                      id="tracking-rider-phone"
+                      type="tel"
+                      maxLength={32}
+                      value={riderPhone}
+                      onChange={(e) => setRiderPhone(e.target.value)}
+                      placeholder="e.g. 0803 000 0000"
+                      className="mt-1 min-h-[38px] w-full rounded-md border border-frame bg-canvas px-2.5 py-1.5 text-xs text-fg placeholder:text-fg-muted/60 focus:border-accent-gold focus:outline-none"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    disabled={savingTracking || sendingShippingEmail}
+                    onClick={() => void handleSaveTracking(selectedTx, false)}
+                    className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-md border border-frame bg-panel-alt px-3 py-1.5 text-xs font-semibold text-fg hover:border-accent-gold disabled:opacity-50 cursor-pointer"
+                  >
+                    <span>{savingTracking ? 'Saving...' : 'Save Status'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={
+                      savingTracking ||
+                      sendingShippingEmail ||
+                      !emailConfigured ||
+                      shippingStatus === 'pending'
+                    }
+                    onClick={() => void handleSaveTracking(selectedTx, true)}
+                    className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-md border border-accent-gold/70 bg-accent-gold/10 px-3 py-1.5 text-xs font-semibold text-accent-gold hover:bg-accent-gold/20 disabled:opacity-50 cursor-pointer"
+                  >
+                    <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      {sendingShippingEmail
+                        ? 'Emailing...'
+                        : 'Save & Email Buyer Update'}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
               <div>
                 <label
                   htmlFor="delivery-extra-note"
@@ -1120,7 +1368,9 @@ export function AdminOrdersTab({
                       void handleMarkDelivered(
                         selectedTx,
                         `Manually delivered to ${selectedTx.customerEmail}`
-                      ).then(() => setSelectedTx(null))
+                      ).then((ok) => {
+                        if (ok) setSelectedTx(null);
+                      })
                     }
                     className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md border border-frame bg-panel px-3 py-2 text-xs font-semibold text-accent-gold hover:border-accent-gold disabled:opacity-50 cursor-pointer"
                   >

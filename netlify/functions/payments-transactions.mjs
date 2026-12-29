@@ -131,6 +131,8 @@ export async function handler(event) {
       customerEmail: String(tx.customer?.email ?? ''),
       customerPhone: String(tx.customer?.phone_number ?? ''),
       deliveryMethod: String(tx.meta?.delivery_method ?? 'Digital delivery'),
+      deliveryZone: String(tx.meta?.delivery_zone ?? ''),
+      promoCode: String(tx.meta?.promo_code ?? ''),
       address: String(tx.meta?.address ?? ''),
       itemsSummary: String(tx.meta?.items_summary ?? ''),
       itemsSpec: String(tx.meta?.items_spec ?? ''),

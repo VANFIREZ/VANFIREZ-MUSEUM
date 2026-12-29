@@ -6,6 +6,7 @@ import {
   Download,
   ExternalLink,
   History,
+  KeyRound,
   Lock,
   Mail,
   Minus,
@@ -13,8 +14,12 @@ import {
   Plus,
   RefreshCw,
   Send,
+  Star,
   Trash2,
+  Truck,
+  X,
 } from 'lucide-react';
+import { useCurrency } from '../contexts/CurrencyContext';
 import {
   BUSINESS_EMAIL,
   BUSINESS_OWNER_NAME,
@@ -23,23 +28,44 @@ import {
   BUSINESS_TELEGRAM_URL,
   formatNaira,
 } from '../data/catalog';
+import {
+  DEFAULT_DELIVERY_SETTINGS,
+  DELIVERY_ZONE_OPTIONS,
+  computeShippingQuote,
+  getDeliveryZoneLabel,
+  getDeliveryZoneShortLabel,
+  resolveDiscountedPrice,
+} from '../lib/pricing';
+import { normalizePromoCode } from '../lib/promoHash';
+import { getRelatedProducts } from '../lib/recommendations';
+import { DEFAULT_STORE_POLICIES } from '../lib/defaultPolicies';
 import type {
   CartItem,
   DeliveryMethod,
+  DeliverySettings,
+  DeliveryZone,
+  DiscountRule,
   OrderReceipt,
   Product,
+  StorePolicies,
 } from '../types/store';
 import { Reveal } from './Reveal';
+import { TermsModal } from './TermsModal';
 
 interface CheckoutSectionProps {
   items: CartItem[];
   products: Product[];
+  discounts?: DiscountRule[];
+  deliverySettings?: DeliverySettings;
+  policies?: StorePolicies;
   lastReceipt: OrderReceipt | null;
   onUpdateQuantity: (key: string, delta: number) => void;
   onRemoveItem: (key: string) => void;
+  onQuickAdd?: (product: Product) => void;
   onSubmitOrder: (receipt: OrderReceipt) => void;
   onClearReceipt: () => void;
   onOpenOrders?: () => void;
+  onReviewProduct?: (productId: string) => void;
   onBackToCollection?: () => void;
 }
 
@@ -157,7 +183,7 @@ function downloadReceiptFile(receipt: OrderReceipt) {
         <span>${
           receipt.paymentStatus === 'paid'
             ? 'Total Paid (NGN)'
-            : 'Subtotal before delivery'
+            : 'Estimated Total (NGN)'
         }</span>
         <span>${escapeHtml(formatNaira(receipt.subtotal))}</span>
       </div>
@@ -185,44 +211,69 @@ function downloadReceiptFile(receipt: OrderReceipt) {
 export function CheckoutSection({
   items,
   products,
+  discounts = [],
+  deliverySettings = DEFAULT_DELIVERY_SETTINGS,
+  policies = DEFAULT_STORE_POLICIES,
   lastReceipt,
   onUpdateQuantity,
   onRemoveItem,
+  onQuickAdd,
   onSubmitOrder,
   onClearReceipt,
   onOpenOrders,
+  onReviewProduct,
   onBackToCollection,
 }: CheckoutSectionProps) {
-  const { hasPhysical, hasDigital, recommendedDelivery } = useMemo(() => {
-    let physical = false;
-    let digital = false;
-    for (const item of items) {
-      const p = products.find((prod) => prod.id === item.productId);
-      if (p?.fulfillment === 'physical') physical = true;
-      if (p?.fulfillment === 'digital') digital = true;
-    }
-    let recommended: DeliveryMethod = 'Digital delivery';
-    if (physical && digital) recommended = 'Mixed order';
-    else if (physical) recommended = 'Physical delivery';
-    return {
-      hasPhysical: physical,
-      hasDigital: digital,
-      recommendedDelivery: recommended,
-    };
-  }, [items, products]);
+  const { formatEstimate, isConverted, currency } = useCurrency();
+  const { hasPhysical, hasDigital, totalPhysicalWeightKg, recommendedDelivery } =
+    useMemo(() => {
+      let physical = false;
+      let digital = false;
+      let weightKg = 0;
+      for (const item of items) {
+        const p = products.find((prod) => prod.id === item.productId);
+        if (p?.fulfillment === 'physical') {
+          physical = true;
+          const unitWeight =
+            typeof p.weightKg === 'number' && Number.isFinite(p.weightKg) && p.weightKg > 0
+              ? p.weightKg
+              : 0;
+          weightKg += unitWeight * item.quantity;
+        }
+        if (p?.fulfillment === 'digital') digital = true;
+      }
+      let recommended: DeliveryMethod = 'Digital delivery';
+      if (physical && digital) recommended = 'Mixed order';
+      else if (physical) recommended = 'Physical delivery';
+      return {
+        hasPhysical: physical,
+        hasDigital: digital,
+        totalPhysicalWeightKg: Math.round(weightKg * 100) / 100,
+        recommendedDelivery: recommended,
+      };
+    }, [items, products]);
 
   const [customerName, setCustomerName] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [deliveryMethod, setDeliveryMethod] =
     useState<DeliveryMethod>(recommendedDelivery);
+  const [deliveryZone, setDeliveryZone] = useState<DeliveryZone>('enugu');
   const [address, setAddress] = useState('');
+  const [promoInput, setPromoInput] = useState('');
+  const [appliedPromoCode, setAppliedPromoCode] = useState('');
+  const [privateRules, setPrivateRules] = useState<DiscountRule[]>([]);
+  const [privateLabels, setPrivateLabels] = useState<string[]>([]);
+  const [checkingPromo, setCheckingPromo] = useState(false);
+  const [promoError, setPromoError] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [flwConfigured, setFlwConfigured] = useState<boolean | null>(null);
   const [isInitializing, setIsInitializing] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [pendingHandoff, setPendingHandoff] =
     useState<PendingPaymentHandoff | null>(null);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [showTermsModal, setShowTermsModal] = useState(false);
 
   useEffect(() => {
     setDeliveryMethod(recommendedDelivery);
@@ -306,10 +357,158 @@ export function CheckoutSection({
     }
   }, [onSubmitOrder]);
 
-  const subtotal = items.reduce(
-    (sum, item) => sum + item.unitPrice * item.quantity,
+  // Automatically detect email-restricted private offers when buyer enters their email
+  useEffect(() => {
+    const cleanEmail = customerEmail.trim().toLowerCase();
+    const looksValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail);
+    if (!looksValidEmail && !appliedPromoCode) {
+      setPrivateRules([]);
+      setPrivateLabels([]);
+      return;
+    }
+
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      fetch('/api/promo/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          code: appliedPromoCode || undefined,
+          email: looksValidEmail ? cleanEmail : undefined,
+        }),
+      })
+        .then(async (res) => {
+          if (!res.ok) return null;
+          return (await res.json()) as {
+            appliedRules?: DiscountRule[];
+            codeMatched?: boolean;
+          };
+        })
+        .then((data) => {
+          if (cancelled || !data) return;
+          const rules = Array.isArray(data.appliedRules) ? data.appliedRules : [];
+          setPrivateRules(rules);
+          setPrivateLabels(rules.map((r) => r.label).filter(Boolean));
+        })
+        .catch(() => {
+          // Non-fatal; server re-verifies on payment init
+        });
+    }, 450);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [customerEmail, appliedPromoCode]);
+
+  const handleApplyPromoCode = async () => {
+    const normalized = normalizePromoCode(promoInput);
+    setPromoError(null);
+    if (normalized.length < 2) {
+      setPromoError('Enter a valid promo code (at least 2 letters or numbers).');
+      return;
+    }
+    setCheckingPromo(true);
+    try {
+      const res = await fetch('/api/promo/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          code: normalized,
+          email: customerEmail.trim().toLowerCase() || undefined,
+        }),
+      });
+      const data = (await res.json()) as {
+        valid?: boolean;
+        codeMatched?: boolean;
+        appliedRules?: DiscountRule[];
+        error?: string;
+      };
+      const rules = Array.isArray(data.appliedRules) ? data.appliedRules : [];
+      if (!data.codeMatched) {
+        setPromoError(
+          data.error ||
+            'Promo code not found, expired, or not valid for your email address.'
+        );
+        setAppliedPromoCode('');
+        setPrivateRules(rules);
+        setPrivateLabels(rules.map((r) => r.label).filter(Boolean));
+        return;
+      }
+      setAppliedPromoCode(normalized);
+      setPromoInput(normalized);
+      setPrivateRules(rules);
+      setPrivateLabels(rules.map((r) => r.label).filter(Boolean));
+    } catch {
+      setPromoError('Could not verify promo code right now. Please try again.');
+    } finally {
+      setCheckingPromo(false);
+    }
+  };
+
+  const handleRemovePromoCode = () => {
+    setPromoInput('');
+    setAppliedPromoCode('');
+    setPromoError(null);
+  };
+
+  const effectiveDiscounts = useMemo(
+    () => (privateRules.length > 0 ? [...discounts, ...privateRules] : discounts),
+    [discounts, privateRules]
+  );
+
+  const pricedLines = useMemo(() => {
+    return items.map((item) => {
+      const product = products.find((p) => p.id === item.productId);
+      const variant = product?.variants.find((v) => v.id === item.variantId);
+      const regularUnit = product
+        ? product.price + (variant?.priceDelta ?? 0)
+        : item.unitPrice;
+      const resolved = product
+        ? resolveDiscountedPrice(regularUnit, product, effectiveDiscounts)
+        : {
+            regularPrice: item.unitPrice,
+            finalPrice: item.unitPrice,
+            savings: 0,
+            percentOff: 0,
+            badgeLabel: '',
+            appliedRule: null,
+          };
+      return { item, product, resolved };
+    });
+  }, [items, products, effectiveDiscounts]);
+
+  const subtotal = pricedLines.reduce(
+    (sum, line) => sum + line.resolved.finalPrice * line.item.quantity,
     0
   );
+  const totalSavings = pricedLines.reduce(
+    (sum, line) => sum + line.resolved.savings * line.item.quantity,
+    0
+  );
+  const shippingQuote = useMemo(
+    () =>
+      hasPhysical
+        ? computeShippingQuote(deliveryZone, totalPhysicalWeightKg, deliverySettings)
+        : null,
+    [hasPhysical, deliveryZone, totalPhysicalWeightKg, deliverySettings]
+  );
+  const deliveryFee = shippingQuote ? shippingQuote.totalFee : 0;
+  const exceedsMaxWeight = Boolean(shippingQuote?.exceedsMaxWeight);
+  const grandTotal = subtotal + deliveryFee;
+
+  const checkoutAddOns = useMemo(() => {
+    if (items.length === 0 || products.length === 0) return [];
+    const anchorProducts = items
+      .map((i) => products.find((p) => p.id === i.productId))
+      .filter((p): p is Product => Boolean(p));
+    return getRelatedProducts(
+      anchorProducts,
+      products,
+      items.map((i) => i.productId),
+      2
+    );
+  }, [items, products]);
 
   const validateCheckoutInputs = (): string | null => {
     if (items.length === 0) {
@@ -329,6 +528,24 @@ export function CheckoutSection({
     }
     if (hasPhysical && !address.trim()) {
       return 'Please provide a street delivery address for physical products.';
+    }
+    if (exceedsMaxWeight && shippingQuote) {
+      return `Your physical parcel weighs ${shippingQuote.totalWeightKg} kg, which is above our ${shippingQuote.maxWeightKg} kg standard online limit. Please contact us on Telegram or phone for a custom bulk courier quote.`;
+    }
+    for (const item of items) {
+      const product = products.find((p) => p.id === item.productId);
+      if (!product || typeof product.stockQty !== 'number' || product.stockQty < 0) {
+        continue;
+      }
+      if (product.stockQty === 0) {
+        return `"${product.name}" is currently sold out. Please remove it from your bag to continue.`;
+      }
+      if (item.quantity > product.stockQty) {
+        return `Only ${product.stockQty} left of "${product.name}". Please reduce the quantity in your bag.`;
+      }
+    }
+    if (!termsAccepted) {
+      return 'Please agree to the Terms & Conditions before completing your purchase.';
     }
     return null;
   };
@@ -360,6 +577,8 @@ export function CheckoutSection({
             phone: customerPhone.trim(),
           },
           deliveryMethod,
+          deliveryZone: hasPhysical ? deliveryZone : undefined,
+          promoCode: appliedPromoCode || undefined,
           address: address.trim(),
         }),
       });
@@ -385,7 +604,7 @@ export function CheckoutSection({
       setPendingHandoff({
         txRef: payload.txRef,
         paymentLink: payload.paymentLink,
-        amount: payload.amount ?? subtotal,
+        amount: payload.amount ?? grandTotal,
       });
     } catch (err: unknown) {
       setErrorMessage(
@@ -456,16 +675,28 @@ export function CheckoutSection({
       customerPhone: customerPhone.trim(),
       deliveryMethod,
       address: address.trim(),
-      items: items.map((item) => {
-        const product = products.find((p) => p.id === item.productId);
-        return {
+      items: [
+        ...pricedLines.map(({ item, product, resolved }) => ({
           name: product?.name ?? 'Catalog Item',
           variantLabel: item.variantLabel,
           quantity: item.quantity,
-          lineTotal: item.unitPrice * item.quantity,
-        };
-      }),
-      subtotal,
+          lineTotal: resolved.finalPrice * item.quantity,
+        })),
+        ...(hasPhysical
+          ? [
+              {
+                name: 'Delivery',
+                variantLabel:
+                  shippingQuote && shippingQuote.extraWeightKg > 0
+                    ? `${getDeliveryZoneLabel(deliveryZone)} (${shippingQuote.totalWeightKg} kg · incl. ${shippingQuote.extraWeightKg} extra kg)`
+                    : getDeliveryZoneLabel(deliveryZone),
+                quantity: 1,
+                lineTotal: deliveryFee,
+              },
+            ]
+          : []),
+      ],
+      subtotal: grandTotal,
       paymentStatus: 'preview',
     };
 
@@ -610,28 +841,50 @@ export function CheckoutSection({
                     Itemized Summary
                   </p>
                   <ul className="mt-2 divide-y divide-frame text-sm">
-                    {lastReceipt.items.map((line, index) => (
-                      <li
-                        key={`${line.name}-${index}`}
-                        className="flex justify-between gap-4 py-2"
-                      >
-                        <span className="text-fg">
-                          {line.name}{' '}
-                          <span className="text-xs text-fg-muted">
-                            ({line.variantLabel} × {line.quantity})
+                    {lastReceipt.items.map((line, index) => {
+                      const matchedPid =
+                        line.productId ||
+                        products.find((p) => p.name === line.name)?.id;
+                      const canShowReview =
+                        lastReceipt.paymentStatus === 'paid' &&
+                        Boolean(onReviewProduct) &&
+                        Boolean(matchedPid) &&
+                        line.name !== 'Delivery';
+                      return (
+                        <li
+                          key={`${line.name}-${index}`}
+                          className="flex flex-wrap items-center justify-between gap-3 py-2"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <span className="text-fg">
+                              {line.name}{' '}
+                              <span className="text-xs text-fg-muted">
+                                ({line.variantLabel} × {line.quantity})
+                              </span>
+                            </span>
+                            {canShowReview && matchedPid && (
+                              <button
+                                type="button"
+                                onClick={() => onReviewProduct?.(matchedPid)}
+                                className="mt-1 inline-flex items-center gap-1 rounded border border-accent-gold/60 bg-accent-gold/10 px-2.5 py-0.5 text-[11px] font-semibold text-accent-gold hover:bg-accent-gold/20 cursor-pointer"
+                              >
+                                <Star className="h-3 w-3 fill-current" aria-hidden="true" />
+                                <span>Write a Review</span>
+                              </button>
+                            )}
+                          </div>
+                          <span className="font-semibold text-fg tabular-nums shrink-0">
+                            {formatNaira(line.lineTotal)}
                           </span>
-                        </span>
-                        <span className="font-semibold text-fg tabular-nums shrink-0">
-                          {formatNaira(line.lineTotal)}
-                        </span>
-                      </li>
-                    ))}
+                        </li>
+                      );
+                    })}
                   </ul>
                   <div className="mt-3 flex justify-between border-t border-accent-gold pt-3 text-base font-semibold text-fg">
                     <span>
                       {lastReceipt.paymentStatus === 'paid'
                         ? 'Total Paid (NGN)'
-                        : 'Subtotal before delivery'}
+                        : 'Estimated Total (NGN)'}
                     </span>
                     <span className="tabular-nums">
                       {formatNaira(lastReceipt.subtotal)}
@@ -713,10 +966,7 @@ export function CheckoutSection({
                   ) : (
                     <>
                       <ul className="divide-y divide-frame">
-                        {items.map((item) => {
-                          const product = products.find(
-                            (p) => p.id === item.productId
-                          );
+                        {pricedLines.map(({ item, product, resolved }) => {
                           if (!product) return null;
                           return (
                             <li key={item.key} className="py-4">
@@ -727,11 +977,16 @@ export function CheckoutSection({
                                   </p>
                                   <p className="text-xs text-fg-muted">
                                     {item.variantLabel} ·{' '}
-                                    {formatNaira(item.unitPrice)}
+                                    {formatNaira(resolved.finalPrice)}
+                                    {resolved.savings > 0 && (
+                                      <span className="ml-1.5 line-through">
+                                        {formatNaira(resolved.regularPrice)}
+                                      </span>
+                                    )}
                                   </p>
                                 </div>
-                                <p className="text-sm font-semibold text-fg tabular-nums shrink-0">
-                                  {formatNaira(item.unitPrice * item.quantity)}
+                                <p className="text-sm font-bold text-fg tabular-nums shrink-0">
+                                  {formatNaira(resolved.finalPrice * item.quantity)}
                                 </p>
                               </div>
 
@@ -776,23 +1031,188 @@ export function CheckoutSection({
                       </ul>
 
                       <div className="border-t border-frame pt-4">
+                        <div className="mb-4 rounded-md border border-frame bg-canvas p-3">
+                          <label
+                            htmlFor="checkout-promo"
+                            className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-fg"
+                          >
+                            <KeyRound className="h-3 w-3 text-accent-gold" aria-hidden="true" />
+                            <span>Promo Code (Optional)</span>
+                          </label>
+                          <div className="mt-2 flex gap-2">
+                            <input
+                              id="checkout-promo"
+                              type="text"
+                              maxLength={32}
+                              value={promoInput}
+                              onChange={(e) => {
+                                setPromoInput(normalizePromoCode(e.target.value));
+                                setPromoError(null);
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  void handleApplyPromoCode();
+                                }
+                              }}
+                              placeholder="Enter code (e.g. VIP20)"
+                              className="min-h-[38px] min-w-0 flex-1 rounded-md border border-frame bg-panel px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-fg placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-fg-muted/60 focus:border-accent-gold focus:outline-none"
+                            />
+                            {appliedPromoCode ? (
+                              <button
+                                type="button"
+                                onClick={handleRemovePromoCode}
+                                className="inline-flex min-h-[38px] items-center gap-1 rounded-md border border-frame bg-panel-alt px-3 py-1.5 text-xs font-medium text-fg-muted hover:text-fg cursor-pointer shrink-0"
+                              >
+                                <X className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Remove</span>
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                disabled={checkingPromo || !promoInput.trim()}
+                                onClick={() => void handleApplyPromoCode()}
+                                className="min-h-[38px] rounded-md bg-cta px-3.5 py-1.5 text-xs font-semibold text-cta-ink transition-colors hover:bg-cta-hover disabled:opacity-50 cursor-pointer shrink-0"
+                              >
+                                {checkingPromo ? 'Checking...' : 'Apply'}
+                              </button>
+                            )}
+                          </div>
+                          {promoError && (
+                            <p className="mt-1.5 text-[11px] text-red-400">
+                              {promoError}
+                            </p>
+                          )}
+                          {privateLabels.length > 0 && (
+                            <p className="mt-1.5 flex items-center gap-1 text-[11px] font-semibold text-accent-gold">
+                              <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                              <span>
+                                Private offer unlocked: {privateLabels.join(', ')}
+                              </span>
+                            </p>
+                          )}
+                        </div>
+
                         <div className="flex justify-between text-xs text-fg-muted">
                           <span>Suggested fulfillment</span>
                           <span className="font-medium text-fg">
                             {recommendedDelivery}
                           </span>
                         </div>
-                        <div className="mt-2 flex justify-between text-lg font-semibold text-fg">
-                          <span>Total</span>
-                          <span className="tabular-nums text-accent-gold">
+                        <div className="mt-2 flex justify-between text-xs text-fg-muted">
+                          <span>Items subtotal</span>
+                          <span className="font-medium text-fg tabular-nums">
                             {formatNaira(subtotal)}
                           </span>
                         </div>
+                        {totalSavings > 0 && (
+                          <div className="mt-2 flex justify-between text-xs font-bold text-accent-gold">
+                            <span>Discount savings</span>
+                            <span className="tabular-nums">−{formatNaira(totalSavings)}</span>
+                          </div>
+                        )}
+                        {hasPhysical && totalPhysicalWeightKg > 0 && (
+                          <div className="mt-2 flex justify-between text-xs text-fg-muted">
+                            <span>Parcel weight</span>
+                            <span className="font-medium text-fg tabular-nums">
+                              {totalPhysicalWeightKg} kg
+                              {shippingQuote && shippingQuote.includedWeightKg > 0
+                                ? ` (${shippingQuote.includedWeightKg} kg incl.)`
+                                : ''}
+                            </span>
+                          </div>
+                        )}
+                        {hasPhysical && shippingQuote && shippingQuote.extraWeightKg > 0 && (
+                          <div className="mt-2 flex justify-between text-xs text-fg-muted">
+                            <span>
+                              Extra weight ({shippingQuote.extraWeightKg} kg ×{' '}
+                              {formatNaira(shippingQuote.perKgFee)})
+                            </span>
+                            <span className="font-medium text-fg tabular-nums">
+                              +{formatNaira(shippingQuote.extraFee)}
+                            </span>
+                          </div>
+                        )}
+                        <div className="mt-2 flex justify-between text-xs text-fg-muted">
+                          <span>
+                            {hasPhysical
+                              ? `Delivery (${getDeliveryZoneShortLabel(deliveryZone)})`
+                              : 'Delivery (Digital)'}
+                          </span>
+                          <span className="font-semibold text-fg tabular-nums">
+                            {hasPhysical
+                              ? exceedsMaxWeight
+                                ? 'Custom quote'
+                                : deliveryFee === 0
+                                  ? 'Free'
+                                  : formatNaira(deliveryFee)
+                              : '₦0'}
+                          </span>
+                        </div>
+                        <div className="mt-3 flex justify-between border-t border-frame/70 pt-3 text-lg font-bold text-fg">
+                          <span>Total (NGN)</span>
+                          <span className="text-right tabular-nums">
+                            <span className="block text-accent-gold">
+                              {exceedsMaxWeight ? 'Quote required' : formatNaira(grandTotal)}
+                            </span>
+                            {!exceedsMaxWeight && isConverted && formatEstimate(grandTotal) && (
+                              <span className="block text-[11px] font-medium text-fg-muted">
+                                {formatEstimate(grandTotal)} ({currency} est.)
+                              </span>
+                            )}
+                          </span>
+                        </div>
                         <p className="mt-1.5 text-xs text-fg-muted">
-                          Applicable courier fees are confirmed prior to final
-                          dispatch.
+                          {exceedsMaxWeight && shippingQuote
+                            ? `This order weighs ${shippingQuote.totalWeightKg} kg, exceeding our ${shippingQuote.maxWeightKg} kg standard limit.`
+                            : hasPhysical
+                              ? 'Delivery fee is calculated from your zone and parcel weight, and verified on the server.'
+                              : 'Digital items are delivered electronically at ₦0 shipping.'}
+                          {!exceedsMaxWeight && isConverted && (
+                            <> Checkout is always charged in Nigerian Naira (₦).</>
+                          )}
                         </p>
                       </div>
+
+                      {checkoutAddOns.length > 0 && onQuickAdd && (
+                        <div className="mt-5 border-t border-frame pt-4">
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-accent-gold">
+                            Frequently Paired With Your Order
+                          </p>
+                          <div className="mt-2.5 space-y-2">
+                            {checkoutAddOns.map((rel) => {
+                              const relPricing = resolveDiscountedPrice(
+                                rel.price,
+                                rel,
+                                effectiveDiscounts
+                              );
+                              return (
+                                <div
+                                  key={rel.id}
+                                  className="flex items-center justify-between gap-3 rounded-md border border-frame bg-canvas px-3 py-2"
+                                >
+                                  <div className="min-w-0">
+                                    <p className="truncate text-xs font-semibold text-fg">
+                                      {rel.name}
+                                    </p>
+                                    <p className="text-[11px] font-semibold text-accent-gold tabular-nums">
+                                      {formatNaira(relPricing.finalPrice)}
+                                    </p>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => onQuickAdd(rel)}
+                                    className="inline-flex min-h-[30px] shrink-0 items-center gap-1 rounded-md border border-accent-gold/60 bg-accent-gold/10 px-2.5 py-1 text-[11px] font-semibold text-accent-gold hover:bg-accent-gold/20 cursor-pointer"
+                                  >
+                                    <Plus className="h-3 w-3" aria-hidden="true" />
+                                    <span>Add</span>
+                                  </button>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
                     </>
                   )}
                 </div>
@@ -973,6 +1393,116 @@ export function CheckoutSection({
                         </select>
                       </div>
 
+                      {hasPhysical && (
+                        <div>
+                          <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-fg">
+                            <Truck className="h-3.5 w-3.5 text-accent-gold" aria-hidden="true" />
+                            <span>Delivery Location</span>
+                          </div>
+                          <div
+                            role="radiogroup"
+                            aria-label="Delivery location zone"
+                            className="mt-2 grid grid-cols-1 gap-2.5"
+                          >
+                            {DELIVERY_ZONE_OPTIONS.map((option) => {
+                              const zoneQuote = computeShippingQuote(
+                                option.id,
+                                totalPhysicalWeightKg,
+                                deliverySettings
+                              );
+                              const selected = deliveryZone === option.id;
+                              return (
+                                <label
+                                  key={option.id}
+                                  className={`flex cursor-pointer items-center justify-between gap-3 rounded-md border px-3.5 py-3 transition-colors ${
+                                    selected
+                                      ? 'border-accent-gold bg-accent-gold/10'
+                                      : 'border-frame bg-canvas hover:border-accent-gold/60'
+                                  }`}
+                                >
+                                  <span className="flex items-start gap-2.5">
+                                    <input
+                                      type="radio"
+                                      name="deliveryZone"
+                                      value={option.id}
+                                      checked={selected}
+                                      onChange={() => setDeliveryZone(option.id)}
+                                      className="mt-0.5 h-4 w-4 accent-[#d4af5a]"
+                                    />
+                                    <span>
+                                      <span className="block text-sm font-semibold text-fg">
+                                        {option.label}
+                                      </span>
+                                      <span className="block text-xs text-fg-muted">
+                                        {option.description}
+                                        {zoneQuote.extraWeightKg > 0 && !zoneQuote.exceedsMaxWeight
+                                          ? ` · incl. +${formatNaira(zoneQuote.extraFee)} for ${zoneQuote.extraWeightKg} extra kg`
+                                          : zoneQuote.perKgFee > 0 && zoneQuote.includedWeightKg > 0
+                                            ? ` · up to ${zoneQuote.includedWeightKg} kg incl., then ${formatNaira(zoneQuote.perKgFee)}/kg`
+                                            : ''}
+                                      </span>
+                                    </span>
+                                  </span>
+                                  <span className="shrink-0 font-bold text-sm text-accent-gold tabular-nums">
+                                    {zoneQuote.exceedsMaxWeight
+                                      ? 'Quote'
+                                      : zoneQuote.totalFee === 0
+                                        ? 'Free'
+                                        : formatNaira(zoneQuote.totalFee)}
+                                  </span>
+                                </label>
+                              );
+                            })}
+                          </div>
+                          {exceedsMaxWeight && shippingQuote && (
+                            <div
+                              role="alert"
+                              className="mt-3 rounded-md border-2 border-amber-500/70 bg-amber-950/35 p-4 text-xs leading-relaxed text-fg"
+                            >
+                              <p className="font-semibold text-amber-300">
+                                Bulk / Heavy Order — Custom Shipping Quote Required
+                              </p>
+                              <p className="mt-1 text-fg-muted">
+                                Your physical items weigh{' '}
+                                <strong className="text-fg tabular-nums">
+                                  {shippingQuote.totalWeightKg} kg
+                                </strong>
+                                , which exceeds our standard{' '}
+                                <strong className="text-fg tabular-nums">
+                                  {shippingQuote.maxWeightKg} kg
+                                </strong>{' '}
+                                online checkout limit. Please message us with your
+                                order list and delivery city so we can give you an
+                                accurate courier quote before you pay.
+                              </p>
+                              <div className="mt-3 flex flex-wrap gap-2.5">
+                                <a
+                                  href={BUSINESS_TELEGRAM_URL}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-cta px-3.5 py-1.5 text-xs font-semibold text-cta-ink hover:bg-cta-hover"
+                                >
+                                  <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <span>Message on Telegram</span>
+                                </a>
+                                <a
+                                  href={`tel:${BUSINESS_PHONE_RAW}`}
+                                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-frame bg-canvas px-3.5 py-1.5 text-xs font-semibold text-fg hover:border-accent-gold"
+                                >
+                                  <Phone className="h-3.5 w-3.5 text-accent-gold" aria-hidden="true" />
+                                  <span className="tabular-nums">{BUSINESS_PHONE_DISPLAY}</span>
+                                </a>
+                              </div>
+                            </div>
+                          )}
+                          {deliverySettings.note && (
+                            <p className="mt-2 text-xs leading-relaxed text-fg-muted">
+                              {deliverySettings.note}
+                            </p>
+                          )}
+                        </div>
+                      )}
+
                       <div>
                         <label
                           htmlFor="checkout-address"
@@ -999,23 +1529,65 @@ export function CheckoutSection({
                         />
                       </div>
 
-                      <div className="flex flex-col gap-3 pt-2 sm:flex-row">
+                      <label
+                        htmlFor="checkout-terms"
+                        className="flex items-start gap-2.5 rounded-md border border-frame bg-canvas px-3.5 py-3 text-xs leading-relaxed text-fg-muted cursor-pointer"
+                      >
+                        <input
+                          id="checkout-terms"
+                          type="checkbox"
+                          checked={termsAccepted}
+                          onChange={(e) => {
+                            setTermsAccepted(e.target.checked);
+                            if (e.target.checked) setErrorMessage(null);
+                          }}
+                          className="mt-0.5 h-4 w-4 shrink-0 accent-[#d4af5a] cursor-pointer"
+                        />
+                        <span>
+                          I have read and agree to the{' '}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setShowTermsModal(true);
+                            }}
+                            className="font-semibold text-accent-gold underline underline-offset-2 hover:text-fg cursor-pointer"
+                          >
+                            Terms &amp; Conditions and Privacy Policy
+                          </button>{' '}
+                          of VANFIREZ MUSEUM.
+                        </span>
+                      </label>
+
+                      <div className="flex flex-col gap-3 pt-1 sm:flex-row">
                         <button
                           type="submit"
-                          disabled={isInitializing || items.length === 0}
+                          disabled={
+                            isInitializing ||
+                            items.length === 0 ||
+                            !termsAccepted ||
+                            exceedsMaxWeight
+                          }
                           className="min-h-[46px] flex-1 rounded-md bg-cta px-6 py-3 text-sm font-semibold text-cta-ink transition-all duration-150 hover:bg-cta-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue"
                         >
-                          {flwConfigured === false
-                            ? items.length > 0
-                              ? `Review Order Summary (${formatNaira(subtotal)})`
-                              : 'Review Order Summary'
-                            : isInitializing
-                              ? 'Connecting to Flutterwave...'
-                              : items.length > 0
-                                ? `Pay ${formatNaira(subtotal)} with Flutterwave`
-                                : 'Pay with Flutterwave'}
+                          {exceedsMaxWeight
+                            ? 'Contact Us for Custom Bulk Shipping Quote'
+                            : flwConfigured === false
+                              ? items.length > 0
+                                ? `Review Order Summary (${formatNaira(grandTotal)})`
+                                : 'Review Order Summary'
+                              : isInitializing
+                                ? 'Connecting to Flutterwave...'
+                                : items.length > 0
+                                  ? `Pay ${formatNaira(grandTotal)} with Flutterwave`
+                                  : 'Pay with Flutterwave'}
                         </button>
                       </div>
+                      {!exceedsMaxWeight && isConverted && items.length > 0 && formatEstimate(grandTotal) && (
+                        <p className="text-center text-[11px] text-fg-muted tabular-nums">
+                          Approx. {formatEstimate(grandTotal)} ({currency}) — Flutterwave settles this charge in Nigerian Naira (₦).
+                        </p>
+                      )}
                     </div>
                   )}
                 </form>
@@ -1056,6 +1628,15 @@ export function CheckoutSection({
           </div>
         </div>
       </div>
+      <TermsModal
+        isOpen={showTermsModal}
+        policies={policies}
+        onClose={() => setShowTermsModal(false)}
+        onAccept={() => {
+          setTermsAccepted(true);
+          setErrorMessage(null);
+        }}
+      />
     </section>
   );
 }

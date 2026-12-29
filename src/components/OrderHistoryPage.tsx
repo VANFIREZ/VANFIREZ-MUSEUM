@@ -21,11 +21,18 @@ import {
   RefreshCw,
   Send,
   ShoppingBag,
+  Star,
 } from 'lucide-react';
 import { formatNaira } from '../data/catalog';
+import { DEFAULT_STORE_POLICIES } from '../lib/defaultPolicies';
 import { getDirectDownloadUrl } from '../lib/downloadLink';
 import { auth, googleProvider } from '../lib/firebase';
-import type { CustomerOrderHistoryItem } from '../types/store';
+import type {
+  CustomerOrderHistoryItem,
+  Product,
+  StorePolicies,
+} from '../types/store';
+import { TermsModal } from './TermsModal';
 
 export const EMAIL_SIGNIN_STORAGE_KEY_ORDERS = 'vanfirez_email_signin_v1';
 export const EMAIL_SIGNIN_TARGET_KEY = 'vanfirez_email_signin_target_v1';
@@ -33,7 +40,10 @@ export const EMAIL_SIGNIN_TARGET_KEY = 'vanfirez_email_signin_target_v1';
 interface OrderHistoryPageProps {
   user: User | null;
   authReady: boolean;
+  products?: Product[];
+  policies?: StorePolicies;
   onBackToStorefront: () => void;
+  onReviewProduct?: (productId: string) => void;
   pendingEmailLink?: boolean;
   initialEmailLinkError?: string | null;
   onEmailLinkResolved?: () => void;
@@ -129,7 +139,10 @@ function downloadHistoryReceipt(order: CustomerOrderHistoryItem) {
 export function OrderHistoryPage({
   user,
   authReady,
+  products = [],
+  policies = DEFAULT_STORE_POLICIES,
   onBackToStorefront,
+  onReviewProduct,
   pendingEmailLink = false,
   initialEmailLinkError = null,
   onEmailLinkResolved,
@@ -149,6 +162,8 @@ export function OrderHistoryPage({
   const [completingLink, setCompletingLink] = useState(false);
   const [emailLinkSentTo, setEmailLinkSentTo] = useState<string | null>(null);
   const [signingInGoogle, setSigningInGoogle] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [showTermsModal, setShowTermsModal] = useState(false);
 
   const formatAuthError = useCallback((err: unknown): string => {
     const code =
@@ -222,6 +237,10 @@ export function OrderHistoryPage({
 
   const handleSendLink = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!termsAccepted) {
+      setError('Please agree to the Terms & Conditions before signing in.');
+      return;
+    }
     const trimmed = emailInput.trim().toLowerCase();
     if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
       setError('Please enter the email address you used when buying.');
@@ -252,6 +271,10 @@ export function OrderHistoryPage({
 
   const handleCompleteLink = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!termsAccepted) {
+      setError('Please agree to the Terms & Conditions before signing in.');
+      return;
+    }
     const trimmed = emailInput.trim().toLowerCase();
     if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
       setError('Please enter the exact email address you requested the link for.');
@@ -276,6 +299,10 @@ export function OrderHistoryPage({
   };
 
   const handleGoogleSignIn = async () => {
+    if (!termsAccepted) {
+      setError('Please agree to the Terms & Conditions before signing in.');
+      return;
+    }
     setError(null);
     setSigningInGoogle(true);
     try {
@@ -288,6 +315,10 @@ export function OrderHistoryPage({
   };
 
   const handleGoogleRedirect = async () => {
+    if (!termsAccepted) {
+      setError('Please agree to the Terms & Conditions before signing in.');
+      return;
+    }
     setError(null);
     setSigningInGoogle(true);
     try {
@@ -401,10 +432,40 @@ export function OrderHistoryPage({
               />
             </div>
 
+            <label
+              htmlFor="orders-login-terms"
+              className="flex items-start gap-2.5 rounded-md border border-frame bg-canvas px-3.5 py-2.5 text-xs leading-relaxed text-fg-muted cursor-pointer"
+            >
+              <input
+                id="orders-login-terms"
+                type="checkbox"
+                checked={termsAccepted}
+                onChange={(e) => {
+                  setTermsAccepted(e.target.checked);
+                  if (e.target.checked) setError(null);
+                }}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-[#d4af5a] cursor-pointer"
+              />
+              <span>
+                I have read and agree to the{' '}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setShowTermsModal(true);
+                  }}
+                  className="font-semibold text-accent-gold underline underline-offset-2 hover:text-fg cursor-pointer"
+                >
+                  Terms &amp; Conditions
+                </button>{' '}
+                of VANFIREZ MUSEUM.
+              </span>
+            </label>
+
             <button
               type="submit"
-              disabled={sendingLink || completingLink}
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-cta px-5 py-2.5 text-sm font-semibold text-cta-ink transition-colors hover:bg-cta-hover disabled:opacity-50 cursor-pointer"
+              disabled={sendingLink || completingLink || !termsAccepted}
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-cta px-5 py-2.5 text-sm font-semibold text-cta-ink transition-colors hover:bg-cta-hover disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
             >
               <Mail className="h-4 w-4" aria-hidden="true" />
               <span>
@@ -423,9 +484,9 @@ export function OrderHistoryPage({
             <div className="mt-6 border-t border-frame pt-5">
               <button
                 type="button"
-                disabled={signingInGoogle}
+                disabled={signingInGoogle || !termsAccepted}
                 onClick={() => void handleGoogleSignIn()}
-                className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-md border border-frame bg-panel-alt px-4 py-2 text-xs font-semibold text-fg transition-colors hover:border-accent-gold disabled:opacity-50 cursor-pointer"
+                className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-md border border-frame bg-panel-alt px-4 py-2 text-xs font-semibold text-fg transition-colors hover:border-accent-gold disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
               >
                 <span>
                   {signingInGoogle ? 'Opening Google...' : 'Continue with Google'}
@@ -433,9 +494,9 @@ export function OrderHistoryPage({
               </button>
               <button
                 type="button"
-                disabled={signingInGoogle}
+                disabled={signingInGoogle || !termsAccepted}
                 onClick={() => void handleGoogleRedirect()}
-                className="mt-2.5 w-full text-center text-[11px] font-medium text-fg-muted underline underline-offset-4 hover:text-fg cursor-pointer"
+                className="mt-2.5 w-full text-center text-[11px] font-medium text-fg-muted underline underline-offset-4 hover:text-fg disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
               >
                 Pop-up blocked? Sign in with Google redirect
               </button>
@@ -451,6 +512,16 @@ export function OrderHistoryPage({
             <span>Back to Storefront</span>
           </button>
         </div>
+
+        <TermsModal
+          isOpen={showTermsModal}
+          policies={policies}
+          onClose={() => setShowTermsModal(false)}
+          onAccept={() => {
+            setTermsAccepted(true);
+            setError(null);
+          }}
+        />
       </section>
     );
   }
@@ -629,6 +700,27 @@ export function OrderHistoryPage({
                     {order.address}
                   </p>
                 )}
+                {onReviewProduct &&
+                  Array.isArray(order.productIds) &&
+                  order.productIds.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      {order.productIds.map((pid) => {
+                        const matched = products.find((p) => p.id === pid);
+                        if (!matched) return null;
+                        return (
+                          <button
+                            key={pid}
+                            type="button"
+                            onClick={() => onReviewProduct(pid)}
+                            className="inline-flex min-h-[32px] items-center gap-1.5 rounded-md border border-accent-gold/60 bg-accent-gold/10 px-3 py-1 text-[11px] font-semibold text-accent-gold hover:bg-accent-gold/20 cursor-pointer"
+                          >
+                            <Star className="h-3 w-3 fill-current" aria-hidden="true" />
+                            <span>Review: {matched.name}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
               </div>
 
               {order.digitalFiles.length > 0 ? (
@@ -638,52 +730,85 @@ export function OrderHistoryPage({
                     Your Digital Library
                   </p>
                   <div className="mt-3 space-y-3">
-                    {order.digitalFiles.map((file) => {
-                      const { downloadUrl, label } = getDirectDownloadUrl(
-                        file.deliveryUrl
-                      );
+                    {order.digitalFiles.map((file, fileIdx) => {
+                      const primary = getDirectDownloadUrl(file.deliveryUrl);
+                      const secondary = file.secondaryUrl
+                        ? getDirectDownloadUrl(file.secondaryUrl)
+                        : null;
                       return (
                         <div
-                          key={file.productId}
-                          className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-frame bg-canvas px-4 py-3"
+                          key={`${file.productId}-${fileIdx}`}
+                          className="space-y-3 rounded-md border border-frame bg-canvas px-4 py-3"
                         >
-                          <div className="min-w-0">
-                            <p className="text-sm font-semibold text-fg">
-                              {file.name}
-                            </p>
-                            {file.fileLabel && (
-                              <p className="text-xs text-fg-muted">
-                                {file.fileLabel}
+                          <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="text-sm font-semibold text-fg">
+                                {file.name}
                               </p>
-                            )}
-                            {file.deliveryNote && (
-                              <p className="mt-1 text-xs text-fg-muted">
-                                {file.deliveryNote}
-                              </p>
-                            )}
-                          </div>
-                          <div className="flex flex-wrap items-center gap-2 shrink-0">
-                            {downloadUrl && (
+                              {file.fileLabel && (
+                                <p className="text-xs text-fg-muted">
+                                  {file.fileLabel}
+                                </p>
+                              )}
+                              {file.deliveryNote && (
+                                <p className="mt-1 text-xs text-fg-muted">
+                                  {file.deliveryNote}
+                                </p>
+                              )}
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2 shrink-0">
+                              {primary.downloadUrl && (
+                                <a
+                                  href={primary.downloadUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-cta px-4 py-2 text-xs font-semibold text-cta-ink hover:bg-cta-hover whitespace-nowrap"
+                                >
+                                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <span>{primary.label}</span>
+                                </a>
+                              )}
                               <a
-                                href={downloadUrl}
+                                href={file.deliveryUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-cta px-4 py-2 text-xs font-semibold text-cta-ink hover:bg-cta-hover whitespace-nowrap"
+                                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-frame bg-panel px-3.5 py-2 text-xs font-semibold text-fg hover:border-accent-gold hover:text-accent-gold whitespace-nowrap"
                               >
-                                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                                <span>{label}</span>
+                                <span>Open</span>
+                                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                               </a>
-                            )}
-                            <a
-                              href={file.deliveryUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-frame bg-panel px-3.5 py-2 text-xs font-semibold text-fg hover:border-accent-gold hover:text-accent-gold whitespace-nowrap"
-                            >
-                              <span>Open</span>
-                              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                            </a>
+                            </div>
                           </div>
+
+                          {file.secondaryUrl && secondary && (
+                            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-frame pt-3">
+                              <p className="min-w-0 text-xs font-medium text-fg-muted">
+                                {file.secondaryLabel || 'EPUB / Bonus Edition'}
+                              </p>
+                              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                {secondary.downloadUrl && (
+                                  <a
+                                    href={secondary.downloadUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-cta px-4 py-2 text-xs font-semibold text-cta-ink hover:bg-cta-hover whitespace-nowrap"
+                                  >
+                                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <span>{secondary.label}</span>
+                                  </a>
+                                )}
+                                <a
+                                  href={file.secondaryUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-frame bg-panel px-3.5 py-2 text-xs font-semibold text-fg hover:border-accent-gold hover:text-accent-gold whitespace-nowrap"
+                                >
+                                  <span>Open</span>
+                                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                                </a>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       );
                     })}
