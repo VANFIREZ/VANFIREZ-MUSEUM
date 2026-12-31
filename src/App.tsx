@@ -22,6 +22,7 @@ import {
 import { PoliciesPage } from './components/PoliciesPage';
 import { PreviewExportButton } from './components/PreviewExportButton';
 import { ProductDetailModal } from './components/ProductDetailModal';
+import { SellDigitalPage } from './components/SellDigitalPage';
 import { WishlistDrawer } from './components/WishlistDrawer';
 import { CurrencyProvider } from './contexts/CurrencyContext';
 import { useWishlist, WishlistProvider } from './contexts/WishlistContext';
@@ -93,7 +94,7 @@ export default function App() {
   const [catalogLoading, setCatalogLoading] = useState(true);
 
   const [activeView, setActiveView] = useState<
-    'store' | 'checkout' | 'admin' | 'orders' | 'policies'
+    'store' | 'checkout' | 'admin' | 'orders' | 'policies' | 'sell'
   >(() => {
     const params = new URLSearchParams(window.location.search);
     if (
@@ -106,6 +107,9 @@ export default function App() {
     }
     if (window.location.hash === '#orders' || params.get('view') === 'orders') {
       return 'orders';
+    }
+    if (window.location.hash === '#sell' || params.get('view') === 'sell') {
+      return 'sell';
     }
     if (window.location.hash === '#policies') {
       return 'policies';
@@ -221,12 +225,16 @@ export default function App() {
     } catch {
       storedTarget = null;
     }
-    const targetView: 'admin' | 'orders' =
-      params.get('view') === 'orders' ||
-      window.location.hash === '#orders' ||
-      storedTarget === 'orders'
-        ? 'orders'
-        : 'admin';
+    const targetView: 'admin' | 'orders' | 'sell' =
+      params.get('view') === 'sell' ||
+      window.location.hash === '#sell' ||
+      storedTarget === 'sell'
+        ? 'sell'
+        : params.get('view') === 'orders' ||
+            window.location.hash === '#orders' ||
+            storedTarget === 'orders'
+          ? 'orders'
+          : 'admin';
 
     setActiveView(targetView);
     let savedEmail: string | null = null;
@@ -274,6 +282,7 @@ export default function App() {
     const onHashChange = () => {
       if (window.location.hash === '#admin') setActiveView('admin');
       else if (window.location.hash === '#orders') setActiveView('orders');
+      else if (window.location.hash === '#sell') setActiveView('sell');
       else if (window.location.hash === '#policies') setActiveView('policies');
       else if (window.location.hash === '#checkout') setActiveView('checkout');
       else setActiveView('store');
@@ -433,6 +442,12 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const handleOpenSell = useCallback(() => {
+    setActiveView('sell');
+    window.history.replaceState({}, '', `${window.location.pathname}#sell`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   const handleAddToBag = (
     product: Product,
     variantId: string,
@@ -560,6 +575,7 @@ export default function App() {
           onNavigateStore={handleNavigateStore}
           onOpenCheckout={handleOpenCheckout}
           onOpenOrders={handleOpenOrders}
+          onOpenSell={handleOpenSell}
           onOpenAdmin={handleOpenAdmin}
         />
 
@@ -598,6 +614,20 @@ export default function App() {
                 window.history.replaceState({}, '', `${window.location.pathname}#orders`);
               }}
             />
+          ) : activeView === 'sell' ? (
+            <SellDigitalPage
+              user={user}
+              authReady={authReady}
+              policies={policies}
+              onBackToStorefront={() => handleNavigateStore()}
+              pendingEmailLink={pendingEmailLink}
+              initialEmailLinkError={emailLinkError}
+              onEmailLinkResolved={() => {
+                setPendingEmailLink(false);
+                setEmailLinkError(null);
+                window.history.replaceState({}, '', `${window.location.pathname}#sell`);
+              }}
+            />
           ) : activeView === 'policies' && (policies.published || isAdmin) ? (
             <PoliciesPage
               policies={policies}
@@ -626,6 +656,7 @@ export default function App() {
               <HeroSection
                 onOpenAdmin={handleOpenAdmin}
                 onOpenOrders={handleOpenOrders}
+                onOpenSell={handleOpenSell}
               />
               <CatalogSection
                 products={catalogProducts}
@@ -649,6 +680,7 @@ export default function App() {
           onNavigateStore={handleNavigateStore}
           onOpenCheckout={handleOpenCheckout}
           onOpenOrders={handleOpenOrders}
+          onOpenSell={handleOpenSell}
           onOpenAdmin={handleOpenAdmin}
           showPoliciesLink={policies.published}
           onOpenPolicies={handleOpenPolicies}

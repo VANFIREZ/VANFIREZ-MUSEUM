@@ -1,0 +1,2871 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automobile Fundamentals — By Akachukwu Nwankwo | VANFIREZ MUSEUM</title>
+  <meta name="description" content="Complete mechanical systems, electrical diagnostics, and preventive maintenance manual by Akachukwu Nwankwo for VANFIREZ MUSEUM." />
+  <style>
+    :root {
+      --navy: #0b1c36;
+      --navy-deep: #071326;
+      --navy-soft: #142c52;
+      --blue: #2c67bf;
+      --blue-soft: #eef4fc;
+      --blue-border: #bfd4f2;
+      --gold: #d4af5a;
+      --gold-dark: #a6822b;
+      --gold-soft: #fbf6e8;
+      --gold-border: #e7cf93;
+      --amber-soft: #fff8ed;
+      --amber-border: #f0cfa0;
+      --amber-ink: #8a5314;
+      --red-soft: #fdf0f0;
+      --red-border: #efc2c2;
+      --red-ink: #992626;
+      --green-soft: #eef7f1;
+      --green-border: #badbc4;
+      --green-ink: #1e6038;
+      --ink: #122036;
+      --muted: #4d607b;
+      --line: #d7e0ec;
+      --paper: #ffffff;
+      --canvas: #edf2f8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15.5px;
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky Preview Toolbar (hidden in print/PDF) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: rgba(11, 28, 54, 0.96);
+      color: #f4f7fb;
+      border-bottom: 2px solid var(--gold);
+      backdrop-filter: blur(8px);
+    }
+
+    .toolbar-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .toolbar-title span {
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: var(--navy);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(212, 175, 90, 0.45);
+      color: #f4f7fb;
+    }
+
+    /* Book Pages Container */
+    .book {
+      max-width: 820px;
+      margin: 28px auto 64px;
+      padding: 0 14px;
+    }
+
+    .page {
+      position: relative;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: 0 12px 34px rgba(11, 28, 54, 0.09);
+      margin-bottom: 28px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 1050px;
+    }
+
+    /* Cover Page */
+    .cover {
+      background:
+        radial-gradient(circle at 80% 20%, rgba(212, 175, 90, 0.24) 0%, rgba(212, 175, 90, 0) 44%),
+        radial-gradient(circle at 18% 82%, rgba(44, 103, 191, 0.46) 0%, rgba(44, 103, 191, 0) 52%),
+        linear-gradient(155deg, #071326 0%, #0b1c36 52%, #133970 100%);
+      color: #f4f7fb;
+      padding: 44px 42px 36px;
+      justify-content: space-between;
+      border-color: #183259;
+    }
+
+    .cover-grid {
+      position: absolute;
+      inset: 0;
+      opacity: 0.09;
+      background-image:
+        linear-gradient(to right, #d4af5a 1px, transparent 1px),
+        linear-gradient(to bottom, #d4af5a 1px, transparent 1px);
+      background-size: 42px 42px;
+      pointer-events: none;
+    }
+
+    .cover-top,
+    .cover-main,
+    .cover-bottom {
+      position: relative;
+      z-index: 2;
+    }
+
+    .cover-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .edition-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #f4f7fb;
+      color: var(--navy);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      font-weight: 700;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .cover-main {
+      text-align: center;
+      margin: 22px 0;
+    }
+
+    .cover-kicker {
+      font-size: 12px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: #a9c6f0;
+      font-weight: 700;
+      margin: 0 0 12px;
+    }
+
+    .cover-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(38px, 7.2vw, 62px);
+      line-height: 1.03;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      margin: 0;
+      color: #ffffff;
+    }
+
+    .cover-title .gold-word {
+      color: var(--gold);
+      display: block;
+    }
+
+    .cover-subtitle {
+      max-width: 570px;
+      margin: 16px auto 26px;
+      font-size: clamp(15.5px, 2.5vw, 20px);
+      line-height: 1.42;
+      font-weight: 600;
+      color: #e6eef9;
+    }
+
+    .cover-subtitle strong {
+      color: var(--gold);
+    }
+
+    .hero-stage {
+      display: flex;
+      justify-content: center;
+      margin: 8px auto 10px;
+    }
+
+    .cover-bottom {
+      border-top: 1px solid rgba(212, 175, 90, 0.45);
+      padding-top: 18px;
+      text-align: center;
+    }
+
+    .cover-author {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+    }
+
+    .cover-author span {
+      color: var(--gold);
+    }
+
+    .cover-tags {
+      margin: 8px 0 0;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #b7c9e2;
+      font-weight: 700;
+    }
+
+    /* Running Chapter Header Band */
+    .chapter-band {
+      background: var(--navy);
+      color: #f4f7fb;
+      padding: 14px 36px;
+      border-bottom: 4px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .chapter-band .part-tag {
+      color: var(--gold);
+    }
+
+    /* Interior Page Body */
+    .page-body {
+      padding: 30px 40px 22px;
+      flex: 1;
+    }
+
+    .page-footer {
+      padding: 13px 40px 16px;
+      border-top: 1px solid var(--line);
+      background: #f8fafd;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .page-footer .pg-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--navy);
+      font-weight: 800;
+    }
+
+    /* Typography */
+    h1.page-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(27px, 4.4vw, 35px);
+      line-height: 1.12;
+      color: var(--navy);
+      margin: 0 0 6px;
+      font-weight: 700;
+    }
+
+    p.page-subtitle {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--blue);
+      margin: 0 0 18px;
+      line-height: 1.36;
+    }
+
+    h2.sec-head {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 19.5px;
+      color: var(--navy);
+      margin: 18px 0 8px;
+      padding-bottom: 4px;
+      border-bottom: 2px solid var(--gold);
+      display: inline-block;
+    }
+
+    h3.sub-head {
+      font-size: 14.8px;
+      color: var(--navy);
+      margin: 14px 0 5px;
+      font-weight: 800;
+    }
+
+    p {
+      margin: 0 0 11px;
+      color: var(--ink);
+    }
+
+    .punchline {
+      font-weight: 800;
+      color: var(--navy);
+      font-size: 15.5px;
+      margin: 12px 0;
+    }
+
+    ul.clean-list,
+    ol.clean-list {
+      margin: 6px 0 12px;
+      padding-left: 20px;
+      font-size: 14.5px;
+    }
+
+    ul.clean-list li,
+    ol.clean-list li {
+      margin-bottom: 5px;
+    }
+
+    /* Schematic Diagram Frame */
+    .diagram-box {
+      background: #f6f9fe;
+      border: 1px solid var(--blue-border);
+      border-radius: 10px;
+      padding: 14px 16px 10px;
+      margin: 14px 0 16px;
+      text-align: center;
+    }
+
+    .diagram-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .diagram-caption {
+      margin: 8px 0 2px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Learn / Callout Boxes */
+    .learn-box {
+      background: #f4f7fc;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--navy);
+      border-radius: 8px;
+      padding: 13px 16px;
+      margin: 0 0 16px;
+    }
+
+    .learn-box-title {
+      font-size: 10.8px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--navy);
+      margin: 0 0 6px;
+    }
+
+    .learn-box ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 14px;
+    }
+
+    .learn-box li {
+      margin-bottom: 3px;
+    }
+
+    .callout {
+      border-radius: 8px;
+      padding: 13px 16px;
+      margin: 14px 0;
+      border: 1px solid;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .callout-label {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .callout-idea {
+      background: var(--blue-soft);
+      border-color: var(--blue-border);
+    }
+
+    .callout-idea .callout-label {
+      color: var(--blue);
+    }
+
+    .callout-action {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+    }
+
+    .callout-action .callout-label {
+      color: var(--gold-dark);
+    }
+
+    .callout-mistake {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+    }
+
+    .callout-mistake .callout-label {
+      color: var(--amber-ink);
+    }
+
+    .callout-danger {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+    }
+
+    .callout-danger .callout-label {
+      color: var(--red-ink);
+    }
+
+    .callout p:last-child,
+    .callout ul:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Step Cards */
+    .steps {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+      margin: 12px 0 14px;
+    }
+
+    .step-card {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      border: 1px solid var(--line);
+      background: #fafcff;
+      border-radius: 8px;
+      padding: 10px 13px;
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--navy);
+      color: var(--gold);
+      font-size: 11.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-top: 1px;
+    }
+
+    .step-card strong {
+      color: var(--navy);
+      font-size: 14px;
+    }
+
+    .step-card p {
+      margin: 2px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    /* Action Checklist */
+    .checklist-box {
+      margin-top: 16px;
+      background: var(--gold-soft);
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      padding: 14px 18px;
+    }
+
+    .checklist-title {
+      margin: 0 0 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--navy);
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 6px;
+      font-size: 13.8px;
+      line-height: 1.4;
+    }
+
+    .check-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .check-sq {
+      flex-shrink: 0;
+      width: 15px;
+      height: 15px;
+      border: 2px solid var(--navy);
+      border-radius: 3px;
+      margin-top: 2px;
+      background: #fff;
+    }
+
+    /* Tables */
+    table.guide-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px;
+      font-size: 13px;
+      border: 1px solid var(--line);
+    }
+
+    table.guide-table.compact td,
+    table.guide-table.compact th {
+      padding: 7px 9px;
+      font-size: 12.2px;
+    }
+
+    table.guide-table th {
+      background: var(--navy);
+      color: #ffffff;
+      text-align: left;
+      padding: 9px 11px;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    table.guide-table td {
+      padding: 8px 11px;
+      border-top: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    table.guide-table tr:nth-child(even) td {
+      background: #f8fafd;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .dot-red { background: #c53030; }
+    .dot-amber { background: #d69e2e; }
+    .dot-green { background: #2f855a; }
+
+    /* Table of Contents */
+    .toc-header {
+      text-align: center;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--navy);
+      margin-bottom: 16px;
+    }
+
+    .toc-header .toc-brand {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 31px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0;
+    }
+
+    .toc-header .toc-kicker {
+      font-size: 12.5px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--gold-dark);
+      margin: 6px 0 4px;
+    }
+
+    .toc-header .toc-note {
+      font-size: 12.8px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .toc-part {
+      font-size: 10.8px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin: 14px 0 6px;
+    }
+
+    .toc-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 7px 6px;
+      text-decoration: none;
+      color: var(--ink);
+      border-radius: 6px;
+      transition: background 0.15s ease;
+    }
+
+    .toc-row:hover {
+      background: var(--blue-soft);
+    }
+
+    .toc-badge {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--navy);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .toc-badge.gold {
+      background: var(--gold);
+      color: var(--navy);
+    }
+
+    .toc-meta {
+      min-width: 0;
+    }
+
+    .toc-title {
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--navy);
+      display: block;
+      line-height: 1.24;
+    }
+
+    .toc-time {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .toc-dots {
+      flex: 1;
+      border-bottom: 1.5px dotted #b7c5d8;
+      margin: 0 4px;
+      min-width: 14px;
+      transform: translateY(-4px);
+    }
+
+    .toc-page {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--blue);
+      flex-shrink: 0;
+    }
+
+    .toc-pill-footer {
+      margin-top: 16px;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    /* Roadmap & Info Grids */
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 14px 0 16px;
+    }
+
+    .roadmap-card {
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--blue);
+      border-radius: 8px;
+      padding: 13px;
+      background: #fafcff;
+    }
+
+    .roadmap-card.gold { border-top-color: var(--gold); }
+    .roadmap-card.navy { border-top-color: var(--navy); }
+
+    .roadmap-day {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin: 0 0 5px;
+    }
+
+    .roadmap-card.gold .roadmap-day { color: var(--gold-dark); }
+
+    .roadmap-card h3 {
+      margin: 0 0 5px;
+      font-size: 15px;
+      color: var(--navy);
+    }
+
+    .roadmap-card p {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 12px 0 14px;
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 10px 0 14px;
+    }
+
+    .info-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 14px;
+      background: #fafcff;
+    }
+
+    .info-card h4 {
+      margin: 0 0 4px;
+      font-size: 13.8px;
+      color: var(--navy);
+    }
+
+    .info-card p {
+      margin: 0;
+      font-size: 12.8px;
+      color: var(--muted);
+    }
+
+    .formula-box {
+      background: var(--navy);
+      color: #ffffff;
+      border-left: 4px solid var(--gold);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 10px 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .formula-eq {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .formula-desc {
+      font-size: 13px;
+      color: #dce7f6;
+      flex: 1;
+      min-width: 190px;
+    }
+
+    /* Pull Quote */
+    .pull-quote {
+      margin: 14px 0;
+      padding: 14px 20px;
+      background: var(--navy);
+      color: #ffffff;
+      border-left: 5px solid var(--gold);
+      border-radius: 8px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16.5px;
+      line-height: 1.42;
+      font-style: italic;
+    }
+
+    .pull-quote span {
+      display: block;
+      margin-top: 6px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 11px;
+      font-style: normal;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    /* Log blank lines */
+    .blank-row td {
+      height: 29px;
+    }
+
+    .tire-decode {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 10px 0 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .tire-chip {
+      border: 1px solid var(--blue-border);
+      background: #ffffff;
+      border-radius: 6px;
+      padding: 7px 11px;
+      text-align: center;
+      min-width: 82px;
+    }
+
+    .tire-chip strong {
+      display: block;
+      font-size: 18px;
+      color: var(--navy);
+    }
+
+    .tire-chip span {
+      display: block;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Glossary grid */
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 14px;
+      margin: 8px 0 14px;
+      font-size: 12.2px;
+    }
+
+    .glossary-item {
+      border-bottom: 1px dashed var(--line);
+      padding-bottom: 5px;
+    }
+
+    .glossary-item strong {
+      color: var(--navy);
+    }
+
+    /* Back Cover */
+    .back-cover {
+      background: linear-gradient(160deg, #071326 0%, #0b1c36 60%, #102a52 100%);
+      color: #f4f7fb;
+      padding: 50px 44px 38px;
+      justify-content: space-between;
+    }
+
+    .back-cover h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 32px;
+      margin: 0 0 12px;
+      color: #ffffff;
+    }
+
+    .back-cover p {
+      color: #d6e2f2;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 22px 0;
+    }
+
+    .contact-tile {
+      border: 1px solid rgba(212, 175, 90, 0.42);
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      padding: 13px 16px;
+    }
+
+    .contact-tile span {
+      display: block;
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .contact-tile a,
+    .contact-tile strong {
+      color: #ffffff;
+      font-size: 14px;
+      text-decoration: none;
+      word-break: break-word;
+    }
+
+    /* Responsive mobile adjustments */
+    @media (max-width: 640px) {
+      .cover,
+      .back-cover {
+        padding: 30px 20px 26px;
+      }
+      .chapter-band {
+        padding: 11px 16px;
+        font-size: 9.8px;
+        letter-spacing: 0.09em;
+      }
+      .page-body {
+        padding: 22px 18px 18px;
+      }
+      .page-footer {
+        padding: 11px 18px 14px;
+      }
+      .roadmap-grid,
+      .two-col,
+      .three-col,
+      .contact-grid,
+      .glossary-grid {
+        grid-template-columns: 1fr;
+      }
+      .page {
+        min-height: auto;
+      }
+      table.guide-table {
+        font-size: 12px;
+      }
+    }
+
+    /* Print / Save as PDF */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      body {
+        background: #ffffff;
+      }
+      .toolbar {
+        display: none !important;
+      }
+      .book {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+      }
+      .page {
+        width: 210mm;
+        min-height: 297mm;
+        height: 297mm;
+        margin: 0;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        page-break-after: always;
+        break-after: page;
+        overflow: hidden;
+      }
+      .page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .cover,
+      .back-cover,
+      .chapter-band,
+      .learn-box,
+      .callout,
+      .checklist-box,
+      .step-num,
+      .toc-badge,
+      table.guide-table th,
+      .pull-quote,
+      .formula-box,
+      .diagram-box,
+      .toc-pill-footer,
+      .edition-pill,
+      .status-dot {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Preview / Save as PDF Bar -->
+  <div class="toolbar">
+    <div class="toolbar-title">
+      <strong>AUTOMOBILE FUNDAMENTALS</strong>
+      <span>VANFIREZ MUSEUM · Edition 01</span>
+    </div>
+    <div class="toolbar-actions">
+      <a href="#toc" class="btn btn-ghost">Contents</a>
+      <button type="button" class="btn btn-gold" onclick="window.print()">Save as PDF / Print</button>
+      <a href="/api/books/automobile-fundamentals?download=1" class="btn btn-ghost" download="AUTOMOBILE-FUNDAMENTALS-VANFIREZ-MUSEUM.html">Download File</a>
+    </div>
+  </div>
+
+  <main class="book">
+
+    <!-- ==================== PAGE 001: COVER ==================== -->
+    <section class="page cover" id="cover">
+      <div class="cover-grid" aria-hidden="true"></div>
+
+      <div class="cover-top">
+        <span class="edition-pill">VANFIREZ MUSEUM · Edition 01</span>
+        <span class="brand-lockup">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="28" height="28" rx="6" stroke="#D4AF5A" stroke-width="2"/>
+            <path d="M8 10L16 23L24 10" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="16" cy="11" r="2.2" fill="#D4AF5A"/>
+          </svg>
+          VFZ-EDU-02
+        </span>
+      </div>
+
+      <div class="cover-main">
+        <p class="cover-kicker">Technical Field Manual &amp; Workshop Handbook</p>
+        <h1 class="cover-title">
+          AUTOMOBILE
+          <span class="gold-word">FUNDAMENTALS</span>
+        </h1>
+        <p class="cover-subtitle">
+          Understand <strong>Engines, Brakes, Hydraulics, Electrical Systems</strong> &amp; Fault Diagnosis — Clearly, Visually, Step by Step.
+        </p>
+
+        <!-- Bespoke Precision Gear, Piston & Diagnostic Gauge Vector Art -->
+        <div class="hero-stage">
+          <svg width="310" height="285" viewBox="0 0 310 285" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Precision automotive cutaway gear, piston and diagnostic dial illustration">
+            <!-- Outer technical compass rings -->
+            <circle cx="155" cy="142" r="126" stroke="#D4AF5A" stroke-opacity="0.32" stroke-width="1.5" stroke-dasharray="6 6"/>
+            <circle cx="155" cy="142" r="106" fill="#0A1E3D" stroke="#2C67BF" stroke-width="2"/>
+            <circle cx="155" cy="142" r="96" stroke="#D4AF5A" stroke-opacity="0.22" stroke-width="1"/>
+
+            <!-- Gear silhouette (gold-trimmed) -->
+            <g transform="translate(155, 142)">
+              <path d="M-12 -82 L12 -82 L16 -66 A66 66 0 0 1 35 -58 L49 -67 L66 -50 L57 -36 A66 66 0 0 1 65 -17 L81 -13 L81 11 L65 15 A66 66 0 0 1 57 34 L66 48 L49 65 L35 56 A66 66 0 0 1 16 64 L12 80 L-12 80 L-16 64 A66 66 0 0 1 -35 56 L-49 65 L-66 48 L-57 34 A66 66 0 0 1 -65 15 L-81 11 L-81 -13 L-65 -17 A66 66 0 0 1 -57 -36 L-66 -50 L-49 -67 L-35 -58 A66 66 0 0 1 -16 -66 Z"
+                fill="#143260" stroke="#D4AF5A" stroke-width="2.2"/>
+              <circle cx="0" cy="0" r="52" fill="#071326" stroke="#3F7FE0" stroke-width="1.6"/>
+              <!-- Piston cylinder assembly -->
+              <rect x="-24" y="-36" width="48" height="32" rx="4" fill="#E9F0FA" stroke="#D4AF5A" stroke-width="1.8"/>
+              <line x1="-24" y1="-28" x2="24" y2="-28" stroke="#0B1C36" stroke-width="2"/>
+              <line x1="-24" y1="-22" x2="24" y2="-22" stroke="#0B1C36" stroke-width="2"/>
+              <circle cx="0" cy="-12" r="4.5" fill="#0B1C36" stroke="#D4AF5A" stroke-width="1.4"/>
+              <!-- Connecting rod -->
+              <path d="M-5 -8 L5 -8 L9 30 L-9 30 Z" fill="#C7D6EA" stroke="#0B1C36" stroke-width="1.2"/>
+              <!-- Crankshaft hub -->
+              <circle cx="0" cy="30" r="14" fill="#1E4B8F" stroke="#D4AF5A" stroke-width="2"/>
+              <circle cx="0" cy="30" r="5.5" fill="#D4AF5A"/>
+              <!-- Spark flash at top -->
+              <path d="M-3 -49 L2 -43 L-1 -42 L3 -36" stroke="#FFD66B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+
+            <!-- Floating OBD / Voltage Diagnostic Card (bottom right) -->
+            <g transform="translate(182, 198)">
+              <rect x="0" y="0" width="114" height="58" rx="8" fill="#FFFFFF" stroke="#D4AF5A" stroke-width="1.8"/>
+              <rect x="8" y="8" width="12" height="12" rx="3" fill="#2C67BF"/>
+              <path d="M11 14L13.5 16.5L17.5 11.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="26" y="18" font-family="Arial, sans-serif" font-size="9" font-weight="700" fill="#0B1C36">SYSTEM OK</text>
+              <text x="10" y="37" font-family="monospace" font-size="14" font-weight="800" fill="#0B1C36">14.2V · 90°C</text>
+              <text x="10" y="50" font-family="Arial, sans-serif" font-size="8.5" font-weight="600" fill="#4D607B">OBD-II · No Active Faults</text>
+            </g>
+
+            <!-- Top-left specification chip -->
+            <g transform="translate(14, 34)">
+              <rect x="0" y="0" width="106" height="44" rx="7" fill="#0E2547" stroke="#D4AF5A" stroke-width="1.3"/>
+              <text x="10" y="17" font-family="Arial, sans-serif" font-size="8" font-weight="700" letter-spacing="1" fill="#D4AF5A">4-STROKE CYCLE</text>
+              <text x="10" y="34" font-family="monospace" font-size="12" font-weight="800" fill="#FFFFFF">8 MODULES</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="cover-bottom">
+        <p class="cover-author">By <span>Akachukwu Nwankwo</span></p>
+        <p class="cover-tags">Engines · Fuel &amp; Cooling · Drivetrain · Brakes · Electrical · Diagnostics</p>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 002: WELCOME & SAFETY ==================== -->
+    <section class="page" id="welcome">
+      <div class="chapter-band">
+        <span>Welcome &amp; Safety</span>
+        <span class="part-tag">VANFIREZ MUSEUM</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Welcome to the Workshop</h1>
+        <p class="page-subtitle">Why understanding a car changes everything about how you drive, maintain, and repair it.</p>
+
+        <p>Every modern vehicle looks intimidating when you pop the hood—a dense web of hoses, pulleys, wires, and black plastic covers. Yet beneath that surface, every car ever built follows the exact same handful of physical laws: turning fuel or stored energy into motion, controlling heat and friction, stopping safely through hydraulic pressure, and managing power through a 12-volt electrical loop.</p>
+
+        <p>Whether you are an aspiring automotive technician preparing for hands-on workshop work, a curious student, or a car owner tired of paying for guesswork repairs, this handbook turns complex engineering into plain, visual, step-by-step knowledge you can actually use beside a real vehicle.</p>
+
+        <div class="learn-box">
+          <div class="learn-box-title">Edition &amp; Personal Reference License</div>
+          <table class="guide-table compact" style="margin:6px 0 0; background:#fff;">
+            <tr><th style="width:32%;">Title</th><td><strong>Automobile Fundamentals</strong></td></tr>
+            <tr><th>Accession Code</th><td><code>VFZ-EDU-02</code> · Edition 01 (2026)</td></tr>
+            <tr><th>Author &amp; Publisher</th><td>Akachukwu Nwankwo · VANFIREZ MUSEUM (a sub-division of VANFIREZ GROUP)</td></tr>
+            <tr><th>Format &amp; Scope</th><td>24-Page Illustrated A4 Manual · 8 Technical Modules + 3 Printable Appendices</td></tr>
+            <tr><th>License</th><td>Personal study &amp; workshop reference. Do not resell, copy, or redistribute.</td></tr>
+            <tr><th>Official Storefront</th><td>https://vanfirez-museum.netlify.app</td></tr>
+          </table>
+        </div>
+
+        <h2 class="sec-head">The 6 Golden Rules of Workshop Safety</h2>
+        <p>No repair or inspection is worth an injury. Before touching a single bolt or fluid cap, build these six habits into muscle memory:</p>
+
+        <div class="two-col">
+          <div class="info-card">
+            <h4>1. Never Trust a Jack Alone</h4>
+            <p>A hydraulic jack is for <strong>lifting only</strong>. Always lower the car onto rated <strong>jack stands</strong> on solid, level ground and chock the opposite wheels before going underneath.</p>
+          </div>
+          <div class="info-card">
+            <h4>2. Protect Eyes &amp; Hands</h4>
+            <p>Wear safety glasses under the hood or beneath a car—rust flakes, brake fluid, and pressurized droplets strike fast. Use nitrile gloves when handling oil, fuel, or coolant.</p>
+          </div>
+          <div class="info-card">
+            <h4>3. Disconnect Negative First</h4>
+            <p>Before working on starters, alternators, or airbags, disconnect the <strong>negative (−) battery terminal</strong> first to prevent accidental short circuits and sparks.</p>
+          </div>
+          <div class="info-card">
+            <h4>4. Respect Heat &amp; Pressure</h4>
+            <p>Never open a radiator or coolant reservoir cap on a hot engine. Trapped steam above 100°C erupts instantly and causes severe scalds.</p>
+          </div>
+          <div class="info-card">
+            <h4>5. Ventilate Every Workspace</h4>
+            <p>Engine exhaust contains <strong>carbon monoxide</strong>—invisible, odorless, and fatal indoors. Never run an engine inside a closed garage or bay.</p>
+          </div>
+          <div class="info-card">
+            <h4>6. Guard Moving Parts &amp; Fire</h4>
+            <p>Tie back loose hair, shirts, and jewelry near spinning belts and fans. Keep an ABC fire extinguisher reachable when inspecting fuel lines.</p>
+          </div>
+        </div>
+
+        <div class="callout callout-danger">
+          <span class="callout-label">Important Disclaimer</span>
+          <p>This manual teaches foundational theory, inspection habits, and safe diagnostics. High-voltage hybrid/EV systems (orange cables), SRS airbag circuits, and major structural brake/suspension repairs require manufacturer service data and certified equipment. When in doubt, verify torque specs and safety procedures for your exact make and model.</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AUTOMOBILE FUNDAMENTALS — Edition 01</span>
+        <span class="pg-num">002</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 003: TABLE OF CONTENTS ==================== -->
+    <section class="page" id="toc">
+      <div class="chapter-band">
+        <span>Navigation</span>
+        <span class="part-tag">8 Core Technical Modules</span>
+      </div>
+      <div class="page-body">
+        <div class="toc-header">
+          <p class="toc-brand">Automobile Fundamentals</p>
+          <p class="toc-kicker">Table of Contents</p>
+          <p class="toc-note">Tap any chapter title to jump straight to that section · Complete with diagrams &amp; checklists</p>
+        </div>
+
+        <p class="toc-part">Orientation</p>
+        <a class="toc-row" href="#welcome">
+          <span class="toc-badge gold">★</span>
+          <span class="toc-meta"><span class="toc-title">Welcome &amp; The 6 Golden Rules of Workshop Safety</span><span class="toc-time">License, safety habits &amp; disclaimer</span></span>
+          <span class="toc-dots"></span><span class="toc-page">002</span>
+        </a>
+        <a class="toc-row" href="#overview">
+          <span class="toc-badge gold">00</span>
+          <span class="toc-meta"><span class="toc-title">How a Car Works at a Glance + Starter Tool Kit</span><span class="toc-time">Power-flow schematic &amp; reader tracks</span></span>
+          <span class="toc-dots"></span><span class="toc-page">004</span>
+        </a>
+
+        <p class="toc-part">Part I — Powertrain &amp; Drive</p>
+        <a class="toc-row" href="#ch1">
+          <span class="toc-badge">01</span>
+          <span class="toc-meta"><span class="toc-title">The Internal Combustion Engine &amp; 4-Stroke Cycle</span><span class="toc-time">Intake, compression, power, exhaust · ~10 min</span></span>
+          <span class="toc-dots"></span><span class="toc-page">005</span>
+        </a>
+        <a class="toc-row" href="#ch2">
+          <span class="toc-badge">02</span>
+          <span class="toc-meta"><span class="toc-title">Fuel, Air Intake &amp; Exhaust Systems</span><span class="toc-time">14.7:1 ratio, injectors &amp; smoke decoder · ~10 min</span></span>
+          <span class="toc-dots"></span><span class="toc-page">007</span>
+        </a>
+        <a class="toc-row" href="#ch3">
+          <span class="toc-badge">03</span>
+          <span class="toc-meta"><span class="toc-title">Lubrication &amp; Cooling Systems</span><span class="toc-time">Oil grades, thermostat &amp; overheating · ~9 min</span></span>
+          <span class="toc-dots"></span><span class="toc-page">009</span>
+        </a>
+        <a class="toc-row" href="#ch4">
+          <span class="toc-badge">04</span>
+          <span class="toc-meta"><span class="toc-title">Transmission, Clutch &amp; Drivetrain</span><span class="toc-time">Manual, auto, CVT, FWD/RWD/AWD · ~10 min</span></span>
+          <span class="toc-dots"></span><span class="toc-page">011</span>
+        </a>
+
+        <p class="toc-part">Part II — Chassis, Braking &amp; Control</p>
+        <a class="toc-row" href="#ch5">
+          <span class="toc-badge">05</span>
+          <span class="toc-meta"><span class="toc-title">Braking Hydraulics &amp; Stopping Safety</span><span class="toc-time">Pascal's law, ABS, DOT fluids &amp; faults · ~10 min</span></span>
+          <span class="toc-dots"></span><span class="toc-page">013</span>
+        </a>
+        <a class="toc-row" href="#ch6">
+          <span class="toc-badge">06</span>
+          <span class="toc-meta"><span class="toc-title">Suspension, Steering &amp; Wheel Alignment</span><span class="toc-time">Camber, caster, toe &amp; tire wear guide · ~9 min</span></span>
+          <span class="toc-dots"></span><span class="toc-page">015</span>
+        </a>
+
+        <p class="toc-part">Part III — Diagnostics &amp; Maintenance</p>
+        <a class="toc-row" href="#ch7">
+          <span class="toc-badge">07</span>
+          <span class="toc-meta"><span class="toc-title">Automotive Electrical &amp; Starting Systems</span><span class="toc-time">12V triad, Ohm's law &amp; multimeter checks · ~11 min</span></span>
+          <span class="toc-dots"></span><span class="toc-page">017</span>
+        </a>
+        <a class="toc-row" href="#ch8">
+          <span class="toc-badge">08</span>
+          <span class="toc-meta"><span class="toc-title">Fault Diagnosis &amp; Preventive Maintenance</span><span class="toc-time">6-step method, OBD-II &amp; service intervals · ~11 min</span></span>
+          <span class="toc-dots"></span><span class="toc-page">019</span>
+        </a>
+
+        <p class="toc-part">Printable Workshop Appendices</p>
+        <a class="toc-row" href="#appA">
+          <span class="toc-badge gold">A</span>
+          <span class="toc-meta"><span class="toc-title">Monthly &amp; Pre-Purchase Vehicle Inspection Sheet</span><span class="toc-time">Printable checkbox audit for any car</span></span>
+          <span class="toc-dots"></span><span class="toc-page">021</span>
+        </a>
+        <a class="toc-row" href="#appB">
+          <span class="toc-badge gold">B</span>
+          <span class="toc-meta"><span class="toc-title">Maintenance Service Log &amp; Spec Tracker</span><span class="toc-time">Track oil, tires, parts &amp; odometer dates</span></span>
+          <span class="toc-dots"></span><span class="toc-page">022</span>
+        </a>
+        <a class="toc-row" href="#appC">
+          <span class="toc-badge gold">C</span>
+          <span class="toc-meta"><span class="toc-title">Automotive Glossary, Formulas &amp; Tire Size Decoder</span><span class="toc-time">Quick bench reference for terms &amp; math</span></span>
+          <span class="toc-dots"></span><span class="toc-page">023</span>
+        </a>
+
+        <div class="toc-pill-footer">
+          © 2026 VANFIREZ MUSEUM · Automobile Fundamentals (VFZ-EDU-02) · Illustrated · Practical · Workshop-Ready
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AUTOMOBILE FUNDAMENTALS — Table of Contents</span>
+        <span class="pg-num">003</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 004: CAR AT A GLANCE ==================== -->
+    <section class="page" id="overview">
+      <div class="chapter-band">
+        <span>Module 00 · Big Picture</span>
+        <span class="part-tag">Start Here</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">How a Car Works at a Glance</h1>
+        <p class="page-subtitle">Before zooming into individual parts, see the entire energy chain from fuel tank to road.</p>
+
+        <p>Think of an automobile as <strong>six cooperating teams</strong>. If a car refuses to move, stop, steer, or start, the fault almost always belongs to one of these six systems working out of sync.</p>
+
+        <!-- Power Flow Diagram -->
+        <div class="diagram-box">
+          <svg viewBox="0 0 700 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Automobile power flow diagram from fuel and battery to road wheels">
+            <!-- Top Row: Main Mechanical Power Flow -->
+            <rect x="8" y="24" width="96" height="58" rx="8" fill="#0B1C36"/>
+            <text x="56" y="48" text-anchor="middle" font-size="10.5" font-weight="800" fill="#D4AF5A" font-family="Arial">FUEL + AIR</text>
+            <text x="56" y="64" text-anchor="middle" font-size="9" fill="#E6EEF9" font-family="Arial">Chemical Energy</text>
+
+            <path d="M106 53 L126 53" stroke="#2C67BF" stroke-width="3" marker-end="url(#arrBlue)"/>
+
+            <rect x="130" y="24" width="98" height="58" rx="8" fill="#143260" stroke="#D4AF5A" stroke-width="1.5"/>
+            <text x="179" y="48" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFFFFF" font-family="Arial">ENGINE</text>
+            <text x="179" y="64" text-anchor="middle" font-size="9" fill="#BFD4F2" font-family="Arial">Heat → Rotation</text>
+
+            <path d="M230 53 L250 53" stroke="#2C67BF" stroke-width="3"/>
+            <polygon points="248,47 258,53 248,59" fill="#2C67BF"/>
+
+            <rect x="260" y="24" width="106" height="58" rx="8" fill="#EEF4FC" stroke="#2C67BF" stroke-width="1.5"/>
+            <text x="313" y="48" text-anchor="middle" font-size="10" font-weight="800" fill="#0B1C36" font-family="Arial">TRANSMISSION</text>
+            <text x="313" y="64" text-anchor="middle" font-size="9" fill="#4D607B" font-family="Arial">Gear Ratios</text>
+
+            <path d="M368 53 L388 53" stroke="#2C67BF" stroke-width="3"/>
+            <polygon points="386,47 396,53 386,59" fill="#2C67BF"/>
+
+            <rect x="398" y="24" width="104" height="58" rx="8" fill="#EEF4FC" stroke="#2C67BF" stroke-width="1.5"/>
+            <text x="450" y="48" text-anchor="middle" font-size="10" font-weight="800" fill="#0B1C36" font-family="Arial">DRIVESHAFT</text>
+            <text x="450" y="64" text-anchor="middle" font-size="9" fill="#4D607B" font-family="Arial">&amp; Differential</text>
+
+            <path d="M504 53 L524 53" stroke="#2C67BF" stroke-width="3"/>
+            <polygon points="522,47 532,53 522,59" fill="#2C67BF"/>
+
+            <rect x="534" y="24" width="156" height="58" rx="8" fill="#D4AF5A"/>
+            <text x="612" y="48" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0B1C36" font-family="Arial">AXLES → WHEELS</text>
+            <text x="612" y="64" text-anchor="middle" font-size="9" font-weight="700" fill="#0B1C36" font-family="Arial">Traction on the Road</text>
+
+            <!-- Bottom Row: Supporting Systems -->
+            <rect x="20" y="108" width="152" height="44" rx="7" fill="#FFFFFF" stroke="#B7C9E2" stroke-width="1.5"/>
+            <text x="96" y="127" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0B1C36" font-family="Arial">COOLING &amp; OIL</text>
+            <text x="96" y="141" text-anchor="middle" font-size="8.5" fill="#4D607B" font-family="Arial">Prevents heat &amp; friction wear</text>
+
+            <rect x="190" y="108" width="152" height="44" rx="7" fill="#FFFFFF" stroke="#B7C9E2" stroke-width="1.5"/>
+            <text x="266" y="127" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0B1C36" font-family="Arial">12V ELECTRICAL</text>
+            <text x="266" y="141" text-anchor="middle" font-size="8.5" fill="#4D607B" font-family="Arial">Battery, starter, alternator, ECU</text>
+
+            <rect x="360" y="108" width="152" height="44" rx="7" fill="#FFFFFF" stroke="#B7C9E2" stroke-width="1.5"/>
+            <text x="436" y="127" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0B1C36" font-family="Arial">HYDRAULIC BRAKES</text>
+            <text x="436" y="141" text-anchor="middle" font-size="8.5" fill="#4D607B" font-family="Arial">Turns pedal force into stopping</text>
+
+            <rect x="530" y="108" width="152" height="44" rx="7" fill="#FFFFFF" stroke="#B7C9E2" stroke-width="1.5"/>
+            <text x="606" y="127" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0B1C36" font-family="Arial">STEERING &amp; SUSPENSION</text>
+            <text x="606" y="141" text-anchor="middle" font-size="8.5" fill="#4D607B" font-family="Arial">Direction, grip &amp; ride comfort</text>
+
+            <!-- Connectors up -->
+            <line x1="150" y1="108" x2="165" y2="82" stroke="#D4AF5A" stroke-width="1.5" stroke-dasharray="3 3"/>
+            <line x1="230" y1="108" x2="195" y2="82" stroke="#D4AF5A" stroke-width="1.5" stroke-dasharray="3 3"/>
+            <line x1="512" y1="108" x2="575" y2="82" stroke="#D4AF5A" stroke-width="1.5" stroke-dasharray="3 3"/>
+            <line x1="606" y1="108" x2="612" y2="82" stroke="#D4AF5A" stroke-width="1.5" stroke-dasharray="3 3"/>
+
+            <defs>
+              <marker id="arrBlue" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L6,3 z" fill="#2C67BF"/>
+              </marker>
+            </defs>
+          </svg>
+          <p class="diagram-caption">Figure 0.1 — Complete Mechanical Powertrain &amp; Supporting Systems Map</p>
+        </div>
+
+        <h2 class="sec-head">Choose Your Reading Track</h2>
+        <div class="roadmap-grid">
+          <div class="roadmap-card navy">
+            <p class="roadmap-day">Track A · Car Owners</p>
+            <h3>Save Money &amp; Spot Issues</h3>
+            <p>Focus on Modules <strong>02, 03, 05, 08</strong> and Appendices A &amp; B to read warning lights, prevent overheating, and avoid unnecessary repairs.</p>
+          </div>
+          <div class="roadmap-card">
+            <p class="roadmap-day">Track B · Aspiring Techs</p>
+            <h3>Full Workshop Mastery</h3>
+            <p>Read Modules <strong>01 → 08</strong> in order, trace every schematic with your finger, and test your multimeter on a real 12V battery.</p>
+          </div>
+          <div class="roadmap-card gold">
+            <p class="roadmap-day">Track C · Used-Car Buyers</p>
+            <h3>Inspect Before Paying</h3>
+            <p>Pair smoke &amp; fluid checks (Modules <strong>02, 03, 05, 06</strong>) directly with the printable checklist in <strong>Appendix A</strong>.</p>
+          </div>
+        </div>
+
+        <h2 class="sec-head">The Starter Diagnostic Tool Kit</h2>
+        <p>You do not need a towering red cabinet to inspect and maintain vehicles intelligently. Begin with these eight reliable essentials:</p>
+        <table class="guide-table compact">
+          <thead>
+            <tr><th style="width:28%;">Tool</th><th style="width:42%;">Primary Use</th><th>Approx. Priority</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Digital Multimeter</strong></td><td>Battery voltage, alternator charge, fuse &amp; ground checks</td><td>Essential — Buy First</td></tr>
+            <tr><td><strong>OBD-II Bluetooth Scanner</strong></td><td>Reads trouble codes &amp; live sensor data (1996+ cars)</td><td>Essential — Buy First</td></tr>
+            <tr><td><strong>Metric Socket Set (8–19mm)</strong></td><td>Covers 90% of Japanese, European &amp; domestic bolts</td><td>Essential</td></tr>
+            <tr><td><strong>Tire Pressure Gauge</strong></td><td>Checks PSI cold for safe grip and even tread wear</td><td>Essential</td></tr>
+            <tr><td><strong>Floor Jack + Jack Stands</strong></td><td>Safe lifting and steady vehicle support for underbody work</td><td>Essential (Safety)</td></tr>
+            <tr><td><strong>Torque Wrench</strong></td><td>Tightens lug nuts &amp; drain plugs to exact spec</td><td>Recommended</td></tr>
+            <tr><td><strong>Bright LED Work Light</strong></td><td>Spotting leaks, cracks &amp; frayed wires in tight bays</td><td>Recommended</td></tr>
+            <tr><td><strong>Brake Fluid Tester Pen</strong></td><td>Measures moisture % inside brake fluid reservoir</td><td>Helpful Bonus</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="page-footer">
+        <span>AUTOMOBILE FUNDAMENTALS — Module 00</span>
+        <span class="pg-num">004</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 005: MODULE 01 (PART 1) ==================== -->
+    <section class="page" id="ch1">
+      <div class="chapter-band">
+        <span>Module 01 · Internal Combustion Engine</span>
+        <span class="part-tag">Part I · Powertrain &amp; Drive</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">The Engine &amp; 4-Stroke Cycle</h1>
+        <p class="page-subtitle">How controlled explosions turn up-and-down piston movement into smooth wheel rotation.</p>
+
+        <div class="learn-box">
+          <div class="learn-box-title">In This Module You Will Learn</div>
+          <ul>
+            <li>The core internal components inside every cylinder block and cylinder head.</li>
+            <li>How the 4-stroke cycle repeats thousands of times every minute.</li>
+            <li>Key differences between gasoline (petrol) and diesel engines.</li>
+          </ul>
+        </div>
+
+        <p>An internal combustion engine is simply a <strong>precision air pump that lights fuel inside</strong>. Fuel and air are trapped inside a sealed metal cylinder, squeezed tightly, ignited, and forced to expand—pushing a piston down. A connecting rod converts that straight up-and-down punch into rotation at the <strong>crankshaft</strong>, just like your knees turning bicycle pedals.</p>
+
+        <!-- 4-Stroke SVG Schematic -->
+        <div class="diagram-box">
+          <svg viewBox="0 0 680 212" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four-stroke engine cycle diagram showing Intake, Compression, Power, and Exhaust">
+            <!-- Stroke 1: Intake -->
+            <g transform="translate(14, 14)">
+              <rect x="0" y="0" width="150" height="184" rx="8" fill="#FFFFFF" stroke="#B7C9E2" stroke-width="1.4"/>
+              <rect x="0" y="0" width="150" height="28" rx="8" fill="#0B1C36"/>
+              <rect x="0" y="18" width="150" height="10" fill="#0B1C36"/>
+              <text x="75" y="19" text-anchor="middle" font-size="11" font-weight="800" fill="#D4AF5A" font-family="Arial">1 · INTAKE</text>
+              <!-- Cylinder walls -->
+              <rect x="44" y="46" width="62" height="90" fill="#E3EFFC" stroke="#0B1C36" stroke-width="2.5"/>
+              <!-- Open intake valve left -->
+              <line x1="58" y1="36" x2="58" y2="54" stroke="#2C67BF" stroke-width="3"/>
+              <line x1="49" y1="54" x2="67" y2="54" stroke="#2C67BF" stroke-width="3"/>
+              <!-- Closed exhaust valve right -->
+              <line x1="92" y1="34" x2="92" y2="46" stroke="#6E7F96" stroke-width="3"/>
+              <line x1="83" y1="46" x2="101" y2="46" stroke="#6E7F96" stroke-width="3"/>
+              <!-- Spark plug -->
+              <rect x="72" y="34" width="6" height="14" fill="#D4AF5A"/>
+              <!-- Piston low + down arrow -->
+              <rect x="47" y="102" width="56" height="26" rx="2" fill="#4D607B"/>
+              <path d="M75 68 L75 94" stroke="#2C67BF" stroke-width="2.5"/>
+              <polygon points="69,91 81,91 75,100" fill="#2C67BF"/>
+              <text x="75" y="156" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0B1C36" font-family="Arial">Piston moves DOWN</text>
+              <text x="75" y="170" text-anchor="middle" font-size="8.6" fill="#4D607B" font-family="Arial">Draws in fresh air &amp; fuel</text>
+            </g>
+
+            <!-- Stroke 2: Compression -->
+            <g transform="translate(180, 14)">
+              <rect x="0" y="0" width="150" height="184" rx="8" fill="#FFFFFF" stroke="#B7C9E2" stroke-width="1.4"/>
+              <rect x="0" y="0" width="150" height="28" rx="8" fill="#0B1C36"/>
+              <rect x="0" y="18" width="150" height="10" fill="#0B1C36"/>
+              <text x="75" y="19" text-anchor="middle" font-size="11" font-weight="800" fill="#D4AF5A" font-family="Arial">2 · COMPRESSION</text>
+              <rect x="44" y="46" width="62" height="90" fill="#FBEAC7" stroke="#0B1C36" stroke-width="2.5"/>
+              <!-- Both valves closed -->
+              <line x1="58" y1="34" x2="58" y2="46" stroke="#6E7F96" stroke-width="3"/>
+              <line x1="49" y1="46" x2="67" y2="46" stroke="#6E7F96" stroke-width="3"/>
+              <line x1="92" y1="34" x2="92" y2="46" stroke="#6E7F96" stroke-width="3"/>
+              <line x1="83" y1="46" x2="101" y2="46" stroke="#6E7F96" stroke-width="3"/>
+              <rect x="72" y="34" width="6" height="14" fill="#D4AF5A"/>
+              <!-- Piston high + up arrow -->
+              <rect x="47" y="70" width="56" height="26" rx="2" fill="#4D607B"/>
+              <path d="M75 126 L75 104" stroke="#A6822B" stroke-width="2.5"/>
+              <polygon points="69,107 81,107 75,98" fill="#A6822B"/>
+              <text x="75" y="156" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0B1C36" font-family="Arial">Piston moves UP</text>
+              <text x="75" y="170" text-anchor="middle" font-size="8.6" fill="#4D607B" font-family="Arial">Squeezes charge tightly</text>
+            </g>
+
+            <!-- Stroke 3: Power -->
+            <g transform="translate(346, 14)">
+              <rect x="0" y="0" width="150" height="184" rx="8" fill="#FFFFFF" stroke="#D4AF5A" stroke-width="1.8"/>
+              <rect x="0" y="0" width="150" height="28" rx="8" fill="#2C67BF"/>
+              <rect x="0" y="18" width="150" height="10" fill="#2C67BF"/>
+              <text x="75" y="19" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF" font-family="Arial">3 · POWER</text>
+              <rect x="44" y="46" width="62" height="90" fill="#FDE1C8" stroke="#0B1C36" stroke-width="2.5"/>
+              <!-- Both valves closed -->
+              <line x1="58" y1="34" x2="58" y2="46" stroke="#6E7F96" stroke-width="3"/>
+              <line x1="49" y1="46" x2="67" y2="46" stroke="#6E7F96" stroke-width="3"/>
+              <line x1="92" y1="34" x2="92" y2="46" stroke="#6E7F96" stroke-width="3"/>
+              <line x1="83" y1="46" x2="101" y2="46" stroke="#6E7F96" stroke-width="3"/>
+              <rect x="72" y="34" width="6" height="14" fill="#D4AF5A"/>
+              <!-- Spark starburst -->
+              <polygon points="75,50 79,59 89,58 81,65 84,74 75,69 66,74 69,65 61,58 71,59" fill="#E65100" stroke="#FFD66B" stroke-width="1.2"/>
+              <!-- Piston forced down -->
+              <rect x="47" y="96" width="56" height="26" rx="2" fill="#4D607B"/>
+              <path d="M75 123 L75 133" stroke="#C53030" stroke-width="2.5"/>
+              <polygon points="70,129 80,129 75,136" fill="#C53030"/>
+              <text x="75" y="156" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0B1C36" font-family="Arial">Spark ignites mix</text>
+              <text x="75" y="170" text-anchor="middle" font-size="8.6" fill="#4D607B" font-family="Arial">Only stroke that makes power!</text>
+            </g>
+
+            <!-- Stroke 4: Exhaust -->
+            <g transform="translate(512, 14)">
+              <rect x="0" y="0" width="150" height="184" rx="8" fill="#FFFFFF" stroke="#B7C9E2" stroke-width="1.4"/>
+              <rect x="0" y="0" width="150" height="28" rx="8" fill="#0B1C36"/>
+              <rect x="0" y="18" width="150" height="10" fill="#0B1C36"/>
+              <text x="75" y="19" text-anchor="middle" font-size="11" font-weight="800" fill="#D4AF5A" font-family="Arial">4 · EXHAUST</text>
+              <rect x="44" y="46" width="62" height="90" fill="#E9ECEF" stroke="#0B1C36" stroke-width="2.5"/>
+              <!-- Closed intake left -->
+              <line x1="58" y1="34" x2="58" y2="46" stroke="#6E7F96" stroke-width="3"/>
+              <line x1="49" y1="46" x2="67" y2="46" stroke="#6E7F96" stroke-width="3"/>
+              <!-- Open exhaust right -->
+              <line x1="92" y1="36" x2="92" y2="54" stroke="#C53030" stroke-width="3"/>
+              <line x1="83" y1="54" x2="101" y2="54" stroke="#C53030" stroke-width="3"/>
+              <rect x="72" y="34" width="6" height="14" fill="#D4AF5A"/>
+              <!-- Piston rising + smoke arrow -->
+              <rect x="47" y="92" width="56" height="26" rx="2" fill="#4D607B"/>
+              <path d="M75 88 L75 64" stroke="#6E7F96" stroke-width="2.5"/>
+              <polygon points="69,67 81,67 75,58" fill="#6E7F96"/>
+              <text x="75" y="156" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0B1C36" font-family="Arial">Piston pushes UP</text>
+              <text x="75" y="170" text-anchor="middle" font-size="8.6" fill="#4D607B" font-family="Arial">Clears spent exhaust gas</text>
+            </g>
+          </svg>
+          <p class="diagram-caption">Figure 1.1 — The 4-Stroke Cycle (2 Full Crankshaft Turns = 1 Power Stroke per Cylinder)</p>
+        </div>
+
+        <h2 class="sec-head">Core Engine Anatomy</h2>
+        <div class="two-col">
+          <div class="info-card">
+            <h4>Cylinder Block &amp; Crankshaft</h4>
+            <p>The heavy cast-iron or aluminum foundation housing the cylinders. The <strong>crankshaft</strong> spins inside main bearings along the bottom and outputs usable rotation.</p>
+          </div>
+          <div class="info-card">
+            <h4>Pistons, Rings &amp; Rods</h4>
+            <p><strong>Piston rings</strong> seal combustion gas above and scrape oil below. Worn rings let oil burn inside the chamber—causing blue tailpipe smoke.</p>
+          </div>
+          <div class="info-card">
+            <h4>Cylinder Head &amp; Valves</h4>
+            <p>Bolts on top of the block (sealed by the <strong>head gasket</strong>). Holds intake valves, exhaust valves, spark plugs, and fuel ports.</p>
+          </div>
+          <div class="info-card">
+            <h4>Camshaft &amp; Timing Belt/Chain</h4>
+            <p>Turns at exactly <strong>half crankshaft speed</strong> so valves open and close at the split-second instant each piston needs them.</p>
+          </div>
+        </div>
+
+        <div class="callout callout-idea">
+          <span class="callout-label">Key Idea — The 4 Essentials</span>
+          <p>Every engine that refuses to start is missing at least one of four basics: <strong>Air</strong>, <strong>Fuel</strong>, <strong>Compression</strong>, or <strong>Spark/Ignition</strong> (plus correct timing). Always test those four before replacing expensive electronics.</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AUTOMOBILE FUNDAMENTALS — Module 01 · Page 1</span>
+        <span class="pg-num">005</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 006: MODULE 01 (PART 2) ==================== -->
+    <section class="page">
+      <div class="chapter-band">
+        <span>Module 01 · Engine Configurations</span>
+        <span class="part-tag">Part I · Powertrain &amp; Drive</span>
+      </div>
+      <div class="page-body">
+        <h2 class="sec-head" style="margin-top:0;">Gasoline (Petrol) vs. Diesel Engines</h2>
+        <p>Both use the 4-stroke rhythm, yet they ignite fuel differently. Knowing the difference prevents costly misfueling mistakes and clarifies why diesel torque feels so strong at low speeds.</p>
+
+        <table class="guide-table">
+          <thead>
+            <tr><th style="width:24%;">Feature</th><th style="width:38%;">Gasoline (Spark-Ignition)</th><th>Diesel (Compression-Ignition)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>How Fuel Ignites</strong></td><td>Spark plug fires an electric arc</td><td>Pure air squeezed hot (~550°C+) self-ignites sprayed diesel</td></tr>
+            <tr><td><strong>Compression Ratio</strong></td><td>Lower (typically 8:1 to 12:1)</td><td>Much higher (typically 14:1 to 22:1)</td></tr>
+            <tr><td><strong>Cold-Start Aid</strong></td><td>Ignition coils &amp; spark plugs</td><td><strong>Glow plugs</strong> pre-heat cylinders</td></tr>
+            <tr><td><strong>Best Strength</strong></td><td>Higher RPM, quieter, lighter build</td><td>High low-end torque &amp; superior fuel efficiency</td></tr>
+            <tr><td><strong>Common Fuel Mistake</strong></td><td>Wrong octane causes knock/pinging</td><td>Putting petrol in a diesel destroys high-pressure pumps</td></tr>
+          </tbody>
+        </table>
+
+        <h2 class="sec-head">Common Cylinder Layouts</h2>
+        <div class="three-col">
+          <div class="info-card">
+            <h4>Inline-4 (I4)</h4>
+            <p>Four cylinders in one straight row. Simple, affordable, easy to service, and found in most everyday sedans and compact SUVs.</p>
+          </div>
+          <div class="info-card">
+            <h4>V6 / V8</h4>
+            <p>Two angled cylinder banks forming a “V”. Compact length with higher power, smooth balance, and two cylinder heads to maintain.</p>
+          </div>
+          <div class="info-card">
+            <h4>Boxer (Flat)</h4>
+            <p>Opposed cylinders lay flat sideways. Lowers center of gravity for crisp cornering (classic Subaru and Porsche design).</p>
+          </div>
+        </div>
+
+        <h2 class="sec-head">Timing Belt vs. Timing Chain</h2>
+        <p>Because pistons and valves share the same space in most modern <em>interference engines</em>, a snapped belt lets pistons slam into open valves—causing severe internal damage.</p>
+        <ul class="clean-list">
+          <li><strong>Timing Belt (Rubber):</strong> Quieter and cheaper to make, but ages with miles and heat. Replace strictly on the manufacturer interval (commonly <strong>80,000–120,000 km</strong>), usually together with the water pump.</li>
+          <li><strong>Timing Chain (Metal):</strong> Built inside the engine bathed in oil. Often lasts the life of the engine if oil changes stay on schedule; listen for metallic startup rattling indicating stretched tensioners.</li>
+        </ul>
+
+        <div class="callout callout-mistake">
+          <span class="callout-label">Common Mistake</span>
+          <p><strong>Ignoring a noisy timing belt or overdue interval because “the car drives fine.”</strong> Timing belts rarely give warning squeals before snapping—they fail suddenly without sound. Always check service stickers when buying a used car.</p>
+        </div>
+
+        <div class="callout callout-action">
+          <span class="callout-label">Quick Action — Engine Bay Orientation</span>
+          <p>Pop the hood of any parked, cool vehicle today. Identify the <strong>valve cover</strong> (top of engine), <strong>oil filler cap</strong>, <strong>dipstick</strong>, <strong>air filter box</strong>, and <strong>serpentine belt</strong> driving the alternator and AC compressor.</p>
+        </div>
+
+        <div class="checklist-box">
+          <p class="checklist-title">Module 01 Action Checklist</p>
+          <div class="check-item"><span class="check-sq"></span><span>I can recite the 4 strokes in order: Intake, Compression, Power, Exhaust.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I understand why spark plugs appear only on petrol engines while glow plugs help diesels.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I know whether my target car uses a timing belt or a timing chain—and its replacement interval.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I can identify the valve cover, serpentine belt, and cylinder head under a real hood.</span></div>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AUTOMOBILE FUNDAMENTALS — Module 01 · Page 2</span>
+        <span class="pg-num">006</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 007: MODULE 02 (PART 1) ==================== -->
+    <section class="page" id="ch2">
+      <div class="chapter-band">
+        <span>Module 02 · Fuel, Air &amp; Exhaust</span>
+        <span class="part-tag">Part I · Powertrain &amp; Drive</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Fuel, Air Intake &amp; Exhaust</h1>
+        <p class="page-subtitle">Getting clean air and precisely metered fuel in—and clearing spent gas out cleanly.</p>
+
+        <div class="learn-box">
+          <div class="learn-box-title">In This Module You Will Learn</div>
+          <ul>
+            <li>The exact path of air and pressurized fuel from intake to tailpipe.</li>
+            <li>What the 14.7:1 stoichiometric ratio means for power and fuel economy.</li>
+            <li>How to diagnose engine health instantly from exhaust smoke color.</li>
+          </ul>
+        </div>
+
+        <p>Think of an engine's breathing system as a two-way highway managed by the car's computer—the <strong>ECU (Engine Control Unit)</strong>. Sensors measure incoming air volume and outgoing oxygen, adjusting fuel injector pulses in milliseconds so combustion stays clean and strong.</p>
+
+        <!-- Air-Fuel-Exhaust Flow Diagram -->
+        <div class="diagram-box">
+          <svg viewBox="0 0 680 148" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Air intake, fuel injection, combustion and exhaust flow schematic">
+            <!-- Air path -->
+            <rect x="10" y="18" width="90" height="44" rx="6" fill="#EEF4FC" stroke="#2C67BF" stroke-width="1.5"/>
+            <text x="55" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0B1C36" font-family="Arial">AIR FILTER</text>
+            <text x="55" y="51" text-anchor="middle" font-size="8" fill="#4D607B" font-family="Arial">Traps dust/grit</text>
+            <path d="M100 40 L122 40" stroke="#2C67BF" stroke-width="2.5"/>
+            <polygon points="120,35 129,40 120,45" fill="#2C67BF"/>
+
+            <rect x="131" y="18" width="102" height="44" rx="6" fill="#EEF4FC" stroke="#2C67BF" stroke-width="1.5"/>
+            <text x="182" y="38" text-anchor="middle" font-size="9.2" font-weight="800" fill="#0B1C36" font-family="Arial">MAF / THROTTLE</text>
+            <text x="182" y="51" text-anchor="middle" font-size="8" fill="#4D607B" font-family="Arial">Measures airflow</text>
+            <path d="M233 40 L255 40" stroke="#2C67BF" stroke-width="2.5"/>
+            <polygon points="253,35 262,40 253,45" fill="#2C67BF"/>
+
+            <!-- Fuel path feeding in -->
+            <rect x="131" y="88" width="102" height="44" rx="6" fill="#FBF6E8" stroke="#D4AF5A" stroke-width="1.5"/>
+            <text x="182" y="108" text-anchor="middle" font-size="9.2" font-weight="800" fill="#0B1C36" font-family="Arial">TANK &amp; PUMP</text>
+            <text x="182" y="121" text-anchor="middle" font-size="8" fill="#8A5314" font-family="Arial">Filter → Fuel Rail</text>
+            <path d="M233 110 L296 110 L296 72" fill="none" stroke="#D4AF5A" stroke-width="2.5"/>
+            <polygon points="291,74 296,65 301,74" fill="#D4AF5A"/>
+
+            <!-- Engine combustion -->
+            <rect x="264" y="18" width="104" height="46" rx="7" fill="#0B1C36"/>
+            <text x="316" y="39" text-anchor="middle" font-size="9.8" font-weight="800" fill="#D4AF5A" font-family="Arial">COMBUSTION</text>
+            <text x="316" y="53" text-anchor="middle" font-size="8" fill="#FFFFFF" font-family="Arial">14.7 : 1 Ratio</text>
+            <path d="M368 40 L390 40" stroke="#6E7F96" stroke-width="2.5"/>
+            <polygon points="388,35 397,40 388,45" fill="#6E7F96"/>
+
+            <!-- O2 + Catalytic -->
+            <rect x="399" y="18" width="130" height="44" rx="6" fill="#F4F7FC" stroke="#6E7F96" stroke-width="1.5"/>
+            <text x="464" y="38" text-anchor="middle" font-size="9.2" font-weight="800" fill="#0B1C36" font-family="Arial">O2 SENSOR + CAT</text>
+            <text x="464" y="51" text-anchor="middle" font-size="8" fill="#4D607B" font-family="Arial">Cleans toxic gases</text>
+            <path d="M529 40 L551 40" stroke="#6E7F96" stroke-width="2.5"/>
+            <polygon points="549,35 558,40 549,45" fill="#6E7F96"/>
+
+            <!-- Muffler -->
+            <rect x="560" y="18" width="106" height="44" rx="6" fill="#143260"/>
+            <text x="613" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFFFFF" font-family="Arial">MUFFLER</text>
+            <text x="613" y="51" text-anchor="middle" font-size="8" fill="#BFD4F2" font-family="Arial">Tailpipe exit</text>
+
+            <!-- ECU feedback loop -->
+            <rect x="348" y="88" width="138" height="44" rx="6" fill="#EEF4FC" stroke="#0B1C36" stroke-width="1.4" stroke-dasharray="4 3"/>
+            <text x="417" y="108" text-anchor="middle" font-size="9.2" font-weight="800" fill="#0B1C36" font-family="Arial">ECU FEEDBACK LOOP</text>
+            <text x="417" y="121" text-anchor="middle" font-size="8" fill="#4D607B" font-family="Arial">Adjusts injector pulse</text>
+            <line x1="464" y1="62" x2="438" y2="88" stroke="#2C67BF" stroke-width="1.5" stroke-dasharray="3 2"/>
+            <line x1="182" y1="62" x2="348" y2="104" stroke="#2C67BF" stroke-width="1.3" stroke-dasharray="3 2"/>
+          </svg>
+          <p class="diagram-caption">Figure 2.1 — Closed-Loop Air Intake, Electronic Fuel Injection &amp; Exhaust Flow</p>
+        </div>
+
+        <div class="formula-box">
+          <div class="formula-eq">14.7 : 1</div>
+          <div class="formula-desc"><strong>Ideal Petrol Air-to-Fuel Ratio (Stoichiometric):</strong> 14.7 parts air by mass to 1 part gasoline. Less air = <em>rich</em> (black smoke, wasted fuel). Too much air = <em>lean</em> (hesitation, hot combustion, engine knock).</div>
+        </div>
+
+        <h2 class="sec-head">Key Sensors &amp; What They Tell the Computer</h2>
+        <ul class="clean-list">
+          <li><strong>MAF / MAP Sensor:</strong> Measures how much air enters the engine so the ECU calculates the matching fuel spray. A dirty MAF wire causes sluggish acceleration and poor mileage.</li>
+          <li><strong>Fuel Injectors:</strong> Fast electric valves spraying a fine mist directly behind the intake valve (Port Injection) or right inside the cylinder (Direct Injection / GDI).</li>
+          <li><strong>Oxygen (O2) Sensors:</strong> Placed before and after the catalytic converter to verify the fuel burn is neither too rich nor too lean—and whether the converter is still cleaning exhaust gases.</li>
+          <li><strong>Catalytic Converter:</strong> Uses precious metals (platinum, palladium, rhodium) to turn harmful CO and unburned fuel into safer CO₂ and water vapor.</li>
+        </ul>
+      </div>
+      <div class="page-footer">
+        <span>AUTOMOBILE FUNDAMENTALS — Module 02 · Page 1</span>
+        <span class="pg-num">007</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 008: MODULE 02 (PART 2) ==================== -->
+    <section class="page">
+      <div class="chapter-band">
+        <span>Module 02 · Fuel &amp; Exhaust Diagnostics</span>
+        <span class="part-tag">Part I · Powertrain &amp; Drive</span>
+      </div>
+      <div class="page-body">
+        <h2 class="sec-head" style="margin-top:0;">The Exhaust Smoke Color Decoder</h2>
+        <p>Your tailpipe acts like a window into the combustion chamber. Check exhaust color after the engine reaches normal operating temperature (morning water mist on cold starts is harmless).</p>
+
+        <table class="guide-table">
+          <thead>
+            <tr><th style="width:20%;">Smoke Color</th><th style="width:36%;">What It Usually Means</th><th>Likely Root Causes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Clear / Light Steam</strong><br><span style="font-size:11px; color:var(--green-ink);">(cold morning only)</span></td><td>Normal condensation burning off inside a cold muffler</td><td>Harmless — disappears once exhaust warms up after 5–10 minutes</td></tr>
+            <tr><td><strong>Thick Sweet White</strong><br><span style="font-size:11px; color:var(--red-ink);">(stays when warm)</span></td><td>Coolant leaking into a combustion chamber</td><td>Blown head gasket, cracked cylinder head, or damaged block</td></tr>
+            <tr><td><strong>Blue / Blue-Gray</strong></td><td>Engine oil burning alongside fuel</td><td>Worn piston rings, leaking valve stem seals, or failing turbo seals</td></tr>
+            <tr><td><strong>Black / Sooty</strong></td><td><strong>Rich mixture</strong> — too much fuel, too little air</td><td>Clogged air filter, leaking fuel injector, faulty MAF or O2 sensor</td></tr>
+          </tbody>
+        </table>
+
+        <h2 class="sec-head">Common Fuel &amp; Air Symptoms</h2>
+        <div class="steps">
+          <div class="step-card">
+            <span class="step-num">01</span>
+            <div><strong>Hard Starting or Cranking Too Long</strong><p>Check fuel pump hum for 2 seconds when turning the key ON. Also inspect clogged fuel filters, weak battery voltage, or failing crankshaft position sensors.</p></div>
+          </div>
+          <div class="step-card">
+            <span class="step-num">02</span>
+            <div><strong>Rough Idle That Shakes at Stoplights</strong><p>Classic sign of a <strong>vacuum leak</strong> (cracked rubber hose letting unmetered air sneak past the MAF sensor), dirty throttle body, or carbon-fouled idle air valve.</p></div>
+          </div>
+          <div class="step-card">
+            <span class="step-num">03</span>
+            <div><strong>Poor Fuel Economy &amp; Smell of Petrol</strong><p>Inspect clogged air filter first, then leaking injectors, lazy O2 sensors, dragging brakes, or under-inflated tires.</p></div>
+          </div>
+          <div class="step-card">
+            <span class="step-num">04</span>
+            <div><strong>Rotten-Egg Sulfur Smell</strong><p>Overheated or clogged catalytic converter—often caused by driving for weeks with an active misfire that dumps raw fuel into the exhaust.</p></div>
+          </div>
+        </div>
+
+        <div class="callout callout-mistake">
+          <span class="callout-label">Common Mistake</span>
+          <p><strong>Running the fuel tank below empty regularly.</strong> The in-tank electric fuel pump relies on surrounding gasoline or diesel to stay cool and lubricated. Habitually driving on the warning light overheats the pump and pulls bottom sediment into the filter.</p>
+        </div>
+
+        <div class="callout callout-action">
+          <span class="callout-label">Quick Action — 2-Minute Air Filter Check</span>
+          <p>Unclip the plastic airbox on a parked car, lift the paper element up to sunlight or a phone flashlight. If you cannot see light passing through the pleats—or it is packed with black oil and sand—replace it right away. It is the cheapest fuel-economy upgrade in existence.</p>
+        </div>
+
+        <div class="checklist-box">
+          <p class="checklist-title">Module 02 Action Checklist</p>
+          <div class="check-item"><span class="check-sq"></span><span>I know the difference between harmless cold steam, thick white coolant smoke, blue oil smoke, and black fuel smoke.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I understand how vacuum leaks create lean conditions and rough idling.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I keep my tank above ¼ full to protect the fuel pump.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I have inspected the engine air filter element and intake boot for cracks.</span></div>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AUTOMOBILE FUNDAMENTALS — Module 02 · Page 2</span>
+        <span class="pg-num">008</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 009: MODULE 03 (PART 1) ==================== -->
+    <section class="page" id="ch3">
+      <div class="chapter-band">
+        <span>Module 03 · Lubrication &amp; Cooling</span>
+        <span class="part-tag">Part I · Powertrain &amp; Drive</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Lubrication &amp; Cooling Systems</h1>
+        <p class="page-subtitle">Two silent bodyguards standing between your engine and catastrophic metal-on-metal seizure.</p>
+
+        <div class="learn-box">
+          <div class="learn-box-title">In This Module You Will Learn</div>
+          <ul>
+            <li>Why motor oil does far more than reduce friction—and how to read grades like <code>5W-30</code>.</li>
+            <li>How coolant circulates through the thermostat, water pump, and radiator.</li>
+            <li>How to safely inspect oil and coolant condition in under 3 minutes.</li>
+          </ul>
+        </div>
+
+        <h2 class="sec-head" style="margin-top:4px;">The 5 Jobs of Engine Oil</h2>
+        <p>Inside a running engine, spinning metal bearings float on a microscopic film of pressurized oil thinner than a human hair. If oil pressure drops for even a few seconds, bearings weld themselves to the crankshaft. Quality oil simultaneously:</p>
+        <div class="two-col">
+          <div class="info-card">
+            <h4>1. Lubricates &amp; Seals</h4>
+            <p>Separates moving metal surfaces and helps piston rings hold tight combustion compression.</p>
+          </div>
+          <div class="info-card">
+            <h4>2. Cools, Cleans &amp; Protects</h4>
+            <p>Pulls heat off pistons, suspends soot inside the oil filter, and coats bare iron against internal rust.</p>
+          </div>
+        </div>
+
+        <h2 class="sec-head">Reading Oil Viscosity Grades</h2>
+        <div class="formula-box">
+          <div class="formula-eq">5W - 30</div>
+          <div class="formula-desc"><strong>5W (“Winter”):</strong> Cold-start flow rating — lower numbers flow faster on chilly mornings to protect bearings quickly.<br/><strong>30:</strong> Operating-temperature thickness — matches engine bearing clearances at ~100°C.</div>
+        </div>
+        <p>Always use the viscosity specified on your owner’s manual or oil filler cap. Never pour thick <code>20W-50</code> into a tight modern engine built for <code>0W-20</code> or <code>5W-30</code>—it starves narrow oil passages and variable valve timing solenoids.</p>
+
+        <h2 class="sec-head">Synthetic vs. Conventional Oil</h2>
+        <table class="guide-table compact">
+          <thead>
+            <tr><th style="width:24%;">Oil Type</th><th style="width:42%;">Strengths</th><th>Typical Change Interval</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Conventional</strong></td><td>Lowest upfront cost; refined directly from crude oil</td><td>~5,000 km / 3–4 months</td></tr>
+            <tr><td><strong>Synthetic Blend</strong></td><td>Better heat protection and sludge resistance than conventional</td><td>~6,000–7,500 km / 6 months</td></tr>
+            <tr><td><strong>Full Synthetic</strong></td><td>Engineered uniform molecules; resists breakdown in extreme heat &amp; traffic</td><td>~8,000–12,000 km / 6–12 months</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-idea">
+          <span class="callout-label">Key Idea — Never Skip the Filter</span>
+          <p>Changing engine oil while leaving an old clogged filter behind is like showering and putting dirty socks back on. Replace the oil filter at <strong>every single oil change</strong> and lubricate its rubber gasket with a fingertip of fresh oil before tightening by hand.</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AUTOMOBILE FUNDAMENTALS — Module 03 · Page 1</span>
+        <span class="pg-num">009</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 010: MODULE 03 (PART 2) ==================== -->
+    <section class="page">
+      <div class="chapter-band">
+        <span>Module 03 · Cooling Loop &amp; Overheating</span>
+        <span class="part-tag">Part I · Powertrain &amp; Drive</span>
+      </div>
+      <div class="page-body">
+        <h2 class="sec-head" style="margin-top:0;">How the Cooling System Works</h2>
+        <p>Roughly one-third of all fuel energy turns into waste heat. The cooling system keeps engine temperatures locked in a healthy sweet spot—usually <strong>88°C to 105°C</strong>—not too cold (poor efficiency) and never too hot (warped heads).</p>
+
+        <!-- Cooling Loop SVG -->
+        <div class="diagram-box">
+          <svg viewBox="0 0 680 156" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Engine cooling system loop showing radiator, fan, thermostat, water pump, and engine block">
+            <!-- Hot top hose -->
+            <path d="M182 46 L422 46" stroke="#C53030" stroke-width="8" stroke-linecap="round"/>
+            <text x="302" y="34" text-anchor="middle" font-size="9.5" font-weight="800" fill="#992626" font-family="Arial">HOT COOLANT → UPPER HOSE</text>
+            <!-- Cooled bottom hose -->
+            <path d="M422 114 L182 114" stroke="#2C67BF" stroke-width="8" stroke-linecap="round"/>
+            <text x="302" y="135" text-anchor="middle" font-size="9.5" font-weight="800" fill="#2C67BF" font-family="Arial">← COOLED RETURN (LOWER HOSE)</text>
+
+            <!-- Engine Block -->
+            <rect x="24" y="28" width="160" height="104" rx="8" fill="#0B1C36" stroke="#D4AF5A" stroke-width="2"/>
+            <text x="104" y="64" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF" font-family="Arial">ENGINE BLOCK</text>
+            <text x="104" y="80" text-anchor="middle" font-size="9" fill="#D4AF5A" font-family="Arial">Water Jackets</text>
+            <rect x="44" y="92" width="120" height="24" rx="4" fill="#1E4B8F"/>
+            <text x="104" y="108" text-anchor="middle" font-size="9" font-weight="700" fill="#FFFFFF" font-family="Arial">WATER PUMP</text>
+
+            <!-- Thermostat badge on hot pipe -->
+            <rect x="246" y="30" width="112" height="32" rx="16" fill="#FBF6E8" stroke="#D4AF5A" stroke-width="1.8"/>
+            <text x="302" y="50" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0B1C36" font-family="Arial">THERMOSTAT (~90°C)</text>
+
+            <!-- Radiator -->
+            <rect x="422" y="26" width="128" height="108" rx="8" fill="#EEF4FC" stroke="#0B1C36" stroke-width="2"/>
+            <line x1="440" y1="36" x2="440" y2="124" stroke="#9CB6D9" stroke-width="2"/>
+            <line x1="458" y1="36" x2="458" y2="124" stroke="#9CB6D9" stroke-width="2"/>
+            <line x1="476" y1="36" x2="476" y2="124" stroke="#9CB6D9" stroke-width="2"/>
+            <line x1="494" y1="36" x2="494" y2="124" stroke="#9CB6D9" stroke-width="2"/>
+            <line x1="512" y1="36" x2="512" y2="124" stroke="#9CB6D9" stroke-width="2"/>
+            <line x1="530" y1="36" x2="530" y2="124" stroke="#9CB6D9" stroke-width="2"/>
+            <rect x="444" y="64" width="84" height="30" rx="5" fill="#0B1C36" opacity="0.9"/>
+            <text x="486" y="83" text-anchor="middle" font-size="10" font-weight="800" fill="#D4AF5A" font-family="Arial">RADIATOR</text>
+
+            <!-- Fan & Expansion Tank -->
+            <rect x="568" y="28" width="96" height="44" rx="7" fill="#FFFFFF" stroke="#2C67BF" stroke-width="1.5"/>
+            <text x="616" y="48" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0B1C36" font-family="Arial">COOLING FAN</text>
+            <text x="616" y="61" text-anchor="middle" font-size="8" fill="#4D607B" font-family="Arial">Pulls airflow in traffic</text>
+
+            <rect x="568" y="88" width="96" height="44" rx="7" fill="#FFFFFF" stroke="#D4AF5A" stroke-width="1.5"/>
+            <text x="616" y="108" text-anchor="middle" font-size="9.2" font-weight="800" fill="#0B1C36" font-family="Arial">PRESSURE CAP</text>
+            <text x="616" y="121" text-anchor="middle" font-size="8" fill="#4D607B" font-family="Arial">Raises boiling point</text>
+            <line x1="550" y1="50" x2="568" y2="50" stroke="#2C67BF" stroke-width="1.8" stroke-dasharray="3 2"/>
+            <line x1="550" y1="110" x2="568" y2="110" stroke="#D4AF5A" stroke-width="1.8" stroke-dasharray="3 2"/>
+          </svg>
+          <p class="diagram-caption">Figure 3.1 — Pressurized Liquid Cooling Loop (Never Use Plain Tap Water Long-Term!)</p>
+        </div>
+
+        <h2 class="sec-head">Dipstick &amp; Coolant Inspection Table</h2>
+        <table class="guide-table compact">
+          <thead>
+            <tr><th style="width:28%;">What You See</th><th style="width:36%;">Diagnosis</th><th>Next Step</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Oil: Clear Amber → Light Brown</strong></td><td>Healthy oil doing its job</td><td>Check level lies between MIN &amp; MAX dots</td></tr>
+            <tr><td><strong>Oil: Pitch Black &amp; Gritty</strong></td><td>Overdue service, saturated with soot</td><td>Change oil + filter immediately</td></tr>
+            <tr><td><strong>Oil: Milky Beige Shake</strong></td><td><strong>Coolant mixing into oil!</strong></td><td>Stop driving — inspect head gasket / oil cooler</td></tr>
+            <tr><td><strong>Coolant: Rust-Brown Sludge</strong></td><td>Plain tap water corrosion</td><td>Flush system, refill 50/50 coolant &amp; distilled water</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-danger">
+          <span class="callout-label">Emergency Overheating Protocol</span>
+          <p>If your temperature gauge climbs into the red: <strong>(1)</strong> Switch off AC and turn the <em>cabin heater + blower to MAX</em> (steals heat from the engine). <strong>(2)</strong> Pull safely off the road and turn the engine OFF. <strong>(3)</strong> Wait <strong>at least 30–45 minutes</strong> before ever checking coolant levels. Never pour cold water into a scorching hot engine block.</p>
+        </div>
+
+        <div class="checklist-box">
+          <p class="checklist-title">Module 03 Action Checklist</p>
+          <div class="check-item"><span class="check-sq"></span><span>I check engine oil on level ground with the dipstick wiped clean first.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I use the exact oil grade recommended for the engine—not guesswork thick oil.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I top up cooling systems with 50/50 coolant/distilled water, never hard tap water.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I know the difference between a failed thermostat (overheats fast) and a failed fan (overheats in traffic).</span></div>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AUTOMOBILE FUNDAMENTALS — Module 03 · Page 2</span>
+        <span class="pg-num">010</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 011: MODULE 04 (PART 1) ==================== -->
+    <section class="page" id="ch4">
+      <div class="chapter-band">
+        <span>Module 04 · Transmission &amp; Drivetrain</span>
+        <span class="part-tag">Part I · Powertrain &amp; Drive</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Transmission, Clutch &amp; Drivetrain</h1>
+        <p class="page-subtitle">How gears multiply engine torque to climb steep hills—and stretch efficiency on highways.</p>
+
+        <div class="learn-box">
+          <div class="learn-box-title">In This Module You Will Learn</div>
+          <ul>
+            <li>Why cars need gear ratios between the engine and the driven wheels.</li>
+            <li>How manual clutches, automatic torque converters, and CVTs differ.</li>
+            <li>What FWD, RWD, AWD, and 4WD mean in real-world driving.</li>
+          </ul>
+        </div>
+
+        <p>An engine produces usable pulling force (<strong>torque</strong>) only inside a narrow band of RPM—typically 1,500 to 6,000 RPM. A bicycle solved this problem with chain gears: low gears give huge torque to start moving uphill; tall gears spin the wheels fast with gentle pedaling on flat highways. A car's transmission does the exact same job.</p>
+
+        <h2 class="sec-head">Three Major Gearbox Types</h2>
+        <div class="steps">
+          <div class="step-card">
+            <span class="step-num">M</span>
+            <div><strong>Manual Transmission (Clutch + Meshed Gears)</strong><p>Pressing the clutch pedal disconnects the spinning <strong>flywheel</strong> from the gearbox shaft so you can slide safely into the next gear ratio. Tough, efficient, and lower cost to rebuild.</p></div>
+          </div>
+          <div class="step-card">
+            <span class="step-num">A</span>
+            <div><strong>Automatic Transmission (Torque Converter + Planetary Gears)</strong><p>A fluid coupling called a <strong>torque converter</strong> replaces the clutch so the engine never stalls when stopped. Hydraulic pressure and solenoids shift planetary gearsets seamlessly.</p></div>
+          </div>
+          <div class="step-card">
+            <span class="step-num">C</span>
+            <div><strong>CVT (Continuously Variable Transmission)</strong><p>Replaces fixed stepped gears with a steel belt riding between two adjustable cone pulleys for infinite smooth ratios. Maximizes fuel economy—very sensitive to clean CVT-specific fluid!</p></div>
+          </div>
+        </div>
+
+        <h2 class="sec-head">Drive Layouts Compared</h2>
+        <table class="guide-table compact">
+          <thead>
+            <tr><th style="width:18%;">Layout</th><th style="width:40%;">Where Power Goes</th><th>Strength &amp; Trade-Off</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>FWD</strong></td><td>Front wheels pull the car</td><td>More cabin space, better rain traction, lighter; front tires &amp; CV joints carry extra load</td></tr>
+            <tr><td><strong>RWD</strong></td><td>Rear wheels push via driveshaft</td><td>Balanced weight for towing &amp; spirited handling; heavier drivetrain tunnel</td></tr>
+            <tr><td><strong>AWD</strong></td><td>All 4 wheels automatically</td><td>Seamless grip on wet, dusty, or hilly roads; extra fluid/differential servicing</td></tr>
+            <tr><td><strong>4WD (4×4)</strong></td><td>Selectable low/high lock transfer case</td><td>Maximum strength for deep mud, rocks &amp; heavy utility trucks</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-mistake">
+          <span class="callout-label">Common Mistake</span>
+          <p><strong>Resting your foot on the clutch pedal or hand on a manual shifter.</strong> Even light pressure slips the clutch friction disc prematurely and wears down synchronizer forks. Use the dead pedal and keep both hands on the wheel.</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AUTOMOBILE FUNDAMENTALS — Module 04 · Page 1</span>
+        <span class="pg-num">011</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 012: MODULE 04 (PART 2) ==================== -->
+    <section class="page">
+      <div class="chapter-band">
+        <span>Module 04 · Differentials &amp; CV Axles</span>
+        <span class="part-tag">Part I · Powertrain &amp; Drive</span>
+      </div>
+      <div class="page-body">
+        <h2 class="sec-head" style="margin-top:0;">Why Every Car Needs a Differential</h2>
+        <p>When a car turns a corner, the <strong>outside wheel travels a longer path</strong> than the inside wheel. If both wheels were bolted straight onto one solid bar, the tires would scrub, hop, and bind on every turn.</p>
+        <p>The <strong>differential</strong> solves this with a clever set of bevel gears: it delivers power to both driven wheels while allowing one wheel to spin faster than the other smoothly.</p>
+
+        <h2 class="sec-head">CV Joints &amp; Rubber Boots</h2>
+        <p>On Front-Wheel-Drive and independent-rear-suspension cars, axles bend up and down over bumps—and front wheels must pivot left and right to steer while delivering engine power. <strong>Constant Velocity (CV) joints</strong> handle those angles without jerking, sealed inside accordion-shaped rubber <strong>CV boots</strong> filled with thick grease.</p>
+
+        <div class="two-col">
+          <div class="info-card">
+            <h4>Clicking While Turning = Outer CV Joint</h4>
+            <p>A sharp <em>click-click-click</em> heard when making tight slow turns signals grease leaked out through a torn boot and grit destroyed the bearings.</p>
+          </div>
+          <div class="info-card">
+            <h4>Grease Slung Inside Wheel Rim</h4>
+            <p>Catching a split rubber boot early costs a fraction of replacing the whole axle. Always shine a flashlight behind both front wheels during inspections.</p>
+          </div>
+        </div>
+
+        <h2 class="sec-head">Transmission Health &amp; Fluid Rules</h2>
+        <table class="guide-table">
+          <thead>
+            <tr><th style="width:28%;">Symptom</th><th style="width:40%;">Probable Cause</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Engine revs high, car accelerates slowly</strong></td><td>Slipping manual clutch or slipping automatic clutch packs</td><td>Check fluid level immediately; clutch disc or internal rebuild may be due</td></tr>
+            <tr><td><strong>Harsh delayed thump into Drive/Reverse</strong></td><td>Low/burnt ATF, failing shift solenoid, or worn engine/transmission mounts</td><td>Inspect mounts + check ATF color and smell</td></tr>
+            <tr><td><strong>Hum or whine scaling with road speed</strong></td><td>Low differential gear oil or worn wheel/pinion bearing</td><td>Check differential oil level before gear teeth pit</td></tr>
+            <tr><td><strong>Fluid is dark brown &amp; smells burnt</strong></td><td>Overheated transmission fluid</td><td>Drain-and-fill with exact factory fluid spec (<strong>never mix ATF &amp; CVT fluids!</strong>)</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-idea">
+          <span class="callout-label">Key Idea — “Lifetime Fluid” Myth</span>
+          <p>Manufacturers sometimes market transmission fluid as “lifetime.” In real hot stop-and-go driving, heat slowly oxidizes every lubricant. A gentle <strong>drain-and-fill every 50,000–80,000 km</strong> using the exact factory fluid is one of the smartest longevity habits you can own.</p>
+        </div>
+
+        <div class="checklist-box">
+          <p class="checklist-title">Module 04 Action Checklist</p>
+          <div class="check-item"><span class="check-sq"></span><span>I can explain why a differential prevents tire scrubbing in corners.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I know the exact audio clue of a worn outer CV joint (clicking during tight turns).</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I verify factory fluid specs before topping up any automatic, DCT, or CVT gearbox.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I shift to Park only after the vehicle has come to a complete stop—and use the parking brake on hills.</span></div>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AUTOMOBILE FUNDAMENTALS — Module 04 · Page 2</span>
+        <span class="pg-num">012</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 013: MODULE 05 (PART 1) ==================== -->
+    <section class="page" id="ch5">
+      <div class="chapter-band">
+        <span>Module 05 · Braking Hydraulics &amp; ABS</span>
+        <span class="part-tag">Part II · Chassis, Braking &amp; Control</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Braking Hydraulics &amp; Stopping</h1>
+        <p class="page-subtitle">How a gentle push of your foot safely clamps a 2,000-kg vehicle down to zero.</p>
+
+        <div class="learn-box">
+          <div class="learn-box-title">In This Module You Will Learn</div>
+          <ul>
+            <li>How Pascal’s Law multiplies pedal force through sealed hydraulic fluid lines.</li>
+            <li>The difference between disc brakes, drum brakes, and ABS control.</li>
+            <li>Why brake fluid absorbs water—and how to spot worn brakes early.</li>
+          </ul>
+        </div>
+
+        <p>Your leg alone is nowhere near strong enough to stop a speeding steel car. Modern brakes use <strong>vacuum or electric boost</strong> plus <strong>Pascal’s Law</strong>: because liquid cannot be squashed, pressure created inside a narrow master cylinder multiplies powerfully inside wide caliper pistons at all four wheels.</p>
+
+        <!-- Hydraulic Brake Schematic -->
+        <div class="diagram-box">
+          <svg viewBox="0 0 680 142" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dual-circuit hydraulic braking system diagram">
+            <rect x="10" y="34" width="96" height="60" rx="8" fill="#0B1C36"/>
+            <text x="58" y="60" text-anchor="middle" font-size="9.5" font-weight="800" fill="#D4AF5A" font-family="Arial">BRAKE PEDAL</text>
+            <text x="58" y="75" text-anchor="middle" font-size="8.2" fill="#FFFFFF" font-family="Arial">Driver foot force</text>
+            <path d="M106 64 L126 64" stroke="#2C67BF" stroke-width="2.5"/>
+            <polygon points="124,59 133,64 124,69" fill="#2C67BF"/>
+
+            <rect x="135" y="34" width="110" height="60" rx="8" fill="#143260" stroke="#D4AF5A" stroke-width="1.5"/>
+            <text x="190" y="59" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFFFFF" font-family="Arial">VACUUM BOOSTER</text>
+            <text x="190" y="74" text-anchor="middle" font-size="8.2" fill="#BFD4F2" font-family="Arial">Multiplies effort 3–5×</text>
+            <path d="M245 64 L265 64" stroke="#2C67BF" stroke-width="2.5"/>
+            <polygon points="263,59 272,64 263,69" fill="#2C67BF"/>
+
+            <rect x="274" y="28" width="124" height="72" rx="8" fill="#EEF4FC" stroke="#0B1C36" stroke-width="1.8"/>
+            <text x="336" y="55" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0B1C36" font-family="Arial">MASTER CYLINDER</text>
+            <text x="336" y="70" text-anchor="middle" font-size="8.2" fill="#4D607B" font-family="Arial">+ Fluid Reservoir</text>
+            <text x="336" y="86" text-anchor="middle" font-size="7.8" font-weight="700" fill="#2C67BF" font-family="Arial">Dual Diagonal Split</text>
+
+            <!-- Split lines -->
+            <path d="M398 48 L434 32 L456 32" fill="none" stroke="#C53030" stroke-width="2.5"/>
+            <path d="M398 80 L434 96 L456 96" fill="none" stroke="#2C67BF" stroke-width="2.5"/>
+
+            <rect x="458" y="10" width="208" height="46" rx="7" fill="#FDF0F0" stroke="#C53030" stroke-width="1.5"/>
+            <text x="562" y="30" text-anchor="middle" font-size="9.5" font-weight="800" fill="#992626" font-family="Arial">CIRCUIT A: FRONT-LEFT + REAR-RIGHT</text>
+            <text x="562" y="45" text-anchor="middle" font-size="8.2" fill="#4D607B" font-family="Arial">Pads clamp steel rotors (70% front bias)</text>
+
+            <rect x="458" y="74" width="208" height="46" rx="7" fill="#EEF4FC" stroke="#2C67BF" stroke-width="1.5"/>
+            <text x="562" y="94" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0B1C36" font-family="Arial">CIRCUIT B: FRONT-RIGHT + REAR-LEFT</text>
+            <text x="562" y="109" text-anchor="middle" font-size="8.2" fill="#4D607B" font-family="Arial">If one hose bursts, other half still stops!</text>
+          </svg>
+          <p class="diagram-caption">Figure 5.1 — Dual-Circuit Diagonal Brake Layout (Built-In Redundancy for Safety)</p>
+        </div>
+
+        <h2 class="sec-head">Disc Brakes vs. Drum Brakes</h2>
+        <div class="two-col">
+          <div class="info-card">
+            <h4>Disc Brakes (Front + Most Rears)</h4>
+            <p>A hydraulic <strong>caliper</strong> squeezes friction pads inward onto an exposed spinning rotor. Cools quickly, resists brake fade, sheds rain water rapidly, and is easy to inspect visually through wheel spokes.</p>
+          </div>
+          <div class="info-card">
+            <h4>Drum Brakes (Common Economy Rears)</h4>
+            <p>Curved friction <strong>shoes</strong> push outward inside a rotating hollow drum. Compact parking-brake design with long pad life—though harder to cool and slower to inspect.</p>
+          </div>
+        </div>
+
+        <div class="callout callout-idea">
+          <span class="callout-label">Key Idea — What ABS Actually Does</span>
+          <p><strong>ABS (Anti-lock Braking System)</strong> does not always shorten stopping distance on dry gravel—it stops wheels from <strong>locking into a skid</strong> so you can still <strong>steer around the hazard</strong> during panic braking. Rapid pulsing in the brake pedal during hard stops is completely normal ABS action: <em>keep pressing firmly!</em></p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AUTOMOBILE FUNDAMENTALS — Module 05 · Page 1</span>
+        <span class="pg-num">013</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 014: MODULE 05 (PART 2) ==================== -->
+    <section class="page">
+      <div class="chapter-band">
+        <span>Module 05 · Brake Fluids &amp; Faults</span>
+        <span class="part-tag">Part II · Chassis, Braking &amp; Control</span>
+      </div>
+      <div class="page-body">
+        <h2 class="sec-head" style="margin-top:0;">Brake Fluid Grades (DOT 3, 4 &amp; 5.1)</h2>
+        <p>Brake fluid is <strong>hygroscopic</strong>—meaning it quietly absorbs humidity from the air over time. Water inside brake lines boils at 100°C during downhill braking, creating steam bubbles. Steam compresses easily, suddenly making your pedal sink straight to the floor! Flush brake fluid every <strong>2 years</strong>.</p>
+
+        <table class="guide-table compact">
+          <thead>
+            <tr><th style="width:18%;">Spec</th><th style="width:26%;">Dry Boiling Point</th><th style="width:26%;">Base Chemistry</th><th>Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>DOT 3</strong></td><td>~205°C (401°F)</td><td>Glycol-ether</td><td>Standard commuter cars; absorbs moisture slowly</td></tr>
+            <tr><td><strong>DOT 4</strong></td><td>~230°C (446°F)</td><td>Glycol-ether</td><td>Common modern ABS &amp; European specs; higher heat margin</td></tr>
+            <tr><td><strong>DOT 5.1</strong></td><td>~260°C (500°F)</td><td>Glycol-ether</td><td>Performance/heavy loads; compatible with DOT 3/4 systems</td></tr>
+            <tr><td><strong>DOT 5</strong></td><td>~260°C (500°F)</td><td>Silicone</td><td><strong>Never mix with DOT 3, 4, or 5.1!</strong> Destroys rubber seals</td></tr>
+          </tbody>
+        </table>
+
+        <h2 class="sec-head">Brake Symptom Decoder</h2>
+        <table class="guide-table">
+          <thead>
+            <tr><th style="width:28%;">Symptom</th><th style="width:38%;">Likely Cause</th><th>Urgency</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>High-pitched metallic squeal</strong></td><td>Pad wear indicator tab touching rotor (pad is ~2–3mm left)</td><td>Service very soon</td></tr>
+            <tr><td><strong>Deep rough grinding sound</strong></td><td>Metal backing plate gouging directly into steel rotor</td><td><strong>Stop immediately</strong> — safety hazard</td></tr>
+            <tr><td><strong>Steering wheel shakes while braking</strong></td><td>Uneven rotor thickness (“warped” disc) or loose wheel bearing</td><td>Inspect front rotors &amp; lug torque</td></tr>
+            <tr><td><strong>Soft, spongy pedal</strong></td><td>Air trapped in lines, boiling wet fluid, or weeping wheel cylinder</td><td><strong>Do not ignore</strong> — bleed / repair</td></tr>
+            <tr><td><strong>Car pulls left or right stopping</strong></td><td>Seized caliper slide pin, collapsed flex hose, or uneven pad grip</td><td>Service before next highway trip</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-mistake">
+          <span class="callout-label">Common Mistake</span>
+          <p><strong>Topping up a low brake fluid reservoir blindly.</strong> Brake fluid does <em>not</em> evaporate like gas. A low level means either <strong>(a)</strong> brake pads have worn thin (fluid dropped to fill calipers) or <strong>(b)</strong> there is a dangerous leak. Always inspect pads and lines first!</p>
+        </div>
+
+        <div class="checklist-box">
+          <p class="checklist-title">Module 05 Action Checklist</p>
+          <div class="check-item"><span class="check-sq"></span><span>I check pad thickness visually through wheel spokes (replace below 3mm friction material).</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I know brake fluid belongs on a 2-year flush schedule and must never mix with DOT 5 silicone.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I understand brake paint hazard—wipe any spilled brake fluid immediately with water.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I always pump the brake pedal gently to seat pads after any brake job before shifting into Drive.</span></div>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AUTOMOBILE FUNDAMENTALS — Module 05 · Page 2</span>
+        <span class="pg-num">014</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 015: MODULE 06 (PART 1) ==================== -->
+    <section class="page" id="ch6">
+      <div class="chapter-band">
+        <span>Module 06 · Suspension &amp; Steering</span>
+        <span class="part-tag">Part II · Chassis, Braking &amp; Control</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Suspension &amp; Steering Systems</h1>
+        <p class="page-subtitle">Keeping all four tires firmly planted over potholes, bumps, and emergency swerves.</p>
+
+        <div class="learn-box">
+          <div class="learn-box-title">In This Module You Will Learn</div>
+          <ul>
+            <li>The real difference between springs (absorb bumps) and shock absorbers (stop bouncing).</li>
+            <li>The everyday jobs of ball joints, control arms, tie rods, and sway bar links.</li>
+            <li>Hydraulic vs. Electric Power Steering (EPS).</li>
+          </ul>
+        </div>
+
+        <p>Suspension is not merely for soft comfort—it is a <strong>tire-contact system</strong>. A tire bouncing through mid-air has zero braking grip and zero steering control. Every suspension corner balances two teammates:</p>
+
+        <div class="two-col">
+          <div class="info-card">
+            <h4>Springs (Coil / Leaf)</h4>
+            <p>Hold up the vehicle's weight and absorb upward pothole impacts. Without dampers, springs would bounce up and down endlessly like a pogo stick.</p>
+          </div>
+          <div class="info-card">
+            <h4>Shock Absorbers / Struts</h4>
+            <p>Hydraulic cylinders forcing oil through tiny valves to <strong>dampen oscillation</strong> immediately. Oil streaks on a strut tube confirm blown seals.</p>
+          </div>
+        </div>
+
+        <h2 class="sec-head">Key Linkage Parts Under Every Front Corner</h2>
+        <ul class="clean-list">
+          <li><strong>Control Arms &amp; Bushings:</strong> Hinged arms tying wheel hubs to the frame while rubber bushings soak up road buzz. Cracked bushings cause clunks over speed bumps.</li>
+          <li><strong>Ball Joints:</strong> Heavy-duty sockets acting like human hip joints—letting the wheel steer left/right while traveling up and down. A broken ball joint lets a wheel collapse outward!</li>
+          <li><strong>Tie Rod Ends (Inner &amp; Outer):</strong> Connect the steering rack directly to the wheel knuckles. Play here creates wandering steering and crooked tires.</li>
+          <li><strong>Sway Bar (Anti-Roll Bar) &amp; Links:</strong> Links left and right wheels together to resist body leaning during sharp turns. Tiny rattle/clunk over slow uneven roads = worn sway link.</li>
+        </ul>
+
+        <h2 class="sec-head">Power Steering: Hydraulic vs. Electric (EPS)</h2>
+        <table class="guide-table compact">
+          <thead>
+            <tr><th style="width:24%;">System</th><th style="width:40%;">How It Assists</th><th>Key Maintenance Check</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Hydraulic (HPS)</strong></td><td>Belt-driven pump pressurizes fluid inside rack</td><td>Check reservoir fluid level &amp; belt squeal at full steering lock</td></tr>
+            <tr><td><strong>Electric (EPS)</strong></td><td>Electric motor on column or rack senses torque</td><td>No fluid needed! Relies on healthy 12V battery &amp; alternator voltage</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-action">
+          <span class="callout-label">Quick Action — The Safe Bounce Test</span>
+          <p>Push down firmly on one bumper corner of a parked car and release. It should rise smoothly and settle within <strong>1 to 1.5 rebounds</strong>. If it keeps bobbing like a boat, the shock absorbers or struts are worn out and lengthening your stopping distance.</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AUTOMOBILE FUNDAMENTALS — Module 06 · Page 1</span>
+        <span class="pg-num">015</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 016: MODULE 06 (PART 2) ==================== -->
+    <section class="page">
+      <div class="chapter-band">
+        <span>Module 06 · Alignment &amp; Tire Wear</span>
+        <span class="part-tag">Part II · Chassis, Braking &amp; Control</span>
+      </div>
+      <div class="page-body">
+        <h2 class="sec-head" style="margin-top:0;">The 3 Wheel Alignment Angles</h2>
+        <p>Alignment sets the exact invisible angles of your wheels relative to the road and each other. Even a single hard pothole strike can knock angles off spec—chewing through expensive new tires in months.</p>
+
+        <!-- Camber Caster Toe Inline SVG -->
+        <div class="diagram-box">
+          <svg viewBox="0 0 680 156" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wheel alignment angles diagram: Camber, Caster, and Toe">
+            <!-- Camber -->
+            <g transform="translate(18, 12)">
+              <rect x="0" y="0" width="200" height="132" rx="8" fill="#FFFFFF" stroke="#B7C9E2" stroke-width="1.3"/>
+              <text x="100" y="20" text-anchor="middle" font-size="11" font-weight="800" fill="#0B1C36" font-family="Arial">CAMBER (Front View)</text>
+              <line x1="26" y1="100" x2="174" y2="100" stroke="#6E7F96" stroke-width="2"/>
+              <line x1="100" y1="32" x2="100" y2="100" stroke="#D4AF5A" stroke-width="1.5" stroke-dasharray="3 3"/>
+              <g transform="translate(100, 66) rotate(-13)">
+                <rect x="-13" y="-32" width="26" height="62" rx="6" fill="#143260" stroke="#0B1C36" stroke-width="1.5"/>
+              </g>
+              <text x="100" y="117" text-anchor="middle" font-size="8.8" fill="#4D607B" font-family="Arial">Inward / outward tilt of top</text>
+              <text x="100" y="127" text-anchor="middle" font-size="8" font-weight="700" fill="#2C67BF" font-family="Arial">Wears inside or outside edge</text>
+            </g>
+
+            <!-- Caster -->
+            <g transform="translate(240, 12)">
+              <rect x="0" y="0" width="200" height="132" rx="8" fill="#FFFFFF" stroke="#B7C9E2" stroke-width="1.3"/>
+              <text x="100" y="20" text-anchor="middle" font-size="11" font-weight="800" fill="#0B1C36" font-family="Arial">CASTER (Side View)</text>
+              <line x1="26" y1="100" x2="174" y2="100" stroke="#6E7F96" stroke-width="2"/>
+              <circle cx="100" cy="70" r="28" fill="#EEF4FC" stroke="#0B1C36" stroke-width="2.2"/>
+              <circle cx="100" cy="70" r="11" fill="#143260"/>
+              <line x1="100" y1="28" x2="100" y2="100" stroke="#D4AF5A" stroke-width="1.4" stroke-dasharray="3 3"/>
+              <line x1="88" y1="30" x2="112" y2="100" stroke="#C53030" stroke-width="2.5"/>
+              <text x="100" y="117" text-anchor="middle" font-size="8.8" fill="#4D607B" font-family="Arial">Steering axis lean (like bike fork)</text>
+              <text x="100" y="127" text-anchor="middle" font-size="8" font-weight="700" fill="#2C67BF" font-family="Arial">Self-centers wheel after turns</text>
+            </g>
+
+            <!-- Toe -->
+            <g transform="translate(462, 12)">
+              <rect x="0" y="0" width="200" height="132" rx="8" fill="#FFFFFF" stroke="#B7C9E2" stroke-width="1.3"/>
+              <text x="100" y="20" text-anchor="middle" font-size="11" font-weight="800" fill="#0B1C36" font-family="Arial">TOE (Top-Down View)</text>
+              <line x1="100" y1="30" x2="100" y2="102" stroke="#D4AF5A" stroke-width="1.4" stroke-dasharray="3 3"/>
+              <g transform="translate(56, 66) rotate(12)">
+                <rect x="-10" y="-26" width="20" height="52" rx="5" fill="#143260"/>
+              </g>
+              <g transform="translate(144, 66) rotate(-12)">
+                <rect x="-10" y="-26" width="20" height="52" rx="5" fill="#143260"/>
+              </g>
+              <text x="100" y="42" text-anchor="middle" font-size="8" font-weight="700" fill="#0B1C36" font-family="Arial">FRONT ↑</text>
+              <text x="100" y="117" text-anchor="middle" font-size="8.8" fill="#4D607B" font-family="Arial">Points inward (toe-in) or out</text>
+              <text x="100" y="127" text-anchor="middle" font-size="8" font-weight="700" fill="#2C67BF" font-family="Arial">Biggest cause of fast tread wear</text>
+            </g>
+          </svg>
+          <p class="diagram-caption">Figure 6.1 — Camber, Caster, and Toe Explained Visually</p>
+        </div>
+
+        <h2 class="sec-head">Tire Wear Pattern Decoder</h2>
+        <table class="guide-table">
+          <thead>
+            <tr><th style="width:28%;">Tread Pattern</th><th style="width:38%;">Root Cause</th><th>Quick Fix</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Center strip worn bare</strong></td><td>Over-inflated tire ballooning outward</td><td>Drop PSI to door-jamb sticker spec (check cold)</td></tr>
+            <tr><td><strong>Both outer shoulders worn</strong></td><td>Under-inflated tire flexing on edges</td><td>Inflate to recommended PSI &amp; inspect for leaks</td></tr>
+            <tr><td><strong>One inside/outside edge worn</strong></td><td>Bad <strong>camber</strong> or bent control arm / strut</td><td>Check suspension play, then 4-wheel alignment</td></tr>
+            <tr><td><strong>Saw-tooth / feathered tread</strong></td><td>Incorrect <strong>toe</strong> dragging tires sideways</td><td>Inspect tie rods, adjust toe alignment</td></tr>
+            <tr><td><strong>Random bald cupped patches</strong></td><td>Worn shock absorbers letting tire bounce</td><td>Replace worn shocks/struts &amp; rotate tires</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-mistake">
+          <span class="callout-label">Common Mistake</span>
+          <p><strong>Inflating tires to the “MAX PSI” printed on the rubber sidewall.</strong> That number is the tire's burst safety limit—<em>never</em> the driving pressure. Always follow the sticker inside the <strong>driver's door jamb</strong> while tires are cold.</p>
+        </div>
+
+        <div class="checklist-box">
+          <p class="checklist-title">Module 06 Action Checklist</p>
+          <div class="check-item"><span class="check-sq"></span><span>I check all 4 tires + spare pressure cold once a month using the door-jamb label.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I rotate tires every 8,000–10,000 km so front &amp; rear sets wear evenly.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I inspect tread depth (replace when near the 1.6mm–2mm wear indicator bars).</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I check the 4-digit tire manufacture date code (DOT <code>2423</code> = week 24 of 2023; replace tires older than 6 years even if tread looks deep).</span></div>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AUTOMOBILE FUNDAMENTALS — Module 06 · Page 2</span>
+        <span class="pg-num">016</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 017: MODULE 07 (PART 1) ==================== -->
+    <section class="page" id="ch7">
+      <div class="chapter-band">
+        <span>Module 07 · Electrical &amp; Starting Systems</span>
+        <span class="part-tag">Part III · Diagnostics &amp; Maintenance</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Automotive Electrical Systems</h1>
+        <p class="page-subtitle">Demystifying 12-volt batteries, starters, alternators, relays, and Ohm's law for real repairs.</p>
+
+        <div class="learn-box">
+          <div class="learn-box-title">In This Module You Will Learn</div>
+          <ul>
+            <li>How the 12V triad—battery, starter, and alternator—work together on every trip.</li>
+            <li>What voltage (V), current (A), resistance (Ω), fuses, relays, and ground straps do.</li>
+            <li>How to test a battery &amp; charging system accurately with a multimeter.</li>
+          </ul>
+        </div>
+
+        <p>Almost every passenger car uses a <strong>negative-ground 12V DC system</strong>. That means the metal body and engine block serve as the return path back to the negative (−) battery post. Half of all weird electrical glitches—flickering lights, slow cranks, phantom dash errors—are simply <strong>corroded ground straps or loose battery clamps!</strong></p>
+
+        <!-- 12V Triad Diagram -->
+        <div class="diagram-box">
+          <svg viewBox="0 0 680 148" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="12-volt automotive battery, starter, alternator and fuse/relay diagram">
+            <rect x="18" y="34" width="144" height="74" rx="8" fill="#0B1C36" stroke="#D4AF5A" stroke-width="2"/>
+            <text x="90" y="60" text-anchor="middle" font-size="11" font-weight="800" fill="#D4AF5A" font-family="Arial">12V BATTERY</text>
+            <text x="90" y="76" text-anchor="middle" font-size="9" fill="#FFFFFF" font-family="Arial">12.6V Resting (Full)</text>
+            <text x="90" y="92" text-anchor="middle" font-size="8" fill="#BFD4F2" font-family="Arial">Stores starting punch</text>
+
+            <path d="M162 52 L212 36" stroke="#C53030" stroke-width="3"/>
+            <path d="M162 88 L212 104" stroke="#2C67BF" stroke-width="3"/>
+
+            <rect x="214" y="12" width="150" height="50" rx="8" fill="#FDF0F0" stroke="#C53030" stroke-width="1.6"/>
+            <text x="289" y="34" text-anchor="middle" font-size="10" font-weight="800" fill="#992626" font-family="Arial">STARTER MOTOR</text>
+            <text x="289" y="49" text-anchor="middle" font-size="8.2" fill="#4D607B" font-family="Arial">Spins flywheel (200–400A)</text>
+
+            <rect x="214" y="84" width="150" height="50" rx="8" fill="#EEF4FC" stroke="#2C67BF" stroke-width="1.6"/>
+            <text x="289" y="106" text-anchor="middle" font-size="10" font-weight="800" fill="#0B1C36" font-family="Arial">ALTERNATOR</text>
+            <text x="289" y="121" text-anchor="middle" font-size="8.2" fill="#4D607B" font-family="Arial">Charges 13.8V – 14.5V</text>
+
+            <path d="M364 109 L420 109 L420 71 L436 71" fill="none" stroke="#D4AF5A" stroke-width="2.5"/>
+
+            <rect x="438" y="28" width="222" height="86" rx="8" fill="#FBF6E8" stroke="#D4AF5A" stroke-width="1.6"/>
+            <text x="549" y="52" text-anchor="middle" font-size="10" font-weight="800" fill="#0B1C36" font-family="Arial">FUSE BOX &amp; RELAYS</text>
+            <text x="549" y="69" text-anchor="middle" font-size="8.5" fill="#4D607B" font-family="Arial">• Fuses melt to protect wires from fire</text>
+            <text x="549" y="83" text-anchor="middle" font-size="8.5" fill="#4D607B" font-family="Arial">• Relays let tiny switches trigger heavy loads</text>
+            <text x="549" y="99" text-anchor="middle" font-size="8.2" font-weight="700" fill="#8A5314" font-family="Arial">Chassis Metal = Common Ground (−)</text>
+
+            <line x1="162" y1="71" x2="438" y2="71" stroke="#6E7F96" stroke-width="1.4" stroke-dasharray="4 3"/>
+          </svg>
+          <p class="diagram-caption">Figure 7.1 — The 12V Starting, Charging &amp; Power Distribution Triad</p>
+        </div>
+
+        <div class="formula-box">
+          <div class="formula-eq">V = I × R</div>
+          <div class="formula-desc"><strong>Ohm’s Law in Plain Workshop English:</strong><br/><strong>V</strong> = Voltage (electrical pressure) · <strong>I</strong> = Amps (flow volume) · <strong>R</strong> = Ohms (restriction/rust). High resistance from green terminal corrosion chokes current so starters click instead of spin!</div>
+        </div>
+
+        <div class="two-col">
+          <div class="info-card">
+            <h4>Fuses Protect Wiring—Not Parts</h4>
+            <p>Never replace a blown 10A fuse with a 25A fuse or copper wire! That lets wires melt inside the dashboard and causes electrical fires.</p>
+          </div>
+          <div class="info-card">
+            <h4>Quick Relay Swap Trick</h4>
+            <p>If your horn or fuel pump relay looks suspect, swap it briefly with an identical spare relay (like the rear defogger or AC clutch relay) to confirm instantly.</p>
+          </div>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AUTOMOBILE FUNDAMENTALS — Module 07 · Page 1</span>
+        <span class="pg-num">017</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 018: MODULE 07 (PART 2) ==================== -->
+    <section class="page">
+      <div class="chapter-band">
+        <span>Module 07 · Multimeter Tests &amp; Jump-Starts</span>
+        <span class="part-tag">Part III · Diagnostics &amp; Maintenance</span>
+      </div>
+      <div class="page-body">
+        <h2 class="sec-head" style="margin-top:0;">Multimeter Voltage Reference Table</h2>
+        <p>Set your digital multimeter to <strong>DC Volts (20V range)</strong>, touch red probe to <strong>+</strong> and black probe to <strong>−</strong>. Memorize these four numbers and you will never guess between a bad battery and a bad alternator again.</p>
+
+        <table class="guide-table">
+          <thead>
+            <tr><th style="width:28%;">Test Condition</th><th style="width:22%;">Healthy Spec</th><th style="width:24%;">Warning Sign</th><th>What It Means</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Engine OFF (Resting)</strong></td><td><strong>12.5V – 12.7V</strong></td><td>12.0V – 12.2V<br/>(&lt;11.8V = dead)</td><td>12.6V = ~100% charged; 12.2V = ~50% discharged; test after charging</td></tr>
+            <tr><td><strong>During Cranking (2–3 sec)</strong></td><td><strong>≥ 9.6V – 10.5V</strong></td><td>Drops below 9.0V</td><td>Weak internal plates — battery needs replacement under load</td></tr>
+            <tr><td><strong>Engine Running (Idle)</strong></td><td><strong>13.8V – 14.5V</strong></td><td>≤ 13.0V or ≥ 15.2V</td><td>Below 13.2V = alternator/belt fault; above 15V = overcharging regulator!</td></tr>
+            <tr><td><strong>Running + Lights + AC ON</strong></td><td><strong>13.5V – 14.4V</strong></td><td>Dips below 13.0V</td><td>Alternator struggling under full electrical load</td></tr>
+          </tbody>
+        </table>
+
+        <h2 class="sec-head">No-Crank vs. Crank-No-Start</h2>
+        <div class="two-col">
+          <div class="info-card">
+            <h4>No-Crank (Key turns, silence or click)</h4>
+            <p>Starter never spins engine: check battery terminals, resting voltage, starter relay, neutral safety switch (try starting in Neutral), or worn starter solenoid.</p>
+          </div>
+          <div class="info-card">
+            <h4>Crank-No-Start (Spins strongly, won’t fire)</h4>
+            <p>Battery &amp; starter are fine! Pivot right back to Module 01: check <strong>fuel pressure/pump hum</strong>, <strong>spark</strong>, <strong>immobilizer key light</strong>, and crank position sensor.</p>
+          </div>
+        </div>
+
+        <h2 class="sec-head">Safe Jump-Start Order (Prevents Frying the ECU)</h2>
+        <ol class="clean-list">
+          <li>Turn both cars OFF. Connect <strong>RED (+)</strong> clamp to the <strong>dead battery +</strong>.</li>
+          <li>Connect the other <strong>RED (+)</strong> clamp to the <strong>good battery +</strong>.</li>
+          <li>Connect <strong>BLACK (−)</strong> clamp to the <strong>good battery −</strong>.</li>
+          <li>Connect the final <strong>BLACK (−)</strong> clamp to <strong>unpainted solid metal</strong> on the dead car’s engine/chassis—away from the battery (sparks near hydrogen gas can explode).</li>
+          <li>Start the good car, wait 2 minutes, then start the dead car. Remove clamps in <strong>exact reverse order</strong>.</li>
+        </ol>
+
+        <div class="callout callout-mistake">
+          <span class="callout-label">Common Mistake</span>
+          <p><strong>Unhooking the battery cable while the engine runs to “test the alternator.”</strong> That trick worked on 1970s carbureted cars—on modern fuel-injected cars, voltage spikes can instantly destroy the ECU, radio, and ABS module. Always use a multimeter.</p>
+        </div>
+
+        <div class="checklist-box">
+          <p class="checklist-title">Module 07 Action Checklist</p>
+          <div class="check-item"><span class="check-sq"></span><span>I tested a resting battery (12.6V) and running alternator (13.8–14.5V) with a multimeter.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I know a car battery lasts roughly 3–5 years depending on heat and short trips.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I replace blown fuses with the exact same amperage rating—never higher.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I memorize the 4-clamp reverse-spark jump-start order.</span></div>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AUTOMOBILE FUNDAMENTALS — Module 07 · Page 2</span>
+        <span class="pg-num">018</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 019: MODULE 08 (PART 1) ==================== -->
+    <section class="page" id="ch8">
+      <div class="chapter-band">
+        <span>Module 08 · Fault Diagnosis &amp; OBD-II</span>
+        <span class="part-tag">Part III · Diagnostics &amp; Maintenance</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Systematic Fault Diagnosis</h1>
+        <p class="page-subtitle">How skilled technicians solve faults on the first try instead of firing the “parts cannon.”</p>
+
+        <div class="learn-box">
+          <div class="learn-box-title">In This Module You Will Learn</div>
+          <ul>
+            <li>The 6-step diagnostic routine used in professional dealerships and workshops.</li>
+            <li>How to decode OBD-II fault codes accurately (a code points to a <em>circuit</em>, not always a dead part!).</li>
+            <li>Dashboard warning colors and the complete kilometer-based service schedule.</li>
+          </ul>
+        </div>
+
+        <h2 class="sec-head" style="margin-top:4px;">The 6-Step Diagnostic Method</h2>
+        <div class="steps">
+          <div class="step-card"><span class="step-num">01</span><div><strong>Verify the Symptom</strong><p>Reproduce the exact noise, shake, leak, or warning light yourself. Ask: does it happen cold or hot? Idle or highway? Wet or dry?</p></div></div>
+          <div class="step-card"><span class="step-num">02</span><div><strong>Visual Inspection First</strong><p>Half of real faults are visible before touching a tool: loose gas caps, chewed wires, torn intake boots, wet hoses, blown fuses, low fluids.</p></div></div>
+          <div class="step-card"><span class="step-num">03</span><div><strong>Gather Data (Scan + Measure)</strong><p>Pull OBD-II codes, freeze-frame data, and check battery voltage. Never clear codes before writing them down!</p></div></div>
+          <div class="step-card"><span class="step-num">04</span><div><strong>Form &amp; Test One Hypothesis</strong><p>Use elimination (swap ignition coils between cylinders to see if a misfire moves from Cylinder 2 to Cylinder 3 before buying anything).</p></div></div>
+          <div class="step-card"><span class="step-num">05</span><div><strong>Repair Root Cause</strong><p>Fix <em>why</em> the part failed—if a burnt wire shorted against a bracket, insulate the bracket too so the new part doesn't burn again.</p></div></div>
+          <div class="step-card"><span class="step-num">06</span><div><strong>Confirm &amp; Clear</strong><p>Test-drive under the same conditions that triggered the fault, verify monitors pass, and clear stored codes.</p></div></div>
+        </div>
+
+        <h2 class="sec-head">Decoding OBD-II Trouble Codes</h2>
+        <p>Every code has 5 characters. First letter tells you the system: <strong>P</strong> = Powertrain (Engine/Gearbox) · <strong>B</strong> = Body · <strong>C</strong> = Chassis/ABS · <strong>U</strong> = Network/Communication.</p>
+        <table class="guide-table compact">
+          <thead>
+            <tr><th style="width:16%;">Code</th><th style="width:36%;">Meaning</th><th>Check First (Not Always the Sensor!)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>P0300–P0308</strong></td><td>Random or specific cylinder misfire</td><td>Spark plugs, ignition coils, injectors, compression (last digit = cylinder #)</td></tr>
+            <tr><td><strong>P0171 / P0174</strong></td><td>System too lean (Bank 1 / Bank 2)</td><td>Vacuum leaks, torn intake boot, dirty MAF sensor, weak fuel pump</td></tr>
+            <tr><td><strong>P0420</strong></td><td>Catalyst efficiency below threshold</td><td>Exhaust leaks, O2 sensor lazy response, or worn catalytic converter</td></tr>
+            <tr><td><strong>P0128</strong></td><td>Coolant below regulating temp</td><td>Thermostat stuck open (engine never fully warms up!)</td></tr>
+            <tr><td><strong>P0455 / P0456</strong></td><td>EVAP large / small vapor leak</td><td>Loose or cracked fuel cap gasket — always inspect cap first!</td></tr>
+            <tr><td><strong>P0562</strong></td><td>System voltage too low</td><td>Weak battery, alternator, or corroded ground strap</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="page-footer">
+        <span>AUTOMOBILE FUNDAMENTALS — Module 08 · Page 1</span>
+        <span class="pg-num">019</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 020: MODULE 08 (PART 2) ==================== -->
+    <section class="page">
+      <div class="chapter-band">
+        <span>Module 08 · Warning Lights &amp; Maintenance</span>
+        <span class="part-tag">Part III · Diagnostics &amp; Maintenance</span>
+      </div>
+      <div class="page-body">
+        <h2 class="sec-head" style="margin-top:0;">Dashboard Warning Light Color System</h2>
+        <table class="guide-table compact">
+          <thead>
+            <tr><th style="width:20%;">Color</th><th style="width:32%;">Examples</th><th>Action Rule</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="status-dot dot-red"></span><strong>RED</strong></td><td>Oil Pressure, Engine Temp, Battery Charge, Brake Warning</td><td><strong>CRITICAL — Stop safely as soon as possible.</strong> Continuing can destroy an engine or cause brake loss.</td></tr>
+            <tr><td><span class="status-dot dot-amber"></span><strong>AMBER / YELLOW</strong></td><td>Solid Check Engine, ABS, TPMS, Traction, Low Fuel</td><td><strong>CAUTION — Service soon.</strong> <em>Exception:</em> A <strong>flashing</strong> Check Engine light means raw fuel misfire—slow down immediately!</td></tr>
+            <tr><td><span class="status-dot dot-green"></span><strong>GREEN / BLUE</strong></td><td>High Beams, Turn Signals, Cruise Active, Eco Mode</td><td><strong>INFO ONLY —</strong> Normal status confirmation for an active system.</td></tr>
+          </tbody>
+        </table>
+
+        <h2 class="sec-head">Master Preventive Maintenance Schedule</h2>
+        <p>Follow your vehicle’s exact owner’s manual first; use this dependable schedule whenever factory records are missing (typical severe urban/dusty climate intervals).</p>
+        <table class="guide-table compact">
+          <thead>
+            <tr><th style="width:24%;">Interval</th><th>Key Tasks to Complete</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Every Month</strong></td><td>Check cold tire pressures (incl. spare), oil dipstick, coolant reservoir level, brake fluid, wiper blades &amp; all exterior lights.</td></tr>
+            <tr><td><strong>Every 5,000–8,000 km</strong></td><td>Engine oil &amp; filter change (synthetic up to 10k km), inspect belts/hoses, lube door hinges, check for new leaks.</td></tr>
+            <tr><td><strong>Every 15,000–20,000 km</strong></td><td>Replace engine air filter &amp; cabin AC filter, rotate tires, inspect brake pad thickness &amp; CV rubber boots.</td></tr>
+            <tr><td><strong>Every 30,000–40,000 km</strong></td><td>Flush brake fluid (every 2 yrs), inspect battery load health, check spark plugs (standard copper), inspect suspension bushings.</td></tr>
+            <tr><td><strong>Every 50,000–80,000 km</strong></td><td>Automatic/CVT/manual transmission drain-and-fill, differential oil change, coolant flush, wheel alignment check.</td></tr>
+            <tr><td><strong>Every 80,000–120,000 km</strong></td><td>Timing belt &amp; water pump replacement (if belt-equipped!), iridium spark plugs, serpentine belt, inspect shock absorbers &amp; hoses.</td></tr>
+          </tbody>
+        </table>
+
+        <div class="pull-quote">
+          “Preventive maintenance is always cheaper than emergency repair. A ₦15,000 sensor or fluid service today saves a ₦800,000 engine or gearbox tomorrow.”
+          <span>VANFIREZ MUSEUM · Workshop Philosophy</span>
+        </div>
+
+        <div class="checklist-box">
+          <p class="checklist-title">Module 08 Action Checklist</p>
+          <div class="check-item"><span class="check-sq"></span><span>I follow the 6-step method instead of replacing parts purely on a code description.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I know a <strong>flashing</strong> Check Engine light demands immediate attention (active misfire).</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I record every service date and odometer reading inside Appendix B.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I have completed all 8 modules of <strong>Automobile Fundamentals</strong>!</span></div>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AUTOMOBILE FUNDAMENTALS — Module 08 · Page 2</span>
+        <span class="pg-num">020</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 021: APPENDIX A ==================== -->
+    <section class="page" id="appA">
+      <div class="chapter-band">
+        <span>Appendix A · Printable Inspection Sheet</span>
+        <span class="part-tag">Workshop Tools</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Vehicle Inspection Checklist</h1>
+        <p class="page-subtitle">Print copies for monthly checks, workshop intakes, or inspecting any used car before paying.</p>
+
+        <div class="two-col" style="margin:6px 0 12px; font-size:12.5px;">
+          <div class="info-card" style="padding:8px 12px;">Vehicle / Make / Model: _______________________</div>
+          <div class="info-card" style="padding:8px 12px;">Date: ______________ &nbsp; Odo: ______________ km</div>
+        </div>
+
+        <table class="guide-table compact">
+          <thead>
+            <tr><th style="width:18%;">Area</th><th style="width:52%;">Inspection Point</th><th style="width:10%; text-align:center;">OK</th><th style="width:10%; text-align:center;">Fix</th><th style="width:10%; text-align:center;">Note</th></tr>
+          </thead>
+          <tbody>
+            <tr><td rowspan="5"><strong>Engine Bay<br/>(Cold!)</strong></td><td>Oil level on dipstick (clean amber, no milky sludge)</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+            <tr><td>Coolant tank level &amp; clean color (no rust or oil film)</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+            <tr><td>Brake fluid clear/light &amp; between MIN/MAX</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+            <tr><td>Air filter element clean, intake hoses uncracked</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+            <tr><td>Serpentine belt tight, no deep cracks; battery clamps clean</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+
+            <tr><td rowspan="4"><strong>Exterior &amp;<br/>Tires</strong></td><td>Even tread depth ≥ 2mm across all 4 tires + spare</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+            <tr><td>Tire date code under 6 years; pressures match door jamb</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+            <tr><td>Headlights, brake lights, turn signals, wipers &amp; horn</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+            <tr><td>Even body panel gaps &amp; paint match (checks crash history)</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+
+            <tr><td rowspan="3"><strong>Underbody<br/>&amp; Leaks</strong></td><td>No oil, coolant, ATF, or fuel puddles beneath parked car</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+            <tr><td>CV rubber boots dry &amp; intact (no slung grease on rims)</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+            <tr><td>Shocks/struts dry, brake pads visible &gt; 3mm, no exhaust holes</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+
+            <tr><td rowspan="3"><strong>Interior &amp;<br/>Electrical</strong></td><td>All warning lights illuminate at key-ON then turn OFF running</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+            <tr><td>AC blows cold, heater blows hot, defroster &amp; fans work</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+            <tr><td>Seatbelts latch smoothly, power windows &amp; door locks work</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+
+            <tr><td rowspan="5"><strong>Start &amp;<br/>Road Test</strong></td><td>Cold start quick &amp; smooth; no blue/white/black tailpipe smoke</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+            <tr><td>Voltage check: ≥12.5V resting / 13.8–14.5V running</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+            <tr><td>Smooth gear shifts (no slip, flare, or harsh clunk)</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+            <tr><td>Brakes stop straight with zero grinding or pedal vibration</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+            <tr><td>Tracks straight hands-light; no clicks on full-lock turns</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+          </tbody>
+        </table>
+
+        <div class="info-card" style="margin-top:10px;">
+          <h4>Inspector Notes / OBD-II Fault Codes Recorded:</h4>
+          <p style="border-bottom:1px solid var(--line); height:26px;"></p>
+          <p style="border-bottom:1px solid var(--line); height:26px;"></p>
+          <p style="margin-top:8px; font-size:12px;"><strong>Overall Verdict:</strong> &nbsp; ☐ Ready / Pass &nbsp;&nbsp; ☐ Needs Minor Service &nbsp;&nbsp; ☐ Hold / Major Repair Needed</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AUTOMOBILE FUNDAMENTALS — Appendix A</span>
+        <span class="pg-num">021</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 022: APPENDIX B ==================== -->
+    <section class="page" id="appB">
+      <div class="chapter-band">
+        <span>Appendix B · Service Log &amp; Specs</span>
+        <span class="part-tag">Workshop Tools</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Service Log &amp; Spec Tracker</h1>
+        <p class="page-subtitle">A complete written maintenance record protects your car—and boosts resale value immediately.</p>
+
+        <h2 class="sec-head" style="margin-top:2px;">Quick Vehicle Specifications</h2>
+        <div class="three-col" style="font-size:12.2px;">
+          <div class="info-card" style="padding:9px 12px;"><strong>Engine Oil Grade:</strong><br/>___________________</div>
+          <div class="info-card" style="padding:9px 12px;"><strong>Oil Capacity / Filter #:</strong><br/>___________________</div>
+          <div class="info-card" style="padding:9px 12px;"><strong>Tire Size &amp; Cold PSI:</strong><br/>___________________</div>
+          <div class="info-card" style="padding:9px 12px;"><strong>ATF / CVT Fluid Spec:</strong><br/>___________________</div>
+          <div class="info-card" style="padding:9px 12px;"><strong>Coolant / Brake Spec:</strong><br/>___________________</div>
+          <div class="info-card" style="padding:9px 12px;"><strong>Battery Group / CCA:</strong><br/>___________________</div>
+        </div>
+
+        <h2 class="sec-head">Maintenance &amp; Repair History</h2>
+        <table class="guide-table compact">
+          <thead>
+            <tr>
+              <th style="width:13%;">Date</th>
+              <th style="width:13%;">Odometer</th>
+              <th style="width:36%;">Service / Repair Performed</th>
+              <th style="width:14%;">Parts/Brand</th>
+              <th style="width:11%;">Cost</th>
+              <th style="width:13%;">Next Due</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-action">
+          <span class="callout-label">Pro Workshop Tip</span>
+          <p>Tape a small strip inside your glovebox noting the exact <strong>wheel lug-nut torque</strong>, <strong>oil drain plug torque</strong>, and <strong>date of your last battery install</strong>. Keeping receipts alongside this page makes future troubleshooting effortless.</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AUTOMOBILE FUNDAMENTALS — Appendix B</span>
+        <span class="pg-num">022</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 023: APPENDIX C ==================== -->
+    <section class="page" id="appC">
+      <div class="chapter-band">
+        <span>Appendix C · Glossary &amp; Quick Math</span>
+        <span class="part-tag">Workshop Tools</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Glossary, Formulas &amp; Tire Decoder</h1>
+        <p class="page-subtitle">Fast bench reference for terms, electrical calculations, and reading tire sidewalls.</p>
+
+        <h2 class="sec-head" style="margin-top:2px;">How to Read Any Tire Size</h2>
+        <p style="font-size:13.5px; margin-bottom:6px;">Example printed on your sidewall: <strong><code>205/55R16 91V</code></strong></p>
+        <div class="tire-decode">
+          <div class="tire-chip"><strong>205</strong><span>Width (mm)</span></div>
+          <div class="tire-chip"><strong>55</strong><span>Aspect Ratio (%)</span></div>
+          <div class="tire-chip"><strong>R</strong><span>Radial Build</span></div>
+          <div class="tire-chip"><strong>16</strong><span>Rim Dia. (in)</span></div>
+          <div class="tire-chip"><strong>91</strong><span>Load Index</span></div>
+          <div class="tire-chip"><strong>V</strong><span>Speed Rating</span></div>
+        </div>
+
+        <div class="two-col" style="margin-top:8px;">
+          <div class="formula-box" style="margin:0;">
+            <div class="formula-eq" style="font-size:16px;">V = I × R</div>
+            <div class="formula-desc" style="min-width:120px; font-size:12px;">Ohm’s Law: Voltage, Amps &amp; Resistance</div>
+          </div>
+          <div class="formula-box" style="margin:0;">
+            <div class="formula-eq" style="font-size:16px;">P = V × I</div>
+            <div class="formula-desc" style="min-width:120px; font-size:12px;">Watts = Volts × Amps (fuse sizing math)</div>
+          </div>
+        </div>
+
+        <h2 class="sec-head">Essential A–Z Automotive Glossary</h2>
+        <div class="glossary-grid">
+          <div class="glossary-item"><strong>Alternator:</strong> Belt-driven generator recharging the battery &amp; running electronics.</div>
+          <div class="glossary-item"><strong>ATF:</strong> Automatic Transmission Fluid — lubricates &amp; shifts auto gearboxes.</div>
+          <div class="glossary-item"><strong>Brake Fade:</strong> Loss of stopping power caused by overheated pads or boiling fluid.</div>
+          <div class="glossary-item"><strong>Caliper:</strong> Hydraulic clamp holding disc brake pads over a spinning rotor.</div>
+          <div class="glossary-item"><strong>Catalytic Converter:</strong> Exhaust unit converting toxic emissions into cleaner gas.</div>
+          <div class="glossary-item"><strong>Compression Ratio:</strong> Cylinder volume at bottom vs. top of piston stroke.</div>
+          <div class="glossary-item"><strong>Coolant (Antifreeze):</strong> 50/50 glycol + distilled water resisting boil &amp; rust.</div>
+          <div class="glossary-item"><strong>CV Joint:</strong> Flexible axle joint transferring torque smoothly through turns.</div>
+          <div class="glossary-item"><strong>Differential:</strong> Gearset allowing outer &amp; inner wheels to spin at different speeds.</div>
+          <div class="glossary-item"><strong>ECU:</strong> Engine Control Unit — main computer balancing fuel, air, and spark.</div>
+          <div class="glossary-item"><strong>Flywheel:</strong> Heavy spinning disc smoothing pulses &amp; engaging the starter gear.</div>
+          <div class="glossary-item"><strong>Head Gasket:</strong> Crucial multi-layer seal keeping coolant, oil &amp; combustion apart.</div>
+          <div class="glossary-item"><strong>MAF Sensor:</strong> Mass Airflow sensor reporting incoming air weight to the ECU.</div>
+          <div class="glossary-item"><strong>OBD-II:</strong> On-Board Diagnostics standard port under the dash (1996+ cars).</div>
+          <div class="glossary-item"><strong>Parasitic Drain:</strong> Hidden electrical draw flattening a battery overnight.</div>
+          <div class="glossary-item"><strong>Serpentine Belt:</strong> Single looped rubber belt powering alternator, AC &amp; pumps.</div>
+          <div class="glossary-item"><strong>Thermostat:</strong> Heat-activated valve holding coolant inside engine until warm.</div>
+          <div class="glossary-item"><strong>Torque:</strong> Twisting/pulling force measured in Nm (Newton-meters) or ft-lbs.</div>
+        </div>
+
+        <div class="callout callout-idea" style="margin-top:8px;">
+          <span class="callout-label">Keep Building Your Skill Stack</span>
+          <p>Pair this handbook with <strong>Digital Learning Guide</strong> (<code>VFZ-DIG-01</code>) from VANFIREZ MUSEUM to build organized study notes, save factory repair PDFs cleanly, and turn every workshop job into repeatable mastery.</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AUTOMOBILE FUNDAMENTALS — Appendix C</span>
+        <span class="pg-num">023</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 024: BACK COVER ==================== -->
+    <section class="page back-cover" id="back">
+      <div>
+        <span class="edition-pill" style="margin-bottom:24px;">VANFIREZ MUSEUM · VFZ-EDU-02</span>
+        <h2>Understand the Machine.<br/>Drive With Confidence.</h2>
+        <p style="font-size:16.5px; color:#e6eef9; max-width:580px;">
+          Great technicians are not born knowing every bolt—they understand the core systems, test patiently, stay safe, and keep learning one vehicle at a time.
+        </p>
+
+        <div style="margin-top:28px; border-top:1px solid rgba(212,175,90,0.45); padding-top:22px;">
+          <p style="font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:var(--gold); font-weight:800; margin-bottom:8px;">About the Author</p>
+          <p style="font-size:15px; line-height:1.65;">
+            <strong style="color:#ffffff;">Akachukwu Nwankwo</strong> (NWANKWO AKACHUKWU VICTORY) is the founder of <strong style="color:#ffffff;">VANFIREZ MUSEUM</strong>, a sub-division of <strong style="color:#ffffff;">VANFIREZ GROUP</strong> dedicated to practical digital guides, technical education handbooks, modern tools, and curated essentials built for real everyday progress.
+          </p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-tile">
+            <span>Official Storefront</span>
+            <a href="https://vanfirez-museum.netlify.app">vanfirez-museum.netlify.app</a>
+          </div>
+          <div class="contact-tile">
+            <span>Parent Group</span>
+            <a href="https://vanfirez-group.netlify.app">vanfirez-group.netlify.app</a>
+          </div>
+          <div class="contact-tile">
+            <span>Email Support</span>
+            <a href="mailto:vanfirez091@gmail.com">vanfirez091@gmail.com</a>
+          </div>
+          <div class="contact-tile">
+            <span>Phone / Telegram</span>
+            <a href="https://t.me/+2349161585677">+234 916 158 5677</a>
+          </div>
+        </div>
+
+        <div style="margin-top:20px; border-radius:10px; border:1px solid rgba(212,175,90,0.45); background:rgba(212,175,90,0.1); padding:18px 20px;">
+          <p style="margin:0; font-size:14px; color:#f4f7fb;">
+            <strong style="color:var(--gold);">Found this handbook helpful?</strong> Visit your <em>My Purchases</em> page on VANFIREZ MUSEUM to leave a verified review — your honest feedback helps other learners and aspiring technicians discover clear, practical manuals.
+          </p>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid rgba(255,255,255,0.18); padding-top:18px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; font-size:11.5px; color:#a9bdd8;">
+        <span>© 2026 VANFIREZ MUSEUM · All Rights Reserved</span>
+        <span style="color:var(--gold); font-weight:700; letter-spacing:0.12em; text-transform:uppercase;">Edition 01 · VFZ-EDU-02</span>
+      </div>
+    </section>
+
+  </main>
+</body>
+</html>

@@ -437,6 +437,16 @@ export function ProductDetailModal({
                 {product.name}
               </h2>
 
+              {product.sellerName && (
+                <p className="mt-1.5 text-xs text-fg-muted">
+                  Published by{' '}
+                  <span className="font-semibold text-accent-gold">
+                    {product.sellerName}
+                  </span>{' '}
+                  · Reviewed digital listing
+                </p>
+              )}
+
               {productReviews.length > 0 && (
                 <div className="mt-2 flex items-center gap-1.5 text-xs">
                   <div className="flex items-center gap-0.5" aria-hidden="true">

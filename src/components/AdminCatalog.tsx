@@ -31,6 +31,7 @@ import {
   Tag,
   Trash2,
   Truck,
+  UploadCloud,
   UserPlus,
   Users,
 } from 'lucide-react';
@@ -57,10 +58,12 @@ import type {
   ValidatedProductPayload,
 } from '../lib/productValidation';
 import { DEFAULT_STORE_POLICIES } from '../lib/defaultPolicies';
+import { fetchAllSubmissionsForAdmin } from '../lib/marketplaceService';
 import type {
   AdminMember,
   Product,
   ProductDeliveryFile,
+  SellerSubmission,
   StorePolicies,
 } from '../types/store';
 import { AdminAnalyticsTab } from './AdminAnalyticsTab';
@@ -71,6 +74,7 @@ import { AdminOrdersTab } from './AdminOrdersTab';
 import { AdminPoliciesTab } from './AdminPoliciesTab';
 import { AdminProductModal } from './AdminProductModal';
 import { AdminReviewsTab } from './AdminReviewsTab';
+import { AdminSubmissionsTab } from './AdminSubmissionsTab';
 import { ProductVisual } from './ProductVisual';
 import { TermsModal } from './TermsModal';
 
@@ -90,6 +94,7 @@ interface AdminCatalogProps {
 
 type AdminTab =
   | 'products'
+  | 'submissions'
   | 'discounts'
   | 'delivery'
   | 'reviews'
@@ -116,6 +121,7 @@ export function AdminCatalog({
 }: AdminCatalogProps) {
   const [activeTab, setActiveTab] = useState<AdminTab>('products');
   const [products, setProducts] = useState<Product[]>([]);
+  const [submissions, setSubmissions] = useState<SellerSubmission[]>([]);
   const [productFiles, setProductFiles] = useState<
     Record<string, ProductDeliveryFile>
   >({});
@@ -151,12 +157,14 @@ export function AdminCatalog({
     setLoadingData(true);
     setFeedback(null);
     try {
-      const [list, filesMap] = await Promise.all([
+      const [list, filesMap, subList] = await Promise.all([
         fetchAllProductsForAdmin(),
         fetchAllProductFiles().catch(() => ({})),
+        fetchAllSubmissionsForAdmin().catch(() => [] as SellerSubmission[]),
       ]);
       setProducts(list);
       setProductFiles(filesMap);
+      setSubmissions(subList);
       if (user) {
         // Keep the server-encrypted vault aligned for automatic post-payment email delivery
         for (const [pid, f] of Object.entries(filesMap)) {
@@ -476,6 +484,8 @@ export function AdminCatalog({
         variants: product.variants,
         published: nextPublished,
         sortOrder: product.sortOrder ?? 100,
+        ...(product.sellerName ? { sellerName: product.sellerName } : {}),
+        ...(product.submissionId ? { submissionId: product.submissionId } : {}),
       });
       await loadAdminData();
       await onCatalogMutated();
@@ -940,6 +950,25 @@ export function AdminCatalog({
           <button
             type="button"
             role="tab"
+            aria-selected={activeTab === 'submissions'}
+            onClick={() => setActiveTab('submissions')}
+            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-4 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              activeTab === 'submissions'
+                ? 'bg-cta text-cta-ink'
+                : 'text-fg-muted hover:text-fg'
+            }`}
+          >
+            <UploadCloud className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>
+              Submissions
+              {submissions.filter((s) => s.status === 'pending').length > 0
+                ? ` (${submissions.filter((s) => s.status === 'pending').length})`
+                : ''}
+            </span>
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={activeTab === 'discounts'}
             onClick={() => setActiveTab('discounts')}
             className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-4 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
@@ -1351,6 +1380,14 @@ export function AdminCatalog({
             </div>
           )}
         </div>
+      ) : activeTab === 'submissions' ? (
+        <AdminSubmissionsTab
+          user={user}
+          submissions={submissions}
+          loading={loadingData}
+          onRefresh={loadAdminData}
+          onCatalogMutated={onCatalogMutated}
+        />
       ) : activeTab === 'discounts' ? (
         <AdminDiscountsTab
           user={user}

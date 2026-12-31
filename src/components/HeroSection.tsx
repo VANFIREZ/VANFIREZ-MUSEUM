@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, History, ShieldCheck } from 'lucide-react';
+import { ArrowRight, History, ShieldCheck, UploadCloud } from 'lucide-react';
 import { HERO_IMAGE, VANFIREZ_GROUP_URL } from '../data/catalog';
 import { PWAInstallButton } from './PWAInstallButton';
 
@@ -33,9 +33,14 @@ const DIVISION_PILLARS = [
 interface HeroSectionProps {
   onOpenAdmin: () => void;
   onOpenOrders: () => void;
+  onOpenSell: () => void;
 }
 
-export function HeroSection({ onOpenAdmin, onOpenOrders }: HeroSectionProps) {
+export function HeroSection({
+  onOpenAdmin,
+  onOpenOrders,
+  onOpenSell,
+}: HeroSectionProps) {
   const [imgError, setImgError] = useState(false);
 
   return (
@@ -118,6 +123,14 @@ export function HeroSection({ onOpenAdmin, onOpenOrders }: HeroSectionProps) {
               >
                 <History className="h-4 w-4 text-accent-blue" aria-hidden="true" />
                 <span>My Purchases</span>
+              </button>
+              <button
+                type="button"
+                onClick={onOpenSell}
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-md border border-accent-gold/60 bg-panel/60 px-5 py-3 text-sm font-medium text-fg transition-colors duration-150 hover:border-accent-gold hover:text-accent-gold whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-gold"
+              >
+                <UploadCloud className="h-4 w-4 text-accent-gold" aria-hidden="true" />
+                <span>Sell Digital</span>
               </button>
               <button
                 type="button"

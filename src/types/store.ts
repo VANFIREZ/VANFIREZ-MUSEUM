@@ -83,7 +83,82 @@ export interface Product {
   published?: boolean;
   sortOrder?: number;
   createdBy?: string;
+  sellerName?: string;
+  submissionId?: string;
   source?: 'firestore' | 'starter';
+}
+
+export type DigitalProductCategory =
+  | 'Digital Products'
+  | 'Education'
+  | 'Technology';
+
+export type SellerSubmissionStatus =
+  | 'pending'
+  | 'needs_changes'
+  | 'approved'
+  | 'rejected';
+
+export interface SellerSubmission {
+  id: string;
+  sellerUid: string;
+  sellerEmail: string;
+  sellerName: string;
+  sellerPhone: string;
+  title: string;
+  category: DigitalProductCategory;
+  fulfillment: 'digital';
+  price: number;
+  imageUrl: string;
+  imageAlt: string;
+  previewUrl: string;
+  previewLabel: string;
+  shortDescription: string;
+  fullDescription: string;
+  format: string;
+  scope: string;
+  deliveryUrl: string;
+  fileLabel: string;
+  deliveryNote: string;
+  secondaryUrl: string;
+  secondaryLabel: string;
+  payoutBankName: string;
+  payoutAccountNumber: string;
+  payoutAccountName: string;
+  termsAccepted: boolean;
+  status: SellerSubmissionStatus;
+  commissionPercent: number;
+  adminNote: string;
+  approvedProductId: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface SellerSubmissionDraft {
+  title: string;
+  category: DigitalProductCategory;
+  price: string;
+  imageUrl: string;
+  imageAlt: string;
+  previewUrl: string;
+  previewLabel: string;
+  shortDescription: string;
+  fullDescription: string;
+  format: string;
+  scope: string;
+  deliveryUrl: string;
+  fileLabel: string;
+  deliveryNote: string;
+  secondaryUrl: string;
+  secondaryLabel: string;
+  sellerName: string;
+  sellerPhone: string;
+  payoutBankName: string;
+  payoutAccountNumber: string;
+  payoutAccountName: string;
+  termsAccepted: boolean;
 }
 
 export interface ProductDraft {

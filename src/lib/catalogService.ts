@@ -114,6 +114,14 @@ function mapProductDoc(id: string, data: DocumentData): Product {
     published: Boolean(data.published),
     sortOrder: Number.isFinite(Number(data.sortOrder)) ? Number(data.sortOrder) : 100,
     createdBy: typeof data.createdBy === 'string' ? data.createdBy : undefined,
+    sellerName:
+      typeof data.sellerName === 'string' && data.sellerName.trim()
+        ? data.sellerName.trim()
+        : undefined,
+    submissionId:
+      typeof data.submissionId === 'string' && data.submissionId.trim()
+        ? data.submissionId.trim()
+        : undefined,
     source: 'firestore',
   };
 }

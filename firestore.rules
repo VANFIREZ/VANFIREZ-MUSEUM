@@ -89,7 +89,7 @@ service cloud.firestore {
           'imageUrl', 'imageAlt', 'galleryUrls', 'previewUrl', 'previewLabel', 'stockQty', 'weightKg',
           'shortDescription', 'curatorialNote',
           'format', 'delivery', 'scope', 'availability', 'variants',
-          'published', 'sortOrder', 'createdBy', 'createdAt', 'updatedAt'
+          'published', 'sortOrder', 'createdBy', 'sellerName', 'submissionId', 'createdAt', 'updatedAt'
         ])
         && data.accessionCode is string && data.accessionCode.size() >= 3 && data.accessionCode.size() <= 32 && data.accessionCode.matches('^[A-Z0-9\\-]+$')
         && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
@@ -113,6 +113,8 @@ service cloud.firestore {
         && data.published is bool
         && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
         && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && (!('sellerName' in data) || (data.sellerName is string && data.sellerName.size() <= 80))
+        && (!('submissionId' in data) || (data.submissionId is string && (data.submissionId == '' || isValidId(data.submissionId))))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -162,7 +164,7 @@ service cloud.firestore {
             'imageUrl', 'imageAlt', 'galleryUrls', 'previewUrl', 'previewLabel', 'stockQty', 'weightKg',
             'shortDescription', 'curatorialNote',
             'format', 'delivery', 'scope', 'availability', 'variants',
-            'published', 'sortOrder', 'updatedAt'
+            'published', 'sortOrder', 'sellerName', 'submissionId', 'updatedAt'
           ])
         );
 
@@ -638,6 +640,137 @@ service cloud.firestore {
       allow delete: if isVerifiedUser()
         && isValidId(reviewId)
         && isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // /sellerSubmissions/{submissionId} (Digital-only creator marketplace queue)
+    // PII-isolated: readable only by submitting verified seller or admins.
+    // All submissions start as 'pending' and require manual admin approval.
+    // -------------------------------------------------------------------------
+    function isValidSellerSubmission(data) {
+      return data.keys().hasAll([
+          'sellerUid', 'sellerEmail', 'sellerName', 'sellerPhone',
+          'title', 'category', 'fulfillment', 'price',
+          'imageUrl', 'imageAlt', 'previewUrl', 'previewLabel',
+          'shortDescription', 'fullDescription', 'format', 'scope',
+          'deliveryUrl', 'fileLabel', 'deliveryNote', 'secondaryUrl', 'secondaryLabel',
+          'payoutBankName', 'payoutAccountNumber', 'payoutAccountName',
+          'termsAccepted', 'status', 'commissionPercent', 'adminNote', 'approvedProductId',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'sellerUid', 'sellerEmail', 'sellerName', 'sellerPhone',
+          'title', 'category', 'fulfillment', 'price',
+          'imageUrl', 'imageAlt', 'previewUrl', 'previewLabel',
+          'shortDescription', 'fullDescription', 'format', 'scope',
+          'deliveryUrl', 'fileLabel', 'deliveryNote', 'secondaryUrl', 'secondaryLabel',
+          'payoutBankName', 'payoutAccountNumber', 'payoutAccountName',
+          'termsAccepted', 'status', 'commissionPercent', 'adminNote', 'approvedProductId',
+          'reviewedBy', 'reviewedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.sellerUid is string && data.sellerUid.size() >= 1 && data.sellerUid.size() <= 128
+        && data.sellerEmail is string && data.sellerEmail.size() >= 5 && data.sellerEmail.size() <= 160 && data.sellerEmail.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && data.sellerName is string && data.sellerName.size() >= 2 && data.sellerName.size() <= 80
+        && data.sellerPhone is string && data.sellerPhone.size() >= 6 && data.sellerPhone.size() <= 40
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+        && data.category in ['Digital Products', 'Education', 'Technology']
+        && data.fulfillment == 'digital'
+        && data.price is number && data.price >= 100 && data.price <= 100000000
+        && isValidImageUrl(data.imageUrl)
+        && data.imageAlt is string && data.imageAlt.size() <= 240
+        && data.previewUrl is string && data.previewUrl.size() <= 2000 && (data.previewUrl == '' || data.previewUrl.matches('^https://[^\\s]+$'))
+        && data.previewLabel is string && data.previewLabel.size() <= 80
+        && data.shortDescription is string && data.shortDescription.size() >= 10 && data.shortDescription.size() <= 320
+        && data.fullDescription is string && data.fullDescription.size() >= 10 && data.fullDescription.size() <= 2000
+        && data.format is string && data.format.size() <= 160
+        && data.scope is string && data.scope.size() <= 160
+        && data.deliveryUrl is string && data.deliveryUrl.size() >= 12 && data.deliveryUrl.size() <= 2000 && data.deliveryUrl.matches('^https://[^\\s]+$')
+        && data.fileLabel is string && data.fileLabel.size() >= 2 && data.fileLabel.size() <= 160
+        && data.deliveryNote is string && data.deliveryNote.size() <= 1000
+        && data.secondaryUrl is string && data.secondaryUrl.size() <= 2000 && (data.secondaryUrl == '' || data.secondaryUrl.matches('^https://[^\\s]+$'))
+        && data.secondaryLabel is string && data.secondaryLabel.size() <= 160
+        && data.payoutBankName is string && data.payoutBankName.size() >= 2 && data.payoutBankName.size() <= 80
+        && data.payoutAccountNumber is string && data.payoutAccountNumber.size() >= 6 && data.payoutAccountNumber.size() <= 20 && data.payoutAccountNumber.matches('^[0-9 ]+$')
+        && data.payoutAccountName is string && data.payoutAccountName.size() >= 2 && data.payoutAccountName.size() <= 100
+        && data.termsAccepted is bool
+        && data.status in ['pending', 'needs_changes', 'approved', 'rejected']
+        && data.commissionPercent is number && data.commissionPercent >= 0 && data.commissionPercent <= 50
+        && data.adminNote is string && data.adminNote.size() <= 800
+        && data.approvedProductId is string && (data.approvedProductId == '' || isValidId(data.approvedProductId))
+        && (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() <= 128))
+        && (!('reviewedAt' in data) || data.reviewedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /sellerSubmissions/{submissionId} {
+      allow get: if isValidId(submissionId)
+        && isVerifiedUser()
+        && (existing().sellerUid == request.auth.uid || isAdmin());
+
+      allow list: if isVerifiedUser()
+        && (existing().sellerUid == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedUser()
+        && isValidId(submissionId)
+        && isValidSellerSubmission(incoming())
+        && incoming().sellerUid == request.auth.uid
+        && incoming().sellerEmail == request.auth.token.email.lower()
+        && incoming().termsAccepted == true
+        && incoming().status == 'pending'
+        && incoming().commissionPercent == 15
+        && incoming().adminNote == ''
+        && incoming().approvedProductId == ''
+        && !('reviewedBy' in incoming())
+        && !('reviewedAt' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(submissionId)
+        && isValidSellerSubmission(incoming())
+        && incoming().sellerUid == existing().sellerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            existing().sellerUid == request.auth.uid
+            && existing().status in ['pending', 'needs_changes']
+            && incoming().status == 'pending'
+            && incoming().sellerEmail == existing().sellerEmail
+            && incoming().termsAccepted == true
+            && incoming().commissionPercent == existing().commissionPercent
+            && incoming().adminNote == existing().adminNote
+            && incoming().approvedProductId == existing().approvedProductId
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'sellerName', 'sellerPhone', 'title', 'category', 'price',
+              'imageUrl', 'imageAlt', 'previewUrl', 'previewLabel',
+              'shortDescription', 'fullDescription', 'format', 'scope',
+              'deliveryUrl', 'fileLabel', 'deliveryNote', 'secondaryUrl', 'secondaryLabel',
+              'payoutBankName', 'payoutAccountNumber', 'payoutAccountName',
+              'termsAccepted', 'status', 'updatedAt'
+            ])
+          )
+          || (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'adminNote', 'commissionPercent', 'approvedProductId',
+              'reviewedBy', 'reviewedAt', 'updatedAt'
+            ])
+            && incoming().reviewedBy == request.auth.uid
+            && incoming().reviewedAt == request.time
+          )
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(submissionId)
+        && (
+          isAdmin()
+          || (
+            existing().sellerUid == request.auth.uid
+            && existing().status in ['pending', 'needs_changes', 'rejected']
+          )
+        );
     }
   }
 }

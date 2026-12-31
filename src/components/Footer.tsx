@@ -18,6 +18,7 @@ interface FooterProps {
   onNavigateStore: (sectionId?: string) => void;
   onOpenCheckout: () => void;
   onOpenOrders: () => void;
+  onOpenSell: () => void;
   onOpenAdmin: () => void;
   showPoliciesLink?: boolean;
   onOpenPolicies?: () => void;
@@ -29,6 +30,7 @@ export function Footer({
   onNavigateStore,
   onOpenCheckout,
   onOpenOrders,
+  onOpenSell,
   onOpenAdmin,
   showPoliciesLink = false,
   onOpenPolicies,
@@ -165,6 +167,13 @@ export function Footer({
                   Policies &amp; FAQ
                 </button>
               )}
+              <button
+                type="button"
+                onClick={onOpenSell}
+                className="hover:text-accent-gold cursor-pointer"
+              >
+                Sell Digital Products
+              </button>
               <button
                 type="button"
                 onClick={onOpenAdmin}

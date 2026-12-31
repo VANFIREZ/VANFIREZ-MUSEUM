@@ -1,0 +1,2464 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Productivity Toolkit — By Akachukwu Nwankwo | VANFIREZ MUSEUM</title>
+  <meta name="description" content="46 tested prompt architectures, workflow blueprints, and operational checklists for modern operators, researchers, and builders by Akachukwu Nwankwo for VANFIREZ MUSEUM." />
+  <style>
+    :root {
+      --navy: #0b1c36;
+      --navy-deep: #071326;
+      --navy-soft: #142c52;
+      --blue: #2c67bf;
+      --blue-soft: #eef4fc;
+      --blue-border: #bfd4f2;
+      --gold: #d4af5a;
+      --gold-dark: #a6822b;
+      --gold-soft: #fbf6e8;
+      --gold-border: #e7cf93;
+      --amber-soft: #fff8ed;
+      --amber-border: #f0cfa0;
+      --amber-ink: #8a5314;
+      --red-soft: #fdf0f0;
+      --red-border: #efc2c2;
+      --red-ink: #992626;
+      --green-soft: #eef7f1;
+      --green-border: #badbc4;
+      --green-ink: #1e6038;
+      --ink: #122036;
+      --muted: #4d607b;
+      --line: #d7e0ec;
+      --paper: #ffffff;
+      --canvas: #edf2f8;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.54;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky Preview Toolbar (hidden in print/PDF) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: rgba(11, 28, 54, 0.96);
+      color: #f4f7fb;
+      border-bottom: 2px solid var(--gold);
+      backdrop-filter: blur(8px);
+    }
+
+    .toolbar-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .toolbar-title span {
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(212, 175, 90, 0.45);
+      color: #f4f7fb;
+    }
+
+    /* Book Container */
+    .book {
+      max-width: 820px;
+      margin: 28px auto 64px;
+      padding: 0 14px;
+    }
+
+    .page {
+      position: relative;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: 0 12px 34px rgba(11, 28, 54, 0.09);
+      margin-bottom: 28px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 1055px;
+    }
+
+    /* Cover Page */
+    .cover {
+      background:
+        radial-gradient(circle at 82% 18%, rgba(212, 175, 90, 0.25) 0%, rgba(212, 175, 90, 0) 44%),
+        radial-gradient(circle at 16% 84%, rgba(44, 103, 191, 0.5) 0%, rgba(44, 103, 191, 0) 52%),
+        linear-gradient(155deg, #071326 0%, #0b1c36 50%, #143a72 100%);
+      color: #f4f7fb;
+      padding: 44px 42px 36px;
+      justify-content: space-between;
+      border-color: #183259;
+    }
+
+    .cover-grid {
+      position: absolute;
+      inset: 0;
+      opacity: 0.09;
+      background-image:
+        linear-gradient(to right, #d4af5a 1px, transparent 1px),
+        linear-gradient(to bottom, #d4af5a 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    .cover-top, .cover-main, .cover-bottom {
+      position: relative;
+      z-index: 2;
+    }
+
+    .cover-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .edition-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #f4f7fb;
+      color: var(--navy);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      font-weight: 700;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .cover-main {
+      text-align: center;
+      margin: 22px 0;
+    }
+
+    .cover-kicker {
+      font-size: 12px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: #a9c6f0;
+      font-weight: 700;
+      margin: 0 0 12px;
+    }
+
+    .cover-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(38px, 7vw, 62px);
+      line-height: 1.03;
+      font-weight: 700;
+      margin: 0;
+      color: #ffffff;
+    }
+
+    .cover-title .gold-word {
+      color: var(--gold);
+      display: block;
+    }
+
+    .cover-subtitle {
+      max-width: 580px;
+      margin: 16px auto 24px;
+      font-size: clamp(15px, 2.5vw, 19.5px);
+      line-height: 1.42;
+      font-weight: 600;
+      color: #e6eef9;
+    }
+
+    .cover-subtitle strong { color: var(--gold); }
+
+    .hero-stage {
+      display: flex;
+      justify-content: center;
+      margin: 6px auto 10px;
+    }
+
+    .cover-bottom {
+      border-top: 1px solid rgba(212, 175, 90, 0.45);
+      padding-top: 18px;
+      text-align: center;
+    }
+
+    .cover-author {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .cover-author span { color: var(--gold); }
+
+    .cover-tags {
+      margin: 8px 0 0;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #b7c9e2;
+      font-weight: 700;
+    }
+
+    /* Running Chapter Header Band */
+    .chapter-band {
+      background: var(--navy);
+      color: #f4f7fb;
+      padding: 13px 36px;
+      border-bottom: 4px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .chapter-band .part-tag { color: var(--gold); }
+
+    .page-body {
+      padding: 26px 38px 18px;
+      flex: 1;
+    }
+
+    .page-footer {
+      padding: 12px 38px 15px;
+      border-top: 1px solid var(--line);
+      background: #f8fafd;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 10.8px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .page-footer .pg-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--navy);
+      font-weight: 800;
+    }
+
+    /* Typography */
+    h1.page-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(26px, 4.2vw, 34px);
+      line-height: 1.12;
+      color: var(--navy);
+      margin: 0 0 5px;
+      font-weight: 700;
+    }
+
+    p.page-subtitle {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--blue);
+      margin: 0 0 14px;
+      line-height: 1.35;
+    }
+
+    h2.sec-head {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 18.5px;
+      color: var(--navy);
+      margin: 14px 0 7px;
+      padding-bottom: 3px;
+      border-bottom: 2px solid var(--gold);
+      display: inline-block;
+    }
+
+    p { margin: 0 0 9px; color: var(--ink); }
+
+    ul.clean-list, ol.clean-list {
+      margin: 5px 0 10px;
+      padding-left: 20px;
+      font-size: 13.8px;
+    }
+
+    ul.clean-list li, ol.clean-list li { margin-bottom: 4px; }
+
+    /* Blueprint Prompt Cards */
+    .bp-card {
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--navy);
+      border-radius: 8px;
+      background: #f9fbff;
+      padding: 11px 14px;
+      margin: 0 0 11px;
+    }
+
+    .bp-card.gold-accent { border-left-color: var(--gold); background: #fffdf8; }
+
+    .bp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+      flex-wrap: wrap;
+    }
+
+    .bp-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bp-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--navy);
+      color: var(--gold);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+    }
+
+    .bp-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .bp-tag {
+      font-size: 9.8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--blue);
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .bp-prompt {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.4px;
+      line-height: 1.48;
+      color: #162947;
+      background: #ffffff;
+      border: 1px solid #e1e8f2;
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin: 0 0 5px;
+      white-space: pre-wrap;
+    }
+
+    .bp-tip {
+      font-size: 11.6px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .bp-tip strong { color: var(--gold-dark); }
+
+    /* Schematic Diagram Box */
+    .diagram-box {
+      background: #f6f9fe;
+      border: 1px solid var(--blue-border);
+      border-radius: 10px;
+      padding: 12px 14px 8px;
+      margin: 10px 0 13px;
+      text-align: center;
+    }
+
+    .diagram-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .diagram-caption {
+      margin: 6px 0 1px;
+      font-size: 10.8px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Callouts & Learn Box */
+    .learn-box {
+      background: #f4f7fc;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--navy);
+      border-radius: 8px;
+      padding: 11px 15px;
+      margin: 0 0 12px;
+    }
+
+    .learn-box-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--navy);
+      margin: 0 0 5px;
+    }
+
+    .learn-box ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13.2px;
+    }
+
+    .learn-box li { margin-bottom: 2px; }
+
+    .callout {
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin: 10px 0;
+      border: 1px solid;
+      font-size: 12.8px;
+      line-height: 1.46;
+    }
+
+    .callout-label {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    .callout-idea { background: var(--blue-soft); border-color: var(--blue-border); }
+    .callout-idea .callout-label { color: var(--blue); }
+    .callout-action { background: var(--gold-soft); border-color: var(--gold-border); }
+    .callout-action .callout-label { color: var(--gold-dark); }
+    .callout-mistake { background: var(--amber-soft); border-color: var(--amber-border); }
+    .callout-mistake .callout-label { color: var(--amber-ink); }
+    .callout-danger { background: var(--red-soft); border-color: var(--red-border); }
+    .callout-danger .callout-label { color: var(--red-ink); }
+    .callout p:last-child { margin-bottom: 0; }
+
+    /* Action Checklist */
+    .checklist-box {
+      margin-top: 12px;
+      background: var(--gold-soft);
+      border: 1.5px solid var(--gold);
+      border-radius: 9px;
+      padding: 11px 16px;
+    }
+
+    .checklist-title {
+      margin: 0 0 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--navy);
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin-bottom: 5px;
+      font-size: 12.6px;
+      line-height: 1.38;
+    }
+
+    .check-item:last-child { margin-bottom: 0; }
+
+    .check-sq {
+      flex-shrink: 0;
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--navy);
+      border-radius: 3px;
+      margin-top: 2px;
+      background: #fff;
+    }
+
+    /* Tables */
+    table.guide-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px;
+      font-size: 12.4px;
+      border: 1px solid var(--line);
+    }
+
+    table.guide-table.compact td,
+    table.guide-table.compact th {
+      padding: 6px 8px;
+      font-size: 11.7px;
+    }
+
+    table.guide-table th {
+      background: var(--navy);
+      color: #ffffff;
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 10.6px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    table.guide-table td {
+      padding: 7px 10px;
+      border-top: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    table.guide-table tr:nth-child(even) td { background: #f8fafd; }
+
+    .blank-row td { height: 27px; }
+
+    /* Table of Contents */
+    .toc-header {
+      text-align: center;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--navy);
+      margin-bottom: 14px;
+    }
+
+    .toc-header .toc-brand {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0;
+    }
+
+    .toc-header .toc-kicker {
+      font-size: 12px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--gold-dark);
+      margin: 5px 0 3px;
+    }
+
+    .toc-header .toc-note {
+      font-size: 12.4px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .toc-part {
+      font-size: 10.4px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin: 12px 0 5px;
+    }
+
+    .toc-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 5px;
+      text-decoration: none;
+      color: var(--ink);
+      border-radius: 6px;
+      transition: background 0.15s ease;
+    }
+
+    .toc-row:hover { background: var(--blue-soft); }
+
+    .toc-badge {
+      flex-shrink: 0;
+      width: 27px;
+      height: 27px;
+      border-radius: 999px;
+      background: var(--navy);
+      color: var(--gold);
+      font-size: 10.8px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .toc-badge.gold { background: var(--gold); color: var(--navy); }
+    .toc-meta { min-width: 0; }
+    .toc-title { font-weight: 700; font-size: 14px; color: var(--navy); display: block; line-height: 1.22; }
+    .toc-time { font-size: 10.8px; color: var(--muted); display: block; }
+    .toc-dots { flex: 1; border-bottom: 1.5px dotted #b7c5d8; margin: 0 4px; min-width: 14px; transform: translateY(-4px); }
+    .toc-page { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.6px; font-weight: 800; color: var(--blue); flex-shrink: 0; }
+
+    .toc-pill-footer {
+      margin-top: 14px;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      border-radius: 8px;
+      padding: 9px 14px;
+      text-align: center;
+      font-size: 11.8px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    /* Grids */
+    .two-col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 10px 0 12px; }
+    .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 12px; }
+
+    .info-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fafcff;
+    }
+
+    .info-card h4 { margin: 0 0 4px; font-size: 13px; color: var(--navy); }
+    .info-card p { margin: 0; font-size: 12px; color: var(--muted); }
+
+    .roadmap-card {
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--blue);
+      border-radius: 8px;
+      padding: 11px 12px;
+      background: #fafcff;
+    }
+
+    .roadmap-card.gold { border-top-color: var(--gold); }
+    .roadmap-card.navy { border-top-color: var(--navy); }
+    .roadmap-day { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue); margin: 0 0 4px; }
+    .roadmap-card.gold .roadmap-day { color: var(--gold-dark); }
+    .roadmap-card h3 { margin: 0 0 4px; font-size: 14px; color: var(--navy); }
+    .roadmap-card p { font-size: 12px; color: var(--muted); margin: 0; }
+
+    /* Pull Quote */
+    .pull-quote {
+      margin: 10px 0;
+      padding: 12px 18px;
+      background: var(--navy);
+      color: #ffffff;
+      border-left: 5px solid var(--gold);
+      border-radius: 8px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 15px;
+      line-height: 1.4;
+      font-style: italic;
+    }
+
+    .pull-quote span {
+      display: block;
+      margin-top: 5px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 10.5px;
+      font-style: normal;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    /* Modifiers Grid */
+    .mod-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin: 8px 0 12px;
+    }
+
+    .mod-item {
+      border: 1px solid var(--line);
+      background: #f9fbff;
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-size: 11.4px;
+    }
+
+    .mod-item code {
+      display: block;
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 11.2px;
+      margin-bottom: 1px;
+    }
+
+    /* Back Cover */
+    .back-cover {
+      background: linear-gradient(160deg, #071326 0%, #0b1c36 60%, #102a52 100%);
+      color: #f4f7fb;
+      padding: 50px 44px 38px;
+      justify-content: space-between;
+    }
+
+    .back-cover h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 32px;
+      margin: 0 0 12px;
+      color: #ffffff;
+    }
+
+    .back-cover p { color: #d6e2f2; }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 22px 0;
+    }
+
+    .contact-tile {
+      border: 1px solid rgba(212, 175, 90, 0.42);
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      padding: 13px 16px;
+    }
+
+    .contact-tile span {
+      display: block;
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .contact-tile a {
+      color: #ffffff;
+      font-size: 14px;
+      text-decoration: none;
+      word-break: break-word;
+    }
+
+    @media (max-width: 640px) {
+      .cover, .back-cover { padding: 30px 20px 26px; }
+      .chapter-band { padding: 11px 16px; font-size: 9.8px; letter-spacing: 0.09em; }
+      .page-body { padding: 20px 16px 16px; }
+      .page-footer { padding: 11px 16px 14px; }
+      .two-col, .three-col, .mod-grid, .contact-grid { grid-template-columns: 1fr; }
+      .page { min-height: auto; }
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      body { background: #ffffff; }
+      .toolbar { display: none !important; }
+      .book { max-width: none; margin: 0; padding: 0; }
+      .page {
+        width: 210mm;
+        min-height: 297mm;
+        height: 297mm;
+        margin: 0;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        page-break-after: always;
+        break-after: page;
+        overflow: hidden;
+      }
+      .page:last-child { page-break-after: auto; break-after: auto; }
+      .cover, .back-cover, .chapter-band, .bp-card, .bp-num, .bp-tag, .learn-box,
+      .callout, .checklist-box, .toc-badge, table.guide-table th, .pull-quote,
+      .diagram-box, .toc-pill-footer, .edition-pill, .mod-item {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Preview / Save as PDF Bar -->
+  <div class="toolbar">
+    <div class="toolbar-title">
+      <strong>AI PRODUCTIVITY TOOLKIT</strong>
+      <span>VANFIREZ MUSEUM · Edition 01</span>
+    </div>
+    <div class="toolbar-actions">
+      <a href="#toc" class="btn btn-ghost">Contents</a>
+      <button type="button" class="btn btn-gold" onclick="window.print()">Save as PDF / Print</button>
+      <a href="/api/books/ai-productivity-toolkit?download=1" class="btn btn-ghost" download="AI-PRODUCTIVITY-TOOLKIT-VANFIREZ-MUSEUM.html">Download File</a>
+    </div>
+  </div>
+
+  <main class="book">
+
+    <!-- ==================== PAGE 001: COVER ==================== -->
+    <section class="page cover" id="cover">
+      <div class="cover-grid" aria-hidden="true"></div>
+
+      <div class="cover-top">
+        <span class="edition-pill">VANFIREZ MUSEUM · Edition 01</span>
+        <span class="brand-lockup">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="28" height="28" rx="6" stroke="#D4AF5A" stroke-width="2"/>
+            <path d="M8 10L16 23L24 10" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="16" cy="11" r="2.2" fill="#D4AF5A"/>
+          </svg>
+          VFZ-TEC-03
+        </span>
+      </div>
+
+      <div class="cover-main">
+        <p class="cover-kicker">VANFIREZ GROUP · Technology Track</p>
+        <h1 class="cover-title">
+          AI PRODUCTIVITY
+          <span class="gold-word">TOOLKIT</span>
+        </h1>
+        <p class="cover-subtitle">
+          <strong>46 Tested Prompt Architectures</strong>, Workflow Blueprints &amp; Operational Checklists for Modern Operators, Researchers &amp; Builders.
+        </p>
+
+        <!-- Bespoke Workflow Prism & Blueprint Vector Illustration -->
+        <div class="hero-stage">
+          <svg width="318" height="280" viewBox="0 0 318 280" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Geometric AI workflow prism and structured blueprint node network">
+            <!-- Outer blueprint rings -->
+            <circle cx="159" cy="136" r="122" stroke="#D4AF5A" stroke-opacity="0.28" stroke-width="1.4" stroke-dasharray="6 6"/>
+            <circle cx="159" cy="136" r="98" fill="#091D3B" stroke="#2C67BF" stroke-width="1.8"/>
+
+            <!-- Connection links -->
+            <line x1="159" y1="62" x2="226" y2="112" stroke="#D4AF5A" stroke-width="1.6" stroke-opacity="0.7"/>
+            <line x1="159" y1="62" x2="92" y2="112" stroke="#5A93E6" stroke-width="1.6" stroke-opacity="0.7"/>
+            <line x1="92" y1="112" x2="122" y2="196" stroke="#5A93E6" stroke-width="1.6" stroke-opacity="0.7"/>
+            <line x1="226" y1="112" x2="196" y2="196" stroke="#D4AF5A" stroke-width="1.6" stroke-opacity="0.7"/>
+            <line x1="122" y1="196" x2="196" y2="196" stroke="#5A93E6" stroke-width="1.6" stroke-opacity="0.7"/>
+            <line x1="92" y1="112" x2="226" y2="112" stroke="#D4AF5A" stroke-width="1.2" stroke-dasharray="4 3" stroke-opacity="0.5"/>
+
+            <!-- Central Isometric Prism -->
+            <polygon points="159,86 202,118 159,152 116,118" fill="#1E4B8F" stroke="#D4AF5A" stroke-width="1.8"/>
+            <polygon points="116,118 159,152 159,186 116,152" fill="#0E2A55" stroke="#5A93E6" stroke-width="1.3"/>
+            <polygon points="202,118 159,152 159,186 202,152" fill="#163E7A" stroke="#D4AF5A" stroke-width="1.3"/>
+            <!-- Center spark -->
+            <path d="M159 104 L163 114 L173 118 L163 122 L159 132 L155 122 L145 118 L155 114 Z" fill="#F5D782"/>
+
+            <!-- Outer Nodes -->
+            <circle cx="159" cy="62" r="10" fill="#D4AF5A"/>
+            <text x="159" y="65.5" text-anchor="middle" font-size="8" font-weight="800" fill="#0B1C36" font-family="monospace">R</text>
+            <circle cx="92" cy="112" r="10" fill="#2C67BF" stroke="#FFFFFF" stroke-width="1.5"/>
+            <text x="92" y="115.5" text-anchor="middle" font-size="8" font-weight="800" fill="#FFFFFF" font-family="monospace">C</text>
+            <circle cx="226" cy="112" r="10" fill="#2C67BF" stroke="#FFFFFF" stroke-width="1.5"/>
+            <text x="226" y="115.5" text-anchor="middle" font-size="8" font-weight="800" fill="#FFFFFF" font-family="monospace">T</text>
+            <circle cx="122" cy="196" r="10" fill="#143260" stroke="#D4AF5A" stroke-width="1.5"/>
+            <text x="122" y="199.5" text-anchor="middle" font-size="8" font-weight="800" fill="#D4AF5A" font-family="monospace">F</text>
+            <circle cx="196" cy="196" r="10" fill="#143260" stroke="#D4AF5A" stroke-width="1.5"/>
+            <text x="196" y="199.5" text-anchor="middle" font-size="8" font-weight="800" fill="#D4AF5A" font-family="monospace">C</text>
+
+            <!-- Floating Blueprint Card -->
+            <g transform="translate(178, 208)">
+              <rect x="0" y="0" width="128" height="58" rx="8" fill="#FFFFFF" stroke="#D4AF5A" stroke-width="1.8"/>
+              <rect x="9" y="9" width="12" height="12" rx="3" fill="#0B1C36"/>
+              <path d="M12 15L14.5 17.5L18.5 12.5" stroke="#D4AF5A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="27" y="18.5" font-family="Arial, sans-serif" font-size="8.6" font-weight="700" fill="#0B1C36">BLUEPRINT ACTIVE</text>
+              <text x="10" y="37" font-family="monospace" font-size="13.5" font-weight="800" fill="#0B1C36">46 TEMPLATES</text>
+              <text x="10" y="50" font-family="Arial, sans-serif" font-size="8.2" font-weight="600" fill="#4D607B">Copy · Paste · Verify · Ship</text>
+            </g>
+
+            <!-- Top-left Tag -->
+            <g transform="translate(10, 26)">
+              <rect x="0" y="0" width="110" height="44" rx="7" fill="#0E2547" stroke="#D4AF5A" stroke-width="1.3"/>
+              <text x="10" y="17" font-family="Arial, sans-serif" font-size="7.8" font-weight="700" letter-spacing="1" fill="#D4AF5A">FRAMEWORK</text>
+              <text x="10" y="34" font-family="monospace" font-size="11.5" font-weight="800" fill="#FFFFFF">R · C · T · F · C</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="cover-bottom">
+        <p class="cover-author">By <span>Akachukwu Nwankwo</span></p>
+        <p class="cover-tags">Prompt Architecture · Research · Writing · Operations · Automation</p>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 002: WELCOME & GOLDEN RULES ==================== -->
+    <section class="page" id="welcome">
+      <div class="chapter-band">
+        <span>Welcome &amp; Operating Charter</span>
+        <span class="part-tag">VANFIREZ MUSEUM</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Eliminate Trial-and-Error</h1>
+        <p class="page-subtitle">Most people get average answers from AI because they type vague requests. This toolkit fixes that permanently.</p>
+
+        <p>Every day, millions of people type <em>“Write me a business plan”</em> or <em>“Summarize this”</em>—and get back generic, padded paragraphs that still need an hour of rewriting. The gap between a frustrated beginner and a high-output operator is rarely which AI tool they pay for. It is the <strong>structure of the brief</strong> and the <strong>repeatable workflow wrapped around it</strong>.</p>
+
+        <p>This toolkit gives you <strong>46 battle-tested, model-agnostic prompt blueprints</strong> you can drop straight into any modern AI assistant today—built for research, sharp writing, client communication, strategy, spreadsheets, team SOPs, and smart automation.</p>
+
+        <div class="learn-box">
+          <div class="learn-box-title">Edition &amp; License Details</div>
+          <table class="guide-table compact" style="margin:5px 0 0; background:#fff;">
+            <tr><th style="width:32%;">Title</th><td><strong>AI Productivity Toolkit</strong></td></tr>
+            <tr><th>Accession Code</th><td><code>VFZ-TEC-03</code> · Edition 01 (2026)</td></tr>
+            <tr><th>Author &amp; Publisher</th><td>Akachukwu Nwankwo · VANFIREZ MUSEUM (VANFIREZ GROUP Technology Track)</td></tr>
+            <tr><th>Scope</th><td>24 A4 Pages · 8 Modules · 46 Numbered Blueprints + 3 Printable Appendices</td></tr>
+            <tr><th>License</th><td>Individual operator / study reference license. Do not resell or redistribute publicly.</td></tr>
+            <tr><th>Official Storefront</th><td>https://vanfirez-museum.netlify.app</td></tr>
+          </table>
+        </div>
+
+        <h2 class="sec-head">The 5 Rules of High-Signal AI Work</h2>
+        <div class="two-col">
+          <div class="info-card">
+            <h4>1. Never Paste Secrets</h4>
+            <p>Never paste passwords, API keys, bank details, national IDs, or confidential client contracts into public AI chats. Replace real names with placeholders like <code>[CLIENT_A]</code>.</p>
+          </div>
+          <div class="info-card">
+            <h4>2. You Are the Editor-in-Chief</h4>
+            <p>Treat AI as a fast, tireless junior analyst—never an unquestioned authority. Verify every statistic, date, legal detail, price, and URL before sending or publishing.</p>
+          </div>
+          <div class="info-card">
+            <h4>3. Brief With Structure</h4>
+            <p>Always fill the bracketed slots <code>[LIKE THIS]</code> in each blueprint. The richer your real context, the less robotic and more usable the output becomes.</p>
+          </div>
+          <div class="info-card">
+            <h4>4. Iterate—Don't Restart</h4>
+            <p>When a draft is 70% right, do not rewrite the whole prompt. Give two surgical notes: <em>“Cut intro fluff by half”</em> or <em>“Make tone warmer and cite assumptions.”</em></p>
+          </div>
+        </div>
+        <div class="info-card" style="margin-bottom:14px;">
+          <h4>5. Compound Your Winning Prompts</h4>
+          <p>Whenever a customized prompt saves you 20+ minutes, log it inside <strong>Appendix A</strong> or a pinned note so you never have to re-invent your best thinking twice.</p>
+        </div>
+
+        <div class="callout callout-idea">
+          <span class="callout-label">How to Read Blueprint Tags</span>
+          <p>Every blueprint card includes a bold number (<strong>#01–#46</strong>), copy-paste monospace template with fillable <code>[BRACKETS]</code>, a category tag, and a one-line <strong>Pro Tip</strong> so you get clean results on the first run.</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AI PRODUCTIVITY TOOLKIT — Edition 01</span>
+        <span class="pg-num">002</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 003: TABLE OF CONTENTS ==================== -->
+    <section class="page" id="toc">
+      <div class="chapter-band">
+        <span>Navigation</span>
+        <span class="part-tag">46 Tested Blueprints</span>
+      </div>
+      <div class="page-body">
+        <div class="toc-header">
+          <p class="toc-brand">AI Productivity Toolkit</p>
+          <p class="toc-kicker">Table of Contents</p>
+          <p class="toc-note">Tap any module to jump straight to its copy-paste prompt blueprints &amp; checklists</p>
+        </div>
+
+        <p class="toc-part">Orientation</p>
+        <a class="toc-row" href="#welcome">
+          <span class="toc-badge gold">★</span>
+          <span class="toc-meta"><span class="toc-title">Welcome, License &amp; The 5 Rules of High-Signal AI Work</span><span class="toc-time">Privacy, verification &amp; usage guide</span></span>
+          <span class="toc-dots"></span><span class="toc-page">002</span>
+        </a>
+        <a class="toc-row" href="#os">
+          <span class="toc-badge gold">00</span>
+          <span class="toc-meta"><span class="toc-title">The AI Productivity Operating System</span><span class="toc-time">4-stage workflow loop &amp; tool selection matrix</span></span>
+          <span class="toc-dots"></span><span class="toc-page">004</span>
+        </a>
+
+        <p class="toc-part">Part I — Prompt Architecture &amp; Foundations</p>
+        <a class="toc-row" href="#m1">
+          <span class="toc-badge">01</span>
+          <span class="toc-meta"><span class="toc-title">Prompt Architecture: The R-C-T-F-C Framework</span><span class="toc-time">Blueprints #01–#05 · Weak vs. engineered prompts</span></span>
+          <span class="toc-dots"></span><span class="toc-page">005</span>
+        </a>
+        <a class="toc-row" href="#m2">
+          <span class="toc-badge">02</span>
+          <span class="toc-meta"><span class="toc-title">Deep Research &amp; Knowledge Synthesis</span><span class="toc-time">Blueprints #06–#11 · Fact-checking &amp; PDFs</span></span>
+          <span class="toc-dots"></span><span class="toc-page">007</span>
+        </a>
+
+        <p class="toc-part">Part II — Content, Research &amp; Communication</p>
+        <a class="toc-row" href="#m3">
+          <span class="toc-badge">03</span>
+          <span class="toc-meta"><span class="toc-title">Writing, Editing &amp; Content Production</span><span class="toc-time">Blueprints #12–#17 · Anti-slop voice guide</span></span>
+          <span class="toc-dots"></span><span class="toc-page">009</span>
+        </a>
+        <a class="toc-row" href="#m4">
+          <span class="toc-badge">04</span>
+          <span class="toc-meta"><span class="toc-title">Email, Meetings &amp; Client Communication</span><span class="toc-time">Blueprints #18–#23 · Proposals &amp; boundaries</span></span>
+          <span class="toc-dots"></span><span class="toc-page">011</span>
+        </a>
+        <a class="toc-row" href="#m5">
+          <span class="toc-badge">05</span>
+          <span class="toc-meta"><span class="toc-title">Strategy, Decisions &amp; Problem Solving</span><span class="toc-time">Blueprints #24–#29 · Decision matrix diagram</span></span>
+          <span class="toc-dots"></span><span class="toc-page">013</span>
+        </a>
+
+        <p class="toc-part">Part III — Operations, Data &amp; Automation</p>
+        <a class="toc-row" href="#m6">
+          <span class="toc-badge">06</span>
+          <span class="toc-meta"><span class="toc-title">Spreadsheets, Data Analysis &amp; Technical Tasks</span><span class="toc-time">Blueprints #30–#35 · Formulas, CSVs &amp; debugging</span></span>
+          <span class="toc-dots"></span><span class="toc-page">015</span>
+        </a>
+        <a class="toc-row" href="#m7">
+          <span class="toc-badge">07</span>
+          <span class="toc-meta"><span class="toc-title">SOPs, Project Management &amp; Team Operations</span><span class="toc-time">Blueprints #36–#41 · Playbooks &amp; delegation</span></span>
+          <span class="toc-dots"></span><span class="toc-page">017</span>
+        </a>
+        <a class="toc-row" href="#m8">
+          <span class="toc-badge">08</span>
+          <span class="toc-meta"><span class="toc-title">Automation Workflows &amp; Prompt Libraries</span><span class="toc-time">Blueprints #42–#46 · Human-in-loop pipeline</span></span>
+          <span class="toc-dots"></span><span class="toc-page">019</span>
+        </a>
+
+        <p class="toc-part">Printable Operational Appendices</p>
+        <a class="toc-row" href="#appA">
+          <span class="toc-badge gold">A</span>
+          <span class="toc-meta"><span class="toc-title">Personal Prompt Library &amp; Reuse Tracker</span><span class="toc-time">Naming system &amp; printable index sheet</span></span>
+          <span class="toc-dots"></span><span class="toc-page">021</span>
+        </a>
+        <a class="toc-row" href="#appB">
+          <span class="toc-badge gold">B</span>
+          <span class="toc-meta"><span class="toc-title">Pre-Ship Quality, Privacy &amp; ROI Checklist</span><span class="toc-time">Final gate before anything reaches clients</span></span>
+          <span class="toc-dots"></span><span class="toc-page">022</span>
+        </a>
+        <a class="toc-row" href="#appC">
+          <span class="toc-badge gold">C</span>
+          <span class="toc-meta"><span class="toc-title">Quick-Modifier Cheat Sheet &amp; Output Formats</span><span class="toc-time">24 instant 1-line steer commands</span></span>
+          <span class="toc-dots"></span><span class="toc-page">023</span>
+        </a>
+
+        <div class="toc-pill-footer">
+          © 2026 VANFIREZ MUSEUM · AI Productivity Toolkit (VFZ-TEC-03) · 46 Blueprints · Zero Fluff
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AI PRODUCTIVITY TOOLKIT — Table of Contents</span>
+        <span class="pg-num">003</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 004: OPERATING SYSTEM ==================== -->
+    <section class="page" id="os">
+      <div class="chapter-band">
+        <span>Module 00 · Workflow Architecture</span>
+        <span class="part-tag">Start Here</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">The AI Productivity System</h1>
+        <p class="page-subtitle">A simple 4-stage loop that cuts drafting time in half while keeping your own judgment in charge.</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 680 128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="4-stage AI productivity workflow: Brief, Draft, Critique, Ship">
+            <rect x="12" y="24" width="144" height="72" rx="9" fill="#0B1C36"/>
+            <text x="84" y="49" text-anchor="middle" font-size="11" font-weight="800" fill="#D4AF5A" font-family="Arial">1 · BRIEF</text>
+            <text x="84" y="65" text-anchor="middle" font-size="8.6" fill="#FFFFFF" font-family="Arial">Set Role, Context, Goal</text>
+            <text x="84" y="79" text-anchor="middle" font-size="8" fill="#A9C6F0" font-family="Arial">&amp; exact output format</text>
+            <path d="M158 60 L176 60" stroke="#2C67BF" stroke-width="3"/>
+            <polygon points="174,54 184,60 174,66" fill="#2C67BF"/>
+
+            <rect x="186" y="24" width="144" height="72" rx="9" fill="#143260" stroke="#D4AF5A" stroke-width="1.5"/>
+            <text x="258" y="49" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF" font-family="Arial">2 · DRAFT</text>
+            <text x="258" y="65" text-anchor="middle" font-size="8.6" fill="#E6EEF9" font-family="Arial">Generate 2–3 options,</text>
+            <text x="258" y="79" text-anchor="middle" font-size="8" fill="#BFD4F2" font-family="Arial">outlines or rough builds</text>
+            <path d="M332 60 L350 60" stroke="#2C67BF" stroke-width="3"/>
+            <polygon points="348,54 358,60 348,66" fill="#2C67BF"/>
+
+            <rect x="360" y="24" width="144" height="72" rx="9" fill="#EEF4FC" stroke="#2C67BF" stroke-width="1.6"/>
+            <text x="432" y="49" text-anchor="middle" font-size="11" font-weight="800" fill="#0B1C36" font-family="Arial">3 · CRITIQUE</text>
+            <text x="432" y="65" text-anchor="middle" font-size="8.6" fill="#4D607B" font-family="Arial">Fact-check, trim fluff,</text>
+            <text x="432" y="79" text-anchor="middle" font-size="8" fill="#4D607B" font-family="Arial">spot weak assumptions</text>
+            <path d="M506 60 L524 60" stroke="#D4AF5A" stroke-width="3"/>
+            <polygon points="522,54 532,60 522,66" fill="#D4AF5A"/>
+
+            <rect x="534" y="24" width="134" height="72" rx="9" fill="#D4AF5A"/>
+            <text x="601" y="49" text-anchor="middle" font-size="11" font-weight="800" fill="#0B1C36" font-family="Arial">4 · SHIP &amp; SAVE</text>
+            <text x="601" y="65" text-anchor="middle" font-size="8.6" fill="#0B1C36" font-family="Arial">Add human voice,</text>
+            <text x="601" y="79" text-anchor="middle" font-size="8" font-weight="700" fill="#0B1C36" font-family="Arial">log winning prompt</text>
+          </svg>
+          <p class="diagram-caption">Figure 0.1 — The Universal 4-Stage Human + AI Execution Loop</p>
+        </div>
+
+        <h2 class="sec-head">Pick Your Best Reader Track</h2>
+        <div class="three-col">
+          <div class="roadmap-card navy">
+            <p class="roadmap-day">Solo Operator / Creator</p>
+            <h3>Save 6–10 hrs / Week</h3>
+            <p>Start with <strong>Modules 01, 03, 04</strong> and Appendix C. Build 5 daily templates you reuse every morning.</p>
+          </div>
+          <div class="roadmap-card">
+            <p class="roadmap-day">Researcher / Student</p>
+            <h3>Learn &amp; Verify Faster</h3>
+            <p>Focus on <strong>Modules 01, 02, 05, 06</strong>. Always cross-check sources and use citation-strict prompts.</p>
+          </div>
+          <div class="roadmap-card gold">
+            <p class="roadmap-day">Founder / Small Team</p>
+            <h3>Document &amp; Scale</h3>
+            <p>Prioritize <strong>Modules 04, 07, 08</strong> plus Appendix B to standardize SOPs, emails, and handoffs.</p>
+          </div>
+        </div>
+
+        <h2 class="sec-head">Model-Agnostic Tool Selection Matrix</h2>
+        <p>Specific apps change every quarter—<strong>task categories do not</strong>. Choose the right class of tool for the job:</p>
+        <table class="guide-table compact">
+          <thead>
+            <tr><th style="width:24%;">Task Type</th><th style="width:38%;">Best Tool Class</th><th>Key Tip</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Deep Writing &amp; Strategy</strong></td><td>General Frontier Chat Assistant (text reasoning)</td><td>Upload sample paragraphs so it mimics your cadence</td></tr>
+            <tr><td><strong>Fact Lookup &amp; News</strong></td><td>Search-Grounded / Web-Browsing AI Assistant</td><td>Always click and read primary linked sources yourself</td></tr>
+            <tr><td><strong>Long PDFs &amp; Manuals</strong></td><td>Long-Context Document Reader / Notebook AI</td><td>Restrict answers strictly to the uploaded text</td></tr>
+            <tr><td><strong>Meetings &amp; Voice Notes</strong></td><td>Speech-to-Text Transcriber + Summary Prompt</td><td>Clean transcripts → extract decisions, owners &amp; dates</td></tr>
+            <tr><td><strong>Spreadsheets &amp; Code</strong></td><td>Code-Capable AI Assistant / IDE Copilot</td><td>Test formulas on a dummy copy before live financial sheets</td></tr>
+            <tr><td><strong>Repeating Tasks</strong></td><td>No-Code Automator (triggers + AI step + webhook)</td><td>Always keep a human approval step for customer emails</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-action">
+          <span class="callout-label">Day-One Setup (5 Minutes)</span>
+          <p>Create one single note or doc titled <strong><code>My Top 10 Prompts</code></strong>. As you test blueprints in this guide, paste your customized versions there with blank <code>[BRACKETS]</code> intact so your personal operating system starts compounding today.</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AI PRODUCTIVITY TOOLKIT — Module 00</span>
+        <span class="pg-num">004</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 005: MODULE 01 (PART 1) ==================== -->
+    <section class="page" id="m1">
+      <div class="chapter-band">
+        <span>Module 01 · Prompt Architecture</span>
+        <span class="part-tag">Part I · Foundations</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">The R-C-T-F-C Framework</h1>
+        <p class="page-subtitle">Five building blocks that turn messy wishes into crisp, executive-ready outputs on the first try.</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 680 124" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="R-C-T-F-C 5-block prompt architecture diagram">
+            <rect x="8" y="18" width="124" height="86" rx="8" fill="#0B1C36"/>
+            <text x="70" y="42" text-anchor="middle" font-size="18" font-weight="800" fill="#D4AF5A" font-family="Georgia">R</text>
+            <text x="70" y="59" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFFFFF" font-family="Arial">ROLE</text>
+            <text x="70" y="75" text-anchor="middle" font-size="8.2" fill="#BFD4F2" font-family="Arial">Who is answering?</text>
+            <text x="70" y="88" text-anchor="middle" font-size="7.6" fill="#A9C6F0" font-family="Arial">e.g. Ops Director</text>
+
+            <rect x="143" y="18" width="124" height="86" rx="8" fill="#143260"/>
+            <text x="205" y="42" text-anchor="middle" font-size="18" font-weight="800" fill="#D4AF5A" font-family="Georgia">C</text>
+            <text x="205" y="59" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFFFFF" font-family="Arial">CONTEXT</text>
+            <text x="205" y="75" text-anchor="middle" font-size="8.2" fill="#BFD4F2" font-family="Arial">Background &amp; audience</text>
+            <text x="205" y="88" text-anchor="middle" font-size="7.6" fill="#A9C6F0" font-family="Arial">Goal, stakes, data</text>
+
+            <rect x="278" y="18" width="124" height="86" rx="8" fill="#2C67BF"/>
+            <text x="340" y="42" text-anchor="middle" font-size="18" font-weight="800" fill="#FFFFFF" font-family="Georgia">T</text>
+            <text x="340" y="59" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFFFFF" font-family="Arial">TASK</text>
+            <text x="340" y="75" text-anchor="middle" font-size="8.2" fill="#E6EEF9" font-family="Arial">Exact action verb</text>
+            <text x="340" y="88" text-anchor="middle" font-size="7.6" fill="#E6EEF9" font-family="Arial">Audit / Draft / Rank</text>
+
+            <rect x="413" y="18" width="124" height="86" rx="8" fill="#EEF4FC" stroke="#2C67BF" stroke-width="1.5"/>
+            <text x="475" y="42" text-anchor="middle" font-size="18" font-weight="800" fill="#0B1C36" font-family="Georgia">F</text>
+            <text x="475" y="59" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0B1C36" font-family="Arial">FORMAT</text>
+            <text x="475" y="75" text-anchor="middle" font-size="8.2" fill="#4D607B" font-family="Arial">Shape of answer</text>
+            <text x="475" y="88" text-anchor="middle" font-size="7.6" fill="#4D607B" font-family="Arial">Table, bullets, JSON</text>
+
+            <rect x="548" y="18" width="124" height="86" rx="8" fill="#FBF6E8" stroke="#D4AF5A" stroke-width="1.6"/>
+            <text x="610" y="42" text-anchor="middle" font-size="18" font-weight="800" fill="#A6822B" font-family="Georgia">C</text>
+            <text x="610" y="59" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0B1C36" font-family="Arial">CONSTRAINTS</text>
+            <text x="610" y="75" text-anchor="middle" font-size="8.2" fill="#8A5314" font-family="Arial">Guardrails &amp; limits</text>
+            <text x="610" y="88" text-anchor="middle" font-size="7.6" fill="#8A5314" font-family="Arial">Word cap, tone, avoid</text>
+          </svg>
+          <p class="diagram-caption">Figure 1.1 — The Five Blocks of Every High-Performing Prompt</p>
+        </div>
+
+        <h2 class="sec-head">Weak Prompt vs. Engineered Prompt</h2>
+        <table class="guide-table">
+          <thead>
+            <tr><th style="width:32%;">Weak Prompt (Vague)</th><th>Engineered R-C-T-F-C Prompt (Sharp)</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><em>“Help me write a sales message for my product.”</em><br/><span style="font-size:11px; color:var(--red-ink);">Result: cheesy, hype-filled, unusable filler.</span></td>
+              <td><strong>Role:</strong> Direct-response editor.<br/><strong>Context:</strong> Selling a ₦4,000 digital handbook to busy young adults on WhatsApp.<br/><strong>Task:</strong> Draft 3 short launch messages emphasizing clarity and zero fluff.<br/><strong>Format:</strong> Numbered options under 70 words each.<br/><strong>Constraints:</strong> No exclamation spam, no fake urgency, plain honest tone.</td>
+            </tr>
+            <tr>
+              <td><em>“Explain marketing.”</em><br/><span style="font-size:11px; color:var(--red-ink);">Result: textbook essay you close immediately.</span></td>
+              <td><strong>Role:</strong> Practical small-business advisor.<br/><strong>Context:</strong> First-time online seller with ₦0 ad budget.<br/><strong>Task:</strong> Give 5 low-cost channels to win my first 10 buyers this month.<br/><strong>Format:</strong> Table (Channel | Daily Action | First Metric).<br/><strong>Constraints:</strong> Skip theory; every step must be doable from a phone.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-idea">
+          <span class="callout-label">Key Rule — Show, Don't Just Tell</span>
+          <p>Adding just <strong>one real example</strong> of the tone or format you love (“few-shot prompting”) improves output quality more than writing three extra paragraphs of instructions.</p>
+        </div>
+
+        <div class="callout callout-mistake">
+          <span class="callout-label">Common Mistake</span>
+          <p>Asking AI to do <strong>five unrelated things inside one giant prompt</strong> (research + outline + write + translate + social posts). Break big projects into short sequential turns so each step gets full focus.</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AI PRODUCTIVITY TOOLKIT — Module 01 · Page 1</span>
+        <span class="pg-num">005</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 006: MODULE 01 (BP 01-05) ==================== -->
+    <section class="page">
+      <div class="chapter-band">
+        <span>Module 01 · Foundation Blueprints</span>
+        <span class="part-tag">Blueprints #01 – #05</span>
+      </div>
+      <div class="page-body">
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#01</span><span class="bp-name">Master Brief Builder</span></div>
+            <span class="bp-tag">Universal</span>
+          </div>
+          <p class="bp-prompt">Act as a [ROLE]. I am working on [PROJECT] for [AUDIENCE]. My goal is [OUTCOME].
+Context you must respect: [KEY FACTS / CONSTRAINTS].
+Task: [SPECIFIC DELIVERABLE].
+Format: [TABLE / CHECKLIST / MEMO / SCRIPT].
+Avoid: [WORDS, CLICHÉS, OR ASSUMPTIONS TO SKIP]. Before finishing, list 3 questions that would make this output even sharper.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Asking for 3 clarifying questions turns a single shot into an immediate expert collaboration.</p>
+        </div>
+
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#02</span><span class="bp-name">Few-Shot Style Cloner</span></div>
+            <span class="bp-tag">Voice</span>
+          </div>
+          <p class="bp-prompt">Study the 2 writing samples below for sentence length, rhythm, vocabulary, and tone:
+[SAMPLE 1]
+[SAMPLE 2]
+Do NOT summarize them. Write a new [FORMAT] about [TOPIC] using that exact style. Keep paragraphs under 3 sentences and flag any phrase that sounds overly formal or robotic.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Save your own best past emails as your personal 2-sample voice kit.</p>
+        </div>
+
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#03</span><span class="bp-name">Reverse-Prompt Interviewer</span></div>
+            <span class="bp-tag">Clarity</span>
+          </div>
+          <p class="bp-prompt">I want to accomplish [ROUGH IDEA], but my thinking is still messy. Do NOT write the final deliverable yet. Interview me with 5 crisp questions—one batch at a time—until you have enough detail. Then write a clean summary brief I can approve.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Best way to start any project when you are staring at a blank page.</p>
+        </div>
+
+        <div class="bp-card gold-accent">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#04</span><span class="bp-name">Devil's Advocate Critic</span></div>
+            <span class="bp-tag">Quality Gate</span>
+          </div>
+          <p class="bp-prompt">Act as a skeptical, experienced [REVIEWER ROLE]. Tear apart the draft/plan below honestly:
+[PASTE DRAFT]
+Return: (1) Top 3 weak assumptions, (2) What a smart critic would attack first, (3) Missing proof or edge cases, (4) Exact rewrite suggestions to fix each weakness.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Run this BEFORE sending important proposals, pricing sheets, or public posts.</p>
+        </div>
+
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#05</span><span class="bp-name">Multi-Step Reasoning Solver</span></div>
+            <span class="bp-tag">Logic</span>
+          </div>
+          <p class="bp-prompt">Solve this complex problem step by step: [PROBLEM].
+1. List all known facts and unknowns.
+2. Propose 2 distinct solution paths with trade-offs.
+3. Recommend the strongest path given [TIME / BUDGET].
+4. End with the very first 15-minute action I should take today.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Asking for 2 paths prevents the AI from latching onto its first generic answer.</p>
+        </div>
+
+        <div class="checklist-box">
+          <p class="checklist-title">Module 01 Action Checklist</p>
+          <div class="check-item"><span class="check-sq"></span><span>I memorize the 5 blocks: Role, Context, Task, Format, Constraints.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I tested Blueprint #01 on one real task I needed to finish this week.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I created a 2-paragraph sample of my own natural writing style for Blueprint #02.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I stopped accepting vague first drafts without running Blueprint #04 (Critic).</span></div>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AI PRODUCTIVITY TOOLKIT — Module 01 · Page 2</span>
+        <span class="pg-num">006</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 007: MODULE 02 (BP 06-08) ==================== -->
+    <section class="page" id="m2">
+      <div class="chapter-band">
+        <span>Module 02 · Research &amp; Synthesis</span>
+        <span class="part-tag">Blueprints #06 – #08</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Deep Research &amp; Synthesis</h1>
+        <p class="page-subtitle">Distill reports, compare options, and audit claims—without getting fooled by confident hallucinations.</p>
+
+        <div class="learn-box">
+          <div class="learn-box-title">Anti-Hallucination Ground Rules</div>
+          <ul>
+            <li>Always add: <em>“If something is not in the text provided, write NOT STATED—do not invent facts.”</em></li>
+            <li>Never rely on AI memory for live prices, laws, medical advice, or recent stats without primary links.</li>
+          </ul>
+        </div>
+
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#06</span><span class="bp-name">Rapid Topic Briefing</span></div>
+            <span class="bp-tag">Research</span>
+          </div>
+          <p class="bp-prompt">Give me a sharp 1-page briefing on [TOPIC] for a smart beginner.
+Structure:
+• Plain-English definition (2 sentences)
+• Why it matters right now (3 bullets)
+• Top 5 terms I must know
+• Common misconceptions people get wrong
+• 3 primary sources/keywords to verify independently.
+Skip fluff and hype.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Gets you 80% fluent on an unfamiliar field in under 3 minutes.</p>
+        </div>
+
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#07</span><span class="bp-name">Long PDF / Report Extractor</span></div>
+            <span class="bp-tag">Synthesis</span>
+          </div>
+          <p class="bp-prompt">Use ONLY the uploaded/pasted document below. Do not add outside knowledge.
+Extract:
+1. Core thesis in 2 sentences
+2. Top 5 actionable findings (with section/page references if visible)
+3. Key numbers, dates, or thresholds in a compact table
+4. Open questions or caveats the author admits.
+If a section lacks data, explicitly state "NOT STATED."</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Works dramatically better when you upload clean text or searchable PDFs rather than blurry photos.</p>
+        </div>
+
+        <div class="bp-card gold-accent">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#08</span><span class="bp-name">Side-by-Side Comparison Matrix</span></div>
+            <span class="bp-tag">Evaluation</span>
+          </div>
+          <p class="bp-prompt">Compare [OPTION A], [OPTION B], and [OPTION C] for my specific use case: [USE CASE &amp; BUDGET].
+Build a Markdown table with rows: Core Strength, Biggest Drawback, Hidden Cost, Learning Curve, Best For, Worst For.
+End with a direct verdict: which ONE should I pick and what condition would flip the answer?</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Ideal for comparing software tools, suppliers, phones, hosting plans, or study tracks.</p>
+        </div>
+
+        <div class="callout callout-mistake">
+          <span class="callout-label">Common Mistake</span>
+          <p><strong>Asking for “Give me 5 academic citations” in a non-browsing chat.</strong> Language models frequently stitch together realistic-sounding author names and fake paper titles. Only verify citations via live web search, Google Scholar, or uploaded PDFs.</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AI PRODUCTIVITY TOOLKIT — Module 02 · Page 1</span>
+        <span class="pg-num">007</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 008: MODULE 02 (BP 09-11) ==================== -->
+    <section class="page">
+      <div class="chapter-band">
+        <span>Module 02 · Verification &amp; Translation</span>
+        <span class="part-tag">Blueprints #09 – #11</span>
+      </div>
+      <div class="page-body">
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#09</span><span class="bp-name">Claim &amp; Assumption Auditor</span></div>
+            <span class="bp-tag">Fact-Check</span>
+          </div>
+          <p class="bp-prompt">Read this text/article/pitch carefully:
+[PASTE TEXT]
+Separate it into 3 lists:
+1. Verifiable factual claims (flag exact numbers/dates I should double-check)
+2. Unproven opinions or bold assumptions
+3. Missing evidence or logical leaps.
+Assign each item a verification priority: High / Medium / Low.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Use this before sharing viral statistics, vendor promises, or investment pitches.</p>
+        </div>
+
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#10</span><span class="bp-name">Trend &amp; Pattern Synthesizer</span></div>
+            <span class="bp-tag">Insight</span>
+          </div>
+          <p class="bp-prompt">Analyze these [NUMBER] customer notes / survey replies / articles below:
+[PASTE NOTES]
+Cluster them into the top 4–6 repeating themes. For each theme report: Frequency (approx. count), One representative quote (verbatim!), Root frustration or desire, and One practical opportunity we could act on immediately.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Turns messy WhatsApp reviews or support tickets into instant product gold.</p>
+        </div>
+
+        <div class="bp-card gold-accent">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#11</span><span class="bp-name">Plain-English Jargon Translator</span></div>
+            <span class="bp-tag">Clarity</span>
+          </div>
+          <p class="bp-prompt">Rewrite the dense technical/legal/academic passage below so an intelligent 15-year-old understands it clearly on the first read—WITHOUT losing accuracy:
+[PASTE PASSAGE]
+Include: (1) One-sentence takeaway, (2) Clean everyday analogy, (3) Any red-flag clause or obligation I need to pay attention to.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Great for privacy policies, lease agreements, engineering notes, and medical handouts.</p>
+        </div>
+
+        <h2 class="sec-head">The 3-Second Fact-Check Habit</h2>
+        <div class="three-col">
+          <div class="info-card">
+            <h4>1. Numbers &amp; Currency</h4>
+            <p>Recompute totals and percentages with a calculator—LLMs occasionally mis-add long tables.</p>
+          </div>
+          <div class="info-card">
+            <h4>2. Dates &amp; Recency</h4>
+            <p>Confirm policies, pricing, and specs haven't changed since the source's publication date.</p>
+          </div>
+          <div class="info-card">
+            <h4>3. Original Source</h4>
+            <p>Always click one layer deeper past any summary to read the exact primary paragraph.</p>
+          </div>
+        </div>
+
+        <div class="checklist-box">
+          <p class="checklist-title">Module 02 Action Checklist</p>
+          <div class="check-item"><span class="check-sq"></span><span>I add the “NOT STATED” guardrail whenever summarizing documents.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I tested Blueprint #08 to compare two real options I'm deciding between.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I verified every number, date, and source URL manually before quoting it.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I ran Blueprint #10 on real customer questions, feedback, or study notes.</span></div>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AI PRODUCTIVITY TOOLKIT — Module 02 · Page 2</span>
+        <span class="pg-num">008</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 009: MODULE 03 (BP 12-14) ==================== -->
+    <section class="page" id="m3">
+      <div class="chapter-band">
+        <span>Module 03 · Writing &amp; Content</span>
+        <span class="part-tag">Blueprints #12 – #14</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Writing &amp; Content Production</h1>
+        <p class="page-subtitle">Publish crisp, human prose that people finish reading—zero robotic filler allowed.</p>
+
+        <div class="bp-card gold-accent">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#12</span><span class="bp-name">Anti-Slop Voice Rewriter</span></div>
+            <span class="bp-tag">Editing</span>
+          </div>
+          <p class="bp-prompt">Rewrite the draft below so it sounds like a sharp, direct human practitioner speaking plainly to a colleague:
+[PASTE DRAFT]
+Rules:
+• Cut empty filler intros ("In today's fast-paced world...")
+• Replace vague hype words (delve, unlock, revolutionary, seamless, tapestry, elevate) with concrete verbs
+• Mix short punchy sentences with medium ones
+• Keep my core facts intact; shorten total word count by 20%.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> The single fastest way to make any AI-assisted writing sound genuinely yours.</p>
+        </div>
+
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#13</span><span class="bp-name">Long-Form Article / Guide Outliner</span></div>
+            <span class="bp-tag">Structure</span>
+          </div>
+          <p class="bp-prompt">Build a high-retention outline for a [WORD COUNT]-word article/guide titled "[WORKING TITLE]" aimed at [READER].
+For every section include:
+• Clear H2 heading (benefit-driven, not generic)
+• Core point in 1 sentence
+• Specific example, checklist, or proof to include
+• Transition line to the next section.
+Flag anywhere my own personal story or screenshot should go.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Humans supply the lived experience; AI handles structure and momentum.</p>
+        </div>
+
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#14</span><span class="bp-name">Hook &amp; Headline Lab</span></div>
+            <span class="bp-tag">Attention</span>
+          </div>
+          <p class="bp-prompt">Generate 12 distinct headlines/opening hooks for [TOPIC / PRODUCT] targeting [AUDIENCE].
+Group them: 3 Curiosity-led · 3 Problem/Pain-led · 3 Direct Benefit · 3 Contrarian/Myth-busting.
+Constraints: Under 12 words each. Zero clickbait promises the content cannot back up. Star (*) the top 2 you recommend testing.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Never settle for headline #1—test two angles with real readers or buyers.</p>
+        </div>
+
+        <h2 class="sec-head">Instant “Sounds Like AI” Word Ban List</h2>
+        <table class="guide-table compact">
+          <thead>
+            <tr><th style="width:45%;">Words That Scream Generic AI</th><th>Say This Instead</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><em>“In today’s fast-paced digital landscape...”</em></td><td>Delete the sentence entirely—open with the real problem.</td></tr>
+            <tr><td><em>Delve / Dive deep into / Unpack</em></td><td>Look closely at / examine / break down</td></tr>
+            <tr><td><em>Revolutionize / Game-changer / Supercharge</em></td><td>Save 3 hours / cut errors / double reply speed</td></tr>
+            <tr><td><em>Seamless / Cutting-edge / Robust / Holistic</em></td><td>Describe specifically what works smoothly and why</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="page-footer">
+        <span>AI PRODUCTIVITY TOOLKIT — Module 03 · Page 1</span>
+        <span class="pg-num">009</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 010: MODULE 03 (BP 15-17) ==================== -->
+    <section class="page">
+      <div class="chapter-band">
+        <span>Module 03 · Repurposing &amp; Polish</span>
+        <span class="part-tag">Blueprints #15 – #17</span>
+      </div>
+      <div class="page-body">
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#15</span><span class="bp-name">1-to-7 Content Repurposer</span></div>
+            <span class="bp-tag">Distribution</span>
+          </div>
+          <p class="bp-prompt">Turn this one core piece ([BLOG / SCRIPT / NOTE]) into 7 platform-native assets WITHOUT repeating the exact same phrasing:
+1. Short punchy X/Threads post (5 lines max)
+2. LinkedIn post with story hook
+3. 5-slide carousel outline (Title + 1 line per slide)
+4. 45-second video talking-points script
+5. WhatsApp/Telegram broadcast blurb (&lt;80 words)
+6. Email newsletter teaser + CTA
+7. One quotable pull-line.
+Source text: [PASTE]</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Write once thoughtfully—distribute cleanly everywhere without burning out.</p>
+        </div>
+
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#16</span><span class="bp-name">Executive Summary Distiller</span></div>
+            <span class="bp-tag">Clarity</span>
+          </div>
+          <p class="bp-prompt">Condense the long document below into a crisp Executive Summary busy decision-makers can read in 45 seconds:
+• Bottom-line recommendation (1 sentence)
+• 3 supporting facts/numbers
+• Key risk + mitigation
+• Immediate next decision needed (Who + By when).
+Max 160 words. Text: [PASTE]</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Paste this at the very top of every proposal, report, or pitch deck.</p>
+        </div>
+
+        <div class="bp-card gold-accent">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#17</span><span class="bp-name">Clarity &amp; Concision Editor</span></div>
+            <span class="bp-tag">Line Edit</span>
+          </div>
+          <p class="bp-prompt">Act as a ruthless copy editor. Edit the text below strictly for clarity, flow, and grammar—keep my personal voice and vocabulary intact:
+[PASTE TEXT]
+Return: (1) Clean revised version, (2) Bullet list of the 5 most impactful edits you made and why, (3) Reading level estimate.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Reviewing the 5 edit notes quietly makes YOU a sharper writer every month.</p>
+        </div>
+
+        <div class="pull-quote">
+          “Good AI writing removes friction. Great human editing adds specificity, taste, and proof.”
+          <span>VANFIREZ MUSEUM · Editorial Principle</span>
+        </div>
+
+        <div class="checklist-box">
+          <p class="checklist-title">Module 03 Action Checklist</p>
+          <div class="check-item"><span class="check-sq"></span><span>I read finished copy out loud once—if a phrase sounds awkward aloud, rewrite it.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I replaced abstract hype words with real numbers, steps, or examples.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I repurposed one existing guide or post using Blueprint #15.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I added at least one original observation AI could never have guessed.</span></div>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AI PRODUCTIVITY TOOLKIT — Module 03 · Page 2</span>
+        <span class="pg-num">010</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 011: MODULE 04 (BP 18-20) ==================== -->
+    <section class="page" id="m4">
+      <div class="chapter-band">
+        <span>Module 04 · Communication &amp; Meetings</span>
+        <span class="part-tag">Blueprints #18 – #20</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Email, Meetings &amp; Clients</h1>
+        <p class="page-subtitle">Handle tricky messages calmly, close proposals faster, and turn raw chats into crisp action lists.</p>
+
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#18</span><span class="bp-name">3-Tone Email Responder</span></div>
+            <span class="bp-tag">Inbox</span>
+          </div>
+          <p class="bp-prompt">Draft 3 replies to the message below so I can choose the best fit:
+1. Warm &amp; collaborative
+2. Brief, crisp &amp; direct
+3. Firm &amp; boundary-setting (polite, zero hostility).
+My key facts/goal: [GOAL]. Max 90 words each. No fake apologies.
+Incoming message: [PASTE MESSAGE]</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Huge time-saver when replying while tired, frustrated, or rushed.</p>
+        </div>
+
+        <div class="bp-card gold-accent">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#19</span><span class="bp-name">Messy Notes → Action Summary</span></div>
+            <span class="bp-tag">Meetings</span>
+          </div>
+          <p class="bp-prompt">Convert these rough meeting notes / voice transcript into a clean follow-up summary:
+[PASTE NOTES]
+Include strictly:
+• Decisions Made (bullets)
+• Action Table (Task | Owner | Deadline | Status)
+• Unresolved Questions / Blockers.
+Do NOT invent owners or deadlines—mark missing ones as "TBD."</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Send this summary within 10 minutes of every meeting—instant leadership signal.</p>
+        </div>
+
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#20</span><span class="bp-name">Difficult Conversation Script</span></div>
+            <span class="bp-tag">Leadership</span>
+          </div>
+          <p class="bp-prompt">I need to speak with [RELATIONSHIP] about [ISSUE: late delivery / price raise / missed deadline].
+Desired outcome: [OUTCOME]. I want to stay calm, respectful, and unambiguous.
+Give me: (1) Non-defensive opening line, (2) 3 clear facts to state, (3) Likely pushback + calm reply, (4) Agreed next step line.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Practice reading the opening line once—takes emotional heat out of tough calls.</p>
+        </div>
+
+        <div class="callout callout-idea">
+          <span class="callout-label">Privacy Reminder</span>
+          <p>Before pasting client threads or contracts into Blueprints #18–#20, replace real customer names, phone numbers, email addresses, and bank numbers with placeholders like <code>[NAME]</code> or <code>[AMOUNT]</code>.</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AI PRODUCTIVITY TOOLKIT — Module 04 · Page 1</span>
+        <span class="pg-num">011</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 012: MODULE 04 (BP 21-23) ==================== -->
+    <section class="page">
+      <div class="chapter-band">
+        <span>Module 04 · Proposals &amp; Follow-Ups</span>
+        <span class="part-tag">Blueprints #21 – #23</span>
+      </div>
+      <div class="page-body">
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#21</span><span class="bp-name">One-Page Client Proposal Drafter</span></div>
+            <span class="bp-tag">Sales</span>
+          </div>
+          <p class="bp-prompt">Write a clean 1-page proposal for [CLIENT TYPE] needing [SERVICE].
+Facts: Scope = [INCLUDED], Out-of-scope = [EXCLUDED], Timeline = [DAYS/WEEKS], Fee = [PRICE &amp; PAYMENT TERMS].
+Sections: Problem Understanding · Proposed Approach · Deliverables Table · Timeline · Investment · Simple Next Step.
+Keep language confident, plain, and jargon-free.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Listing what is <em>excluded</em> prevents 90% of frustrating mid-project disputes.</p>
+        </div>
+
+        <div class="bp-card gold-accent">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#22</span><span class="bp-name">Scope-Creep Boundary Reply</span></div>
+            <span class="bp-tag">Protection</span>
+          </div>
+          <p class="bp-prompt">A client just requested an extra task ([EXTRA REQUEST]) outside our agreed scope ([ORIGINAL SCOPE]).
+Draft a warm, professional reply that: (1) Acknowledges it's a smart idea, (2) Clarifies it sits outside current scope, (3) Offers two clear options: Option A (ship original scope on schedule) vs. Option B (add extra work for [FEE] and [EXTRA DAYS]). Under 110 words.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Calm “Yes, and here’s the option” beats defensive “No, we didn’t agree to that” every time.</p>
+        </div>
+
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#23</span><span class="bp-name">Polite 3-Touch Follow-Up Sequence</span></div>
+            <span class="bp-tag">Closing</span>
+          </div>
+          <p class="bp-prompt">Write 3 respectful follow-up messages for a prospect who inquired about [OFFER] and went quiet:
+• Touch 1 (Day 3): Quick helpful check-in
+• Touch 2 (Day 7): Share one concrete tip/FAQ answer
+• Touch 3 (Day 14): Clean low-pressure close ("No rush—should I keep this open or close the loop?").
+Under 60 words per message. Zero guilt-tripping.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Works cleanly across email, WhatsApp, or Telegram DMs.</p>
+        </div>
+
+        <div class="checklist-box">
+          <p class="checklist-title">Module 04 Action Checklist</p>
+          <div class="check-item"><span class="check-sq"></span><span>I anonymized private client names and account numbers before pasting messages.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I sent a crisp Action Table after my latest meeting or call.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>My active quotes explicitly state both Included and Out-of-Scope items.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I saved my favorite follow-up sequence in my prompt note for instant reuse.</span></div>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AI PRODUCTIVITY TOOLKIT — Module 04 · Page 2</span>
+        <span class="pg-num">012</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 013: MODULE 05 (BP 24-26) ==================== -->
+    <section class="page" id="m5">
+      <div class="chapter-band">
+        <span>Module 05 · Strategy &amp; Decisions</span>
+        <span class="part-tag">Blueprints #24 – #26</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Strategy &amp; Problem Solving</h1>
+        <p class="page-subtitle">Replace gut-only guesses with structured trade-offs, pre-mortems, and clear 90-day plans.</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 680 104" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AI-assisted decision flow from options to weighted scoring and pre-mortem risk test">
+            <rect x="10" y="18" width="144" height="66" rx="8" fill="#0B1C36"/>
+            <text x="82" y="44" text-anchor="middle" font-size="10" font-weight="800" fill="#D4AF5A" font-family="Arial">OPTIONS (2–4)</text>
+            <text x="82" y="61" text-anchor="middle" font-size="8.2" fill="#FFFFFF" font-family="Arial">Always add "Do Nothing"</text>
+            <text x="82" y="73" text-anchor="middle" font-size="7.6" fill="#A9C6F0" font-family="Arial">as a baseline check</text>
+            <path d="M156 51 L178 51" stroke="#2C67BF" stroke-width="2.5"/>
+            <polygon points="176,46 185,51 176,56" fill="#2C67BF"/>
+
+            <rect x="187" y="18" width="144" height="66" rx="8" fill="#EEF4FC" stroke="#2C67BF" stroke-width="1.5"/>
+            <text x="259" y="44" text-anchor="middle" font-size="10" font-weight="800" fill="#0B1C36" font-family="Arial">WEIGHTED MATRIX</text>
+            <text x="259" y="61" text-anchor="middle" font-size="8.2" fill="#4D607B" font-family="Arial">Score Cost, Time, Risk</text>
+            <text x="259" y="73" text-anchor="middle" font-size="7.6" fill="#4D607B" font-family="Arial">&amp; Upside (1–5 scale)</text>
+            <path d="M333 51 L355 51" stroke="#2C67BF" stroke-width="2.5"/>
+            <polygon points="353,46 362,51 353,56" fill="#2C67BF"/>
+
+            <rect x="364" y="18" width="144" height="66" rx="8" fill="#FFF8ED" stroke="#D4AF5A" stroke-width="1.5"/>
+            <text x="436" y="44" text-anchor="middle" font-size="10" font-weight="800" fill="#8A5314" font-family="Arial">PRE-MORTEM TEST</text>
+            <text x="436" y="61" text-anchor="middle" font-size="8.2" fill="#4D607B" font-family="Arial">Assume it failed in 6 mo;</text>
+            <text x="436" y="73" text-anchor="middle" font-size="7.6" fill="#4D607B" font-family="Arial">list top 5 causes now</text>
+            <path d="M510 51 L532 51" stroke="#D4AF5A" stroke-width="2.5"/>
+            <polygon points="530,46 539,51 530,56" fill="#D4AF5A"/>
+
+            <rect x="541" y="18" width="128" height="66" rx="8" fill="#D4AF5A"/>
+            <text x="605" y="44" text-anchor="middle" font-size="10" font-weight="800" fill="#0B1C36" font-family="Arial">COMMIT &amp; TEST</text>
+            <text x="605" y="61" text-anchor="middle" font-size="8.2" fill="#0B1C36" font-family="Arial">Run smallest 14-day</text>
+            <text x="605" y="73" text-anchor="middle" font-size="7.6" font-weight="700" fill="#0B1C36" font-family="Arial">reversible experiment</text>
+          </svg>
+          <p class="diagram-caption">Figure 5.1 — High-Stakes Decision Discipline (Before Spending Big Money or Months)</p>
+        </div>
+
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#24</span><span class="bp-name">Weighted Decision Matrix</span></div>
+            <span class="bp-tag">Choices</span>
+          </div>
+          <p class="bp-prompt">I am choosing between: [OPTION A], [OPTION B], [OPTION C].
+My criteria + weights (sum = 100%): [e.g. Cost 30%, Speed 25%, Growth 30%, Risk 15%].
+Score each option 1–5 per criterion in a table with brief justification per score, calculate weighted totals, and tell me if this choice is reversible or hard to undo.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Change the weights yourself if the winner surprises you—that reveals your real priority.</p>
+        </div>
+
+        <div class="bp-card gold-accent">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#25</span><span class="bp-name">Pre-Mortem Risk Scanner</span></div>
+            <span class="bp-tag">Risk</span>
+          </div>
+          <p class="bp-prompt">Imagine it is 6 months from today and this plan ([DESCRIBE PLAN]) failed badly.
+List the 7 most realistic reasons it failed—ranked by likelihood × severity.
+For the top 3, give one cheap preventive safeguard I can put in place BEFORE launch day.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Psychologically easier than asking “Are there risks?”—surfaces blind spots fast.</p>
+        </div>
+
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#26</span><span class="bp-name">First-Principles Breakdown</span></div>
+            <span class="bp-tag">Thinking</span>
+          </div>
+          <p class="bp-prompt">Strip [PROBLEM / BUSINESS MODEL] down to first principles:
+1. What are the 3–4 non-negotiable physical/economic truths here?
+2. Which "standard rules" are just habits people copy blindly?
+3. Rebuild a simpler, cheaper way to achieve the exact same outcome with [MY CONSTRAINTS].</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Powerful for slashing bloated budgets or simplifying overcrowded workflows.</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AI PRODUCTIVITY TOOLKIT — Module 05 · Page 1</span>
+        <span class="pg-num">013</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 014: MODULE 05 (BP 27-29) ==================== -->
+    <section class="page">
+      <div class="chapter-band">
+        <span>Module 05 · Planning &amp; Root Cause</span>
+        <span class="part-tag">Blueprints #27 – #29</span>
+      </div>
+      <div class="page-body">
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#27</span><span class="bp-name">90-Day Goal Decomposer</span></div>
+            <span class="bp-tag">Execution</span>
+          </div>
+          <p class="bp-prompt">Turn this 90-day goal into a realistic execution roadmap: [GOAL].
+Available time: [HOURS/WEEK]. Budget: [BUDGET].
+Break into 3 monthly milestones, weekly deliverables for Month 1, one single leading metric I check every Friday, and 2 temptations to say NO to so I finish on time.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Always give your <em>real</em> available hours—not wishful thinking.</p>
+        </div>
+
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#28</span><span class="bp-name">Root-Cause 5-Whys Facilitator</span></div>
+            <span class="bp-tag">Diagnosis</span>
+          </div>
+          <p class="bp-prompt">Walk me through a structured "5 Whys" root-cause analysis for this recurring issue: [ISSUE].
+Ask me ONE "Why?" at a time based on my previous answer. Do not jump to solutions until we hit a controllable process root cause. Then suggest 1 permanent fix + 1 quick band-aid.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Stops teams from fixing the same symptom every single month.</p>
+        </div>
+
+        <div class="bp-card gold-accent">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#29</span><span class="bp-name">Pricing &amp; Offer Stress-Test</span></div>
+            <span class="bp-tag">Revenue</span>
+          </div>
+          <p class="bp-prompt">Evaluate this product/service offer honestly:
+Offer: [DESCRIPTION] · Price: [PRICE] · Target Buyer: [BUYER] · Delivery Cost/Time: [COST].
+Check: (1) Is the value obvious in 5 seconds? (2) Strongest buyer objection? (3) Should I offer 2 tiers (Standard vs. Bundle)? (4) One low-cost risk-reversal guarantee or bonus that raises conversions without cutting margin.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Test wording on 3 real target buyers before committing to a full launch.</p>
+        </div>
+
+        <div class="callout callout-mistake">
+          <span class="callout-label">Common Mistake</span>
+          <p><strong>Letting AI validate your favorite idea politely.</strong> Most assistants lean agreeable by default. Explicitly ask: <em>“Be blunt. Tell me why a smart operator would reject this plan.”</em></p>
+        </div>
+
+        <div class="checklist-box">
+          <p class="checklist-title">Module 05 Action Checklist</p>
+          <div class="check-item"><span class="check-sq"></span><span>I used Blueprint #25 (Pre-Mortem) on my next major launch or purchase.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I decomposed one goal into weekly actions using realistic hours per week.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I distinguished between reversible experiments (move fast) and irreversible bets (verify deeply).</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I always check the "Do Nothing" option before spending cash or effort.</span></div>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AI PRODUCTIVITY TOOLKIT — Module 05 · Page 2</span>
+        <span class="pg-num">014</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 015: MODULE 06 (BP 30-32) ==================== -->
+    <section class="page" id="m6">
+      <div class="chapter-band">
+        <span>Module 06 · Spreadsheets &amp; Data</span>
+        <span class="part-tag">Blueprints #30 – #32</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Spreadsheets, Data &amp; Tech</h1>
+        <p class="page-subtitle">Write exact formulas, untangle messy CSV exports, and debug errors without memorizing syntax.</p>
+
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#30</span><span class="bp-name">Excel / Google Sheets Formula Architect</span></div>
+            <span class="bp-tag">Sheets</span>
+          </div>
+          <p class="bp-prompt">Write a [GOOGLE SHEETS / EXCEL] formula for this exact goal: [DESCRIBE CALCULATION].
+Sheet layout: Column A = [NAME], Column B = [DATE], Column C = [AMOUNT], etc. Row 1 is headers.
+Provide: (1) Exact paste-ready formula, (2) Plain-English explanation of each part, (3) How to handle blank/error cells cleanly (IFERROR), (4) One test example with expected output.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Always test the formula on 3 hand-calculated rows before dragging it down 500 rows!</p>
+        </div>
+
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#31</span><span class="bp-name">Messy CSV Cleaner Spec</span></div>
+            <span class="bp-tag">Data Prep</span>
+          </div>
+          <p class="bp-prompt">Here are the first 5 sample rows of my messy export (fake/anonymized data):
+[PASTE 5 ROWS]
+Problems: [duplicates / mixed date formats / extra spaces / currency symbols].
+Give me step-by-step cleanup rules using [SHEETS / EXCEL / PYTHON PANDAS], including a quick check formula to prove zero valid rows were lost.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Keep an untouched <code>RAW_BACKUP</code> tab before running any bulk cleanup.</p>
+        </div>
+
+        <div class="bp-card gold-accent">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#32</span><span class="bp-name">Plain-English Data Storyteller</span></div>
+            <span class="bp-tag">Analytics</span>
+          </div>
+          <p class="bp-prompt">Review this summary table of metrics:
+[PASTE ANONYMIZED TABLE]
+Identify: (1) Top 3 genuine trends (skip tiny noise), (2) Biggest anomaly or outlier, (3) 2 likely explanations to investigate (never claim causation without proof!), (4) Recommended chart type for presenting this clearly to non-technical stakeholders.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Turns dry sales exports into sharp monthly decision memos in 2 minutes.</p>
+        </div>
+
+        <div class="callout callout-danger">
+          <span class="callout-label">Critical Accuracy Check</span>
+          <p>Do <strong>not</strong> ask a chat model to manually add up 100 rows of money inside plain text—use it to write the <strong>formula or script</strong>, then let Excel, Google Sheets, or code compute the exact arithmetic reliably.</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AI PRODUCTIVITY TOOLKIT — Module 06 · Page 1</span>
+        <span class="pg-num">015</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 016: MODULE 06 (BP 33-35) ==================== -->
+    <section class="page">
+      <div class="chapter-band">
+        <span>Module 06 · KPIs &amp; Technical Triage</span>
+        <span class="part-tag">Blueprints #33 – #35</span>
+      </div>
+      <div class="page-body">
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#33</span><span class="bp-name">Dashboard KPI Selector</span></div>
+            <span class="bp-tag">Metrics</span>
+          </div>
+          <p class="bp-prompt">I run [TYPE OF BUSINESS / PROJECT]. Help me pick exactly 5 weekly KPIs that fit on one phone screen.
+Mix: 2 leading indicators (actions we control), 2 lagging outcomes (revenue/results), 1 quality/health guardrail (refunds/errors/churn).
+Output as table: KPI | Exact Formula | Source | Healthy Target | Red-Flag Threshold.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Five honest numbers tracked weekly beat 40 vanity metrics nobody checks.</p>
+        </div>
+
+        <div class="bp-card gold-accent">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#34</span><span class="bp-name">Bug &amp; Error Log Triage</span></div>
+            <span class="bp-tag">Tech</span>
+          </div>
+          <p class="bp-prompt">Act as a calm senior engineer. Help me diagnose this error WITHOUT rewriting unrelated working code:
+• Stack/App: [REACT / NODE / NETLIFY / ETC.]
+• What I tried: [ACTION]
+• Expected vs. Actual: [EXPECTED] vs. [ACTUAL]
+• Exact error message: [PASTE ERROR — remove secrets/keys!]
+Explain the root cause in 2 sentences, then give the smallest safe fix + how to verify it worked.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Scrub API keys, tokens, and user passwords BEFORE pasting any stack trace.</p>
+        </div>
+
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#35</span><span class="bp-name">Structured JSON / Schema Designer</span></div>
+            <span class="bp-tag">Structure</span>
+          </div>
+          <p class="bp-prompt">Design a clean, minimal data table / JSON schema for tracking [RECORDS, e.g. orders / inventory / leads].
+Include: field name, data type, required (yes/no), example value, and validation rule.
+Keep naming consistent (camelCase). Highlight 1 common design mistake I should avoid as records grow to 10,000+.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Planning field names cleanly before launch prevents painful migrations later.</p>
+        </div>
+
+        <div class="checklist-box">
+          <p class="checklist-title">Module 06 Action Checklist</p>
+          <div class="check-item"><span class="check-sq"></span><span>I let spreadsheets/code do math—never plain-text AI mental arithmetic.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I keep a raw unmodified backup tab before cleaning any CSV or export.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I scrub API keys, emails, and secrets before pasting error logs into chat.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I picked 5 core KPIs I can actually check every Friday in 5 minutes.</span></div>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AI PRODUCTIVITY TOOLKIT — Module 06 · Page 2</span>
+        <span class="pg-num">016</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 017: MODULE 07 (BP 36-38) ==================== -->
+    <section class="page" id="m7">
+      <div class="chapter-band">
+        <span>Module 07 · SOPs &amp; Team Operations</span>
+        <span class="part-tag">Blueprints #36 – #38</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">SOPs &amp; Project Operations</h1>
+        <p class="page-subtitle">Turn repeatable work inside your head into clear checklists anyone on your team can execute cleanly.</p>
+
+        <div class="bp-card gold-accent">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#36</span><span class="bp-name">1-Page SOP Generator</span></div>
+            <span class="bp-tag">Systems</span>
+          </div>
+          <p class="bp-prompt">Turn my rough notes below into a clean, repeatable 1-page Standard Operating Procedure (SOP):
+[PASTE ROUGH STEPS]
+Include: Purpose · Owner · Trigger (when to start) · Tools Needed · Numbered Step-by-Step Instructions (imperative verbs) · Definition of Done (3–5 checkboxes) · Common Mistakes to Avoid · Escalation Rule if stuck.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Record a 3-minute voice memo explaining a task, transcribe it, then run Blueprint #36.</p>
+        </div>
+
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#37</span><span class="bp-name">Weekly Sprint Planner</span></div>
+            <span class="bp-tag">Planning</span>
+          </div>
+          <p class="bp-prompt">Here is my messy task dump for this week plus my real free hours: [HOURS].
+[PASTE TASKS]
+Sort into: (1) Top 3 Must-Ship outcomes (move revenue/core project), (2) Quick Wins (&lt;15 min batch), (3) Defer to next week, (4) Delete/delegate. Build a realistic Mon–Fri schedule leaving 20% buffer for surprises.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Protecting a 20% buffer keeps one unexpected fire from collapsing your whole week.</p>
+        </div>
+
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#38</span><span class="bp-name">New-Helper Onboarding Playbook</span></div>
+            <span class="bp-tag">Teams</span>
+          </div>
+          <p class="bp-prompt">Build a warm, practical First-7-Days Onboarding Plan for a new [ROLE] joining [BUSINESS].
+Include: Accounts/access needed (least privilege!), 3 key documents to read, Day 1 small starter win, Daily check-in rhythm, and clear Day-7 success criteria so both sides feel confident.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Fast onboarding cuts frustration for freelancers, interns, and co-founders alike.</p>
+        </div>
+
+        <div class="callout callout-idea">
+          <span class="callout-label">Key Rule — Document Once You Repeat Twice</span>
+          <p>The first time you do a task, just solve it. The <strong>second</strong> time you do it, write down rough bullets. The <strong>third</strong> time, run Blueprint #36 so it takes half the brainpower forever—or can be handed off cleanly.</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AI PRODUCTIVITY TOOLKIT — Module 07 · Page 1</span>
+        <span class="pg-num">017</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 018: MODULE 07 (BP 39-41) ==================== -->
+    <section class="page">
+      <div class="chapter-band">
+        <span>Module 07 · Checklists &amp; Handoffs</span>
+        <span class="part-tag">Blueprints #39 – #41</span>
+      </div>
+      <div class="page-body">
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#39</span><span class="bp-name">QA Release Checklist Builder</span></div>
+            <span class="bp-tag">Quality</span>
+          </div>
+          <p class="bp-prompt">Create a strict pre-launch QA checklist for shipping [PRODUCT / WEBSITE / BOOK / CAMPAIGN].
+Group checkboxes under: Content &amp; Accuracy · Visual / Mobile Check · Payments / Links / Forms · Privacy &amp; Permissions · Backup &amp; Rollback Plan.
+Every line must be a pass/fail test—no vague words like "looks good."</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Catches embarrassing broken links and mobile overflows before real buyers ever see them.</p>
+        </div>
+
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#40</span><span class="bp-name">Meeting Agenda Architect</span></div>
+            <span class="bp-tag">Focus</span>
+          </div>
+          <p class="bp-prompt">Design a tight [20 / 30 / 45]-minute agenda for a meeting about [TOPIC] with [ATTENDEES].
+Required outcome: [DECISION TO MAKE].
+Include: 2-line pre-read needed before joining, time-boxed blocks with owner per block, final 5-minute action wrap-up, AND tell me bluntly if this meeting could simply be an async message instead.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Canceling one unnecessary recurring meeting per week gives every team member back 2 hours/month.</p>
+        </div>
+
+        <div class="bp-card gold-accent">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#41</span><span class="bp-name">Delegation Handoff Brief</span></div>
+            <span class="bp-tag">Delegation</span>
+          </div>
+          <p class="bp-prompt">Turn this task I want to hand off into a crystal-clear Delegation Brief: [TASK].
+Include: Context (why it matters) · Exact Deliverable · Quality Example / Reference · Deadline · Decision Authority (what they can decide alone vs. check with me) · Checkpoint Date (mid-way check so there are zero late surprises).</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Clear authority levels prevent micromanaging AND prevent costly missteps.</p>
+        </div>
+
+        <div class="checklist-box">
+          <p class="checklist-title">Module 07 Action Checklist</p>
+          <div class="check-item"><span class="check-sq"></span><span>I converted one repeating task into a 1-page SOP using Blueprint #36.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I plan my week around Top 3 Must-Ship outcomes plus a 20% buffer.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>Every major launch uses a pass/fail QA checklist before going live.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>Every delegated task names both a deadline AND a midway checkpoint.</span></div>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AI PRODUCTIVITY TOOLKIT — Module 07 · Page 2</span>
+        <span class="pg-num">018</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 019: MODULE 08 (BP 42-44) ==================== -->
+    <section class="page" id="m8">
+      <div class="chapter-band">
+        <span>Module 08 · Automation Pipelines</span>
+        <span class="part-tag">Blueprints #42 – #44</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Automation &amp; Prompt Libraries</h1>
+        <p class="page-subtitle">Connect repeatable triggers with human approval gates so routine admin runs smoothly while you focus.</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 680 106" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Human-in-the-loop automation pipeline diagram">
+            <rect x="8" y="20" width="118" height="62" rx="7" fill="#0B1C36"/>
+            <text x="67" y="45" text-anchor="middle" font-size="9.5" font-weight="800" fill="#D4AF5A" font-family="Arial">TRIGGER</text>
+            <text x="67" y="61" text-anchor="middle" font-size="7.8" fill="#FFFFFF" font-family="Arial">Form / Email / Order</text>
+            <path d="M126 51 L144 51" stroke="#2C67BF" stroke-width="2.5"/>
+            <polygon points="142,46 150,51 142,56" fill="#2C67BF"/>
+
+            <rect x="152" y="20" width="118" height="62" rx="7" fill="#143260"/>
+            <text x="211" y="45" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFFFFF" font-family="Arial">AI STEP</text>
+            <text x="211" y="61" text-anchor="middle" font-size="7.8" fill="#BFD4F2" font-family="Arial">Tag · Extract · Draft</text>
+            <path d="M270 51 L288 51" stroke="#D4AF5A" stroke-width="2.5"/>
+            <polygon points="286,46 294,51 286,56" fill="#D4AF5A"/>
+
+            <rect x="296" y="14" width="124" height="74" rx="7" fill="#FBF6E8" stroke="#D4AF5A" stroke-width="2"/>
+            <text x="358" y="42" text-anchor="middle" font-size="9.5" font-weight="800" fill="#8A5314" font-family="Arial">CHECK GATE ★</text>
+            <text x="358" y="57" text-anchor="middle" font-size="7.8" fill="#0B1C36" font-family="Arial">Human approves</text>
+            <text x="358" y="69" text-anchor="middle" font-size="7.4" fill="#4D607B" font-family="Arial">before external send</text>
+            <path d="M420 51 L438 51" stroke="#2C67BF" stroke-width="2.5"/>
+            <polygon points="436,46 444,51 436,56" fill="#2C67BF"/>
+
+            <rect x="446" y="20" width="108" height="62" rx="7" fill="#EEF4FC" stroke="#2C67BF" stroke-width="1.5"/>
+            <text x="500" y="45" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0B1C36" font-family="Arial">ACTION</text>
+            <text x="500" y="61" text-anchor="middle" font-size="7.8" fill="#4D607B" font-family="Arial">Send / Notify / Task</text>
+            <path d="M554 51 L572 51" stroke="#2C67BF" stroke-width="2.5"/>
+            <polygon points="570,46 578,51 570,56" fill="#2C67BF"/>
+
+            <rect x="580" y="20" width="90" height="62" rx="7" fill="#D4AF5A"/>
+            <text x="625" y="45" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0B1C36" font-family="Arial">LOG</text>
+            <text x="625" y="61" text-anchor="middle" font-size="7.8" fill="#0B1C36" font-family="Arial">Sheet / Archive</text>
+          </svg>
+          <p class="diagram-caption">Figure 8.1 — Safe Automation Pattern (Draft Automatically, Approve Strategically)</p>
+        </div>
+
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#42</span><span class="bp-name">Inbox Triage Ruleset Designer</span></div>
+            <span class="bp-tag">Admin</span>
+          </div>
+          <p class="bp-prompt">Design a 4-bucket email/support triage system for [ROLE / STOREFRONT].
+Buckets: Urgent Action (Today) · Needs Reply (48 hrs) · Receipts/Records · Noise/Newsletter.
+For each bucket give: filter keywords/sender rules, auto-label name, draft reply trigger, and daily check schedule (max 2 inbox windows per day).</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Checking email twice daily instead of every 6 minutes restores deep focus hours.</p>
+        </div>
+
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#43</span><span class="bp-name">Lead Intake Qualification Flow</span></div>
+            <span class="bp-tag">Sales Ops</span>
+          </div>
+          <p class="bp-prompt">Design a lightweight inquiry intake workflow for [SERVICE]:
+1. 4 short form questions that filter serious buyers cleanly
+2. Scoring rule (Hot / Warm / Not a Fit)
+3. Draft acknowledgment message for each tier
+4. CRM/Sheet columns to log automatically.
+Keep friction low enough to finish on a phone in 60 seconds.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Faster clear replies win more sales than fancy websites alone.</p>
+        </div>
+
+        <div class="bp-card gold-accent">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#44</span><span class="bp-name">Weekly Progress Digest Compiler</span></div>
+            <span class="bp-tag">Reporting</span>
+          </div>
+          <p class="bp-prompt">Compile these raw weekly notes/updates into a clean Friday Digest under 200 words:
+[PASTE BULLETS]
+Sections: Shipped This Week (3 bullets) · Key Metrics Snapshot · Blockers / Help Needed · Top 3 Priorities Next Week.
+Tone: factual, accountable, zero fluff.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Build a 52-week archive—makes annual reviews and progress tracking effortless.</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AI PRODUCTIVITY TOOLKIT — Module 08 · Page 1</span>
+        <span class="pg-num">019</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 020: MODULE 08 (BP 45-46) ==================== -->
+    <section class="page">
+      <div class="chapter-band">
+        <span>Module 08 · Custom Assistants &amp; ROI</span>
+        <span class="part-tag">Blueprints #45 – #46</span>
+      </div>
+      <div class="page-body">
+        <div class="bp-card gold-accent">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#45</span><span class="bp-name">Custom Assistant System Prompt Builder</span></div>
+            <span class="bp-tag">Reuse</span>
+          </div>
+          <p class="bp-prompt">Write reusable "Custom Instructions" / a System Prompt for my personal AI workspace.
+About me: [ROLE, BUSINESS, AUDIENCE].
+My default style: [TONE, LENGTH, SPELLING/CURRENCY e.g. ₦ NGN].
+Must always do: [3 HABITS, e.g. show tradeoffs, list assumptions, give tables].
+Must never do: [3 THINGS, e.g. no hype words, no fake stats, never skip steps].
+Output cleanly under 180 words so I can paste it straight into my tool settings.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Setting custom instructions once upgrades every single future chat automatically.</p>
+        </div>
+
+        <div class="bp-card">
+          <div class="bp-head">
+            <div class="bp-title-wrap"><span class="bp-num">#46</span><span class="bp-name">Prompt Audit &amp; Optimizer</span></div>
+            <span class="bp-tag">Meta</span>
+          </div>
+          <p class="bp-prompt">Here is a prompt I use regularly that gives inconsistent results:
+[PASTE OLD PROMPT]
+Typical problem I get: [e.g. too long / generic / misses format].
+Diagnose what is ambiguous, then rewrite it into an upgraded R-C-T-F-C template that produces reliable results every time. Highlight the 3 highest-impact changes you made.</p>
+          <p class="bp-tip"><strong>Pro Tip:</strong> Audit your top 5 prompts once a quarter to steadily raise your output quality.</p>
+        </div>
+
+        <h2 class="sec-head">How to Measure Real AI Time Savings</h2>
+        <p>Busy does not equal productive. Track just three simple numbers for 30 days to prove real ROI:</p>
+        <div class="three-col">
+          <div class="info-card">
+            <h4>1. Hours Reclaimed</h4>
+            <p>Estimate minutes saved on drafts, summaries, and sheets vs. doing them from scratch (aim for <strong>3–6 hrs/wk</strong>).</p>
+          </div>
+          <div class="info-card">
+            <h4>2. Rework Rate</h4>
+            <p>How often did you have to rewrite an AI output completely? Lower rework = sharper blueprints.</p>
+          </div>
+          <div class="info-card">
+            <h4>3. Error Catch Rate</h4>
+            <p>Did your fact-check gate catch bad numbers or tone issues <em>before</em> clients saw them? Target 100%.</p>
+          </div>
+        </div>
+
+        <div class="callout callout-action">
+          <span class="callout-label">Capstone Challenge — Next 7 Days</span>
+          <p>Pick <strong>just 3 blueprints</strong> from this toolkit that solve your biggest weekly headaches. Customize the brackets once, save them inside <strong>Appendix A</strong>, and use them every single workday for one week before adding more.</p>
+        </div>
+
+        <div class="checklist-box">
+          <p class="checklist-title">Module 08 Action Checklist</p>
+          <div class="check-item"><span class="check-sq"></span><span>I keep a human check gate on automated customer-facing messages.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I pasted custom workspace instructions built from Blueprint #45.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I upgraded one weak old prompt using Blueprint #46.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I have explored all 46 workflow blueprints in <strong>AI Productivity Toolkit</strong>!</span></div>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AI PRODUCTIVITY TOOLKIT — Module 08 · Page 2</span>
+        <span class="pg-num">020</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 021: APPENDIX A ==================== -->
+    <section class="page" id="appA">
+      <div class="chapter-band">
+        <span>Appendix A · Prompt Library Tracker</span>
+        <span class="part-tag">Printable Worksheet</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Personal Prompt Library</h1>
+        <p class="page-subtitle">Log your winning customized prompts here so your smartest workflows compound month after month.</p>
+
+        <div class="info-card" style="margin:6px 0 12px; font-size:12.6px;">
+          <strong>Recommended Naming Code:</strong> <code>[AREA]-[TASK]-v[NUMBER]</code> &nbsp;·&nbsp; Examples: <code>MKT-LAUNCH-v2</code>, <code>OPS-SOP-v1</code>, <code>EMAIL-BOUNDARY-v1</code>, <code>DATA-CSV-v1</code>
+        </div>
+
+        <table class="guide-table compact">
+          <thead>
+            <tr>
+              <th style="width:17%;">Code</th>
+              <th style="width:27%;">Blueprint Name</th>
+              <th style="width:16%;">Category</th>
+              <th style="width:17%;">Best Tool</th>
+              <th style="width:12%;">Est. Saved</th>
+              <th style="width:11%;">Updated</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>BASE-BRIEF-v1</code></td><td>Master Brief Builder (#01)</td><td>Foundations</td><td>Any Chat AI</td><td>20 min</td><td>Sample</td></tr>
+            <tr><td><code>EDIT-VOICE-v1</code></td><td>Anti-Slop Rewriter (#12)</td><td>Writing</td><td>Any Chat AI</td><td>25 min</td><td>Sample</td></tr>
+            <tr><td><code>OPS-SOP-v1</code></td><td>1-Page SOP (#36)</td><td>Operations</td><td>Any Chat AI</td><td>40 min</td><td>Sample</td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-idea">
+          <span class="callout-label">Storage Tip</span>
+          <p>Store your live copy-paste versions inside one pinned folder (<strong>Notes</strong>, <strong>Google Docs</strong>, or <strong>Notion</strong>) synced across phone and laptop—and run a 10-minute cleanup once per quarter to archive prompts you stopped using.</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AI PRODUCTIVITY TOOLKIT — Appendix A</span>
+        <span class="pg-num">021</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 022: APPENDIX B ==================== -->
+    <section class="page" id="appB">
+      <div class="chapter-band">
+        <span>Appendix B · Quality &amp; Privacy Gate</span>
+        <span class="part-tag">Printable Worksheet</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Pre-Ship QA &amp; Monthly ROI</h1>
+        <p class="page-subtitle">Run this 60-second checklist before any AI-assisted work reaches a client, reader, or live spreadsheet.</p>
+
+        <h2 class="sec-head" style="margin-top:4px;">Final Pre-Ship Quality Gate</h2>
+        <div class="checklist-box" style="margin-top:6px; background:#f8fbff; border-color:var(--blue-border);">
+          <div class="check-item"><span class="check-sq"></span><span><strong>Privacy Check:</strong> Zero passwords, API keys, bank details, IDs, or private client PII were shared or left inside the draft.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span><strong>Facts &amp; Claims:</strong> Every statistic, date, quote, policy, and URL was verified against an actual primary source.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span><strong>Arithmetic Check:</strong> All sums, margins, taxes, and percentages were recomputed with a calculator or spreadsheet formula.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span><strong>Human Voice:</strong> Hype words removed; read once aloud and sounds genuinely like a thoughtful real person.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span><strong>Original Value:</strong> Added at least one real example, proof point, screenshot, or clear judgment call from experience.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span><strong>Format &amp; Links:</strong> Checked spacing, headings, mobile readability, and clicked every outgoing hyperlink once.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span><strong>Tone Check:</strong> Respectful, direct, and matches the recipient's relationship and urgency level.</span></div>
+        </div>
+
+        <h2 class="sec-head">Monthly AI Productivity Scorecard</h2>
+        <table class="guide-table compact">
+          <thead>
+            <tr>
+              <th style="width:20%;">Month</th>
+              <th style="width:22%;">Top 3 Blueprints Used</th>
+              <th style="width:18%;">Est. Hours Saved</th>
+              <th style="width:18%;">New SOPs Built</th>
+              <th style="width:22%;">Next Skill / Experiment</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+
+        <div class="info-card" style="margin-top:10px;">
+          <h4>Reflection — What Worked Best This Quarter?</h4>
+          <p style="border-bottom:1px solid var(--line); height:28px;"></p>
+          <p style="border-bottom:1px solid var(--line); height:28px;"></p>
+          <p style="border-bottom:1px solid var(--line); height:28px;"></p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>AI PRODUCTIVITY TOOLKIT — Appendix B</span>
+        <span class="pg-num">022</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 023: APPENDIX C ==================== -->
+    <section class="page" id="appC">
+      <div class="chapter-band">
+        <span>Appendix C · Quick-Modifier Cheat Sheet</span>
+        <span class="part-tag">Desk Reference</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">24 One-Line Steer Commands</h1>
+        <p class="page-subtitle">Add any single line below right after an AI reply to instantly reshape tone, depth, or rigor.</p>
+
+        <div class="mod-grid">
+          <div class="mod-item"><code>"Cut this by 40% without losing key facts."</code>Tightens bloated drafts immediately.</div>
+          <div class="mod-item"><code>"Write at an 8th-grade reading level."</code>Eliminates unnecessary academic jargon.</div>
+          <div class="mod-item"><code>"Remove all hype, fluff, and exclamation marks."</code>Creates calm, trustworthy authority.</div>
+          <div class="mod-item"><code>"Give me a concrete real-world example."</code>Replaces vague theory with clarity.</div>
+          <div class="mod-item"><code>"Steelman the opposite viewpoint."</code>Forces balanced critical thinking.</div>
+          <div class="mod-item"><code>"List 3 assumptions you just made."</code>Exposes hidden blind spots instantly.</div>
+          <div class="mod-item"><code>"Rank these from highest impact to lowest."</code>Turns flat lists into clear priorities.</div>
+          <div class="mod-item"><code>"Format strictly as a Markdown table."</code>Creates scannable comparison grids.</div>
+          <div class="mod-item"><code>"End with one single 10-minute next step."</code>Breaks analysis paralysis right away.</div>
+          <div class="mod-item"><code>"Mark unknowns as 'TBD' — do not guess."</code>Prevents fabricated dates or owners.</div>
+          <div class="mod-item"><code>"Show me 3 completely different angles."</code>Avoids generic first-answer rut.</div>
+          <div class="mod-item"><code>"Explain why the runner-up almost won."</code>Deepens decision insight.</div>
+          <div class="mod-item"><code>"Convert to a pass/fail checkbox list."</code>Makes procedures team-ready.</div>
+          <div class="mod-item"><code>"Keep sentences under 18 words."</code>Instant phone-screen readability.</div>
+          <div class="mod-item"><code>"Highlight exact phrases I must fact-check."</code>Speeds up final review drastically.</div>
+          <div class="mod-item"><code>"Write like a helpful senior colleague."</code>Natural, confident human cadence.</div>
+          <div class="mod-item"><code>"Translate into Nigerian Naira / local context."</code>Removes irrelevant foreign examples.</div>
+          <div class="mod-item"><code>"Put the main conclusion in sentence #1."</code>Executive bottom-line-up-front style.</div>
+          <div class="mod-item"><code>"Suggest what a skeptic would push back on."</code>Prepares you for tough questions.</div>
+          <div class="mod-item"><code>"Do not rewrite — only list what to fix."</code>Keeps your original wording untouched.</div>
+          <div class="mod-item"><code>"Output strictly valid JSON with no extra text."</code>Clean payload for tools and scripts.</div>
+          <div class="mod-item"><code>"Turn this into a 60-second spoken script."</code>Adds natural breath and pacing.</div>
+          <div class="mod-item"><code>"Spot contradictions inside this document."</code>Catches subtle policy or spec bugs.</div>
+          <div class="mod-item"><code>"Give me the 80/20: top 20% driving 80% results."</code>Focuses limited time ruthlessly.</div>
+        </div>
+
+        <h2 class="sec-head">Copy-Paste Output Format Menu</h2>
+        <table class="guide-table compact">
+          <thead>
+            <tr><th style="width:24%;">Format Name</th><th style="width:42%;">Best Used For</th><th>Trigger Phrase</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Decision Memo</strong></td><td>Pitching a choice to partners or yourself</td><td>“Context, 3 Options, Verdict, Risks, Next Step”</td></tr>
+            <tr><td><strong>Spec Sheet</strong></td><td>Handing work to developers/designers</td><td>“Goal, Scope, Out-of-Scope, Acceptance Criteria”</td></tr>
+            <tr><td><strong>FAQ Block</strong></td><td>Sales pages &amp; support replies</td><td>“Top 6 buyer objections + 2-sentence honest answers”</td></tr>
+            <tr><td><strong>SOP Table</strong></td><td>Training helpers cleanly</td><td>“Step # | Action | Tool | Done Check”</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="page-footer">
+        <span>AI PRODUCTIVITY TOOLKIT — Appendix C</span>
+        <span class="pg-num">023</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 024: BACK COVER ==================== -->
+    <section class="page back-cover" id="back">
+      <div>
+        <span class="edition-pill" style="margin-bottom:24px;">VANFIREZ MUSEUM · VFZ-TEC-03</span>
+        <h2>Think Sharper.<br/>Ship Faster.</h2>
+        <p style="font-size:16.5px; color:#e6eef9; max-width:580px;">
+          Tools change quickly—clear thinking, sharp briefs, verified judgment, and repeatable systems never go out of style. Save your winning blueprints, protect your privacy, and let every week compound on the last.
+        </p>
+
+        <div style="margin-top:28px; border-top:1px solid rgba(212,175,90,0.45); padding-top:22px;">
+          <p style="font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:var(--gold); font-weight:800; margin-bottom:8px;">About the Author</p>
+          <p style="font-size:15px; line-height:1.65;">
+            <strong style="color:#ffffff;">Akachukwu Nwankwo</strong> (NWANKWO AKACHUKWU VICTORY) is the founder of <strong style="color:#ffffff;">VANFIREZ MUSEUM</strong>, a sub-division of <strong style="color:#ffffff;">VANFIREZ GROUP</strong> dedicated to practical digital guides, technical education handbooks, modern productivity tools, and curated essentials built for real everyday progress.
+          </p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-tile">
+            <span>Official Storefront</span>
+            <a href="https://vanfirez-museum.netlify.app">vanfirez-museum.netlify.app</a>
+          </div>
+          <div class="contact-tile">
+            <span>Parent Group</span>
+            <a href="https://vanfirez-group.netlify.app">vanfirez-group.netlify.app</a>
+          </div>
+          <div class="contact-tile">
+            <span>Email Support</span>
+            <a href="mailto:vanfirez091@gmail.com">vanfirez091@gmail.com</a>
+          </div>
+          <div class="contact-tile">
+            <span>Phone / Telegram</span>
+            <a href="https://t.me/+2349161585677">+234 916 158 5677</a>
+          </div>
+        </div>
+
+        <div style="margin-top:20px; border-radius:10px; border:1px solid rgba(212,175,90,0.45); background:rgba(212,175,90,0.1); padding:18px 20px;">
+          <p style="margin:0; font-size:14px; color:#f4f7fb;">
+            <strong style="color:var(--gold);">Found this toolkit valuable?</strong> Visit your <em>My Purchases</em> page on VANFIREZ MUSEUM to leave a verified review — your honest feedback helps other builders, researchers, and teams discover practical, tested toolkits.
+          </p>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid rgba(255,255,255,0.18); padding-top:18px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; font-size:11.5px; color:#a9bdd8;">
+        <span>© 2026 VANFIREZ MUSEUM · All Rights Reserved</span>
+        <span style="color:var(--gold); font-weight:700; letter-spacing:0.12em; text-transform:uppercase;">Edition 01 · VFZ-TEC-03</span>
+      </div>
+    </section>
+
+  </main>
+</body>
+</html>

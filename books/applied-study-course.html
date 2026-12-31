@@ -1,0 +1,2146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Applied Study Course — By Akachukwu Nwankwo | VANFIREZ MUSEUM</title>
+  <meta name="description" content="A 6-week self-paced curriculum with guided exercises, worked problem sets, mastery rubrics, and full assessment keys by Akachukwu Nwankwo for VANFIREZ MUSEUM." />
+  <style>
+    :root {
+      /* Distinct Editorial Burgundy · Warm Bronze · Slate Teal Palette */
+      --plum: #3a1220;
+      --plum-deep: #220912;
+      --plum-mid: #5a1e33;
+      --plum-soft: #f6eef1;
+      --plum-border: #d9bcc6;
+      --teal: #226066;
+      --teal-soft: #edf5f5;
+      --teal-border: #b3d2d4;
+      --bronze: #d2a152;
+      --bronze-dark: #946822;
+      --bronze-soft: #faf3e4;
+      --bronze-border: #e5ca98;
+      --terra-soft: #fcf1ec;
+      --terra-border: #e6bfb0;
+      --terra-ink: #8a3a1f;
+      --sage-soft: #eef5f0;
+      --sage-border: #b7d1be;
+      --sage-ink: #245735;
+      --ink: #23161b;
+      --muted: #624f56;
+      --line: #dfd4d0;
+      --paper: #fffdf9;
+      --canvas: #efe9e3;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14.8px;
+      line-height: 1.54;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky Preview Toolbar (hidden in print/PDF) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: rgba(34, 9, 18, 0.96);
+      color: #fdf8f2;
+      border-bottom: 2px solid var(--bronze);
+      backdrop-filter: blur(8px);
+    }
+
+    .toolbar-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .toolbar-title span {
+      color: var(--bronze);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-bronze { background: var(--bronze); color: var(--plum-deep); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(210, 161, 82, 0.5);
+      color: #fdf8f2;
+    }
+
+    /* Book Container */
+    .book {
+      max-width: 820px;
+      margin: 28px auto 64px;
+      padding: 0 14px;
+    }
+
+    .page {
+      position: relative;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: 0 12px 34px rgba(34, 9, 18, 0.10);
+      margin-bottom: 28px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 1055px;
+    }
+
+    /* Cover Page */
+    .cover {
+      background:
+        radial-gradient(circle at 80% 18%, rgba(210, 161, 82, 0.28) 0%, rgba(210, 161, 82, 0) 45%),
+        radial-gradient(circle at 18% 85%, rgba(34, 96, 102, 0.48) 0%, rgba(34, 96, 102, 0) 50%),
+        linear-gradient(155deg, #220912 0%, #3a1220 52%, #63223a 100%);
+      color: #fdf8f2;
+      padding: 44px 42px 36px;
+      justify-content: space-between;
+      border-color: #4f1d2e;
+    }
+
+    .cover-grid {
+      position: absolute;
+      inset: 0;
+      opacity: 0.09;
+      background-image:
+        linear-gradient(to right, #d2a152 1px, transparent 1px),
+        linear-gradient(to bottom, #d2a152 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    .cover-top, .cover-main, .cover-bottom { position: relative; z-index: 2; }
+
+    .cover-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .edition-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fdf8f2;
+      color: var(--plum);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      font-weight: 700;
+      color: var(--bronze);
+      text-transform: uppercase;
+    }
+
+    .cover-main { text-align: center; margin: 22px 0; }
+
+    .cover-kicker {
+      font-size: 12px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: #e7c993;
+      font-weight: 700;
+      margin: 0 0 12px;
+    }
+
+    .cover-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(38px, 7.2vw, 62px);
+      line-height: 1.03;
+      font-weight: 700;
+      margin: 0;
+      color: #ffffff;
+    }
+
+    .cover-title .bronze-word { color: var(--bronze); display: block; }
+
+    .cover-subtitle {
+      max-width: 575px;
+      margin: 16px auto 24px;
+      font-size: clamp(15px, 2.5vw, 19.5px);
+      line-height: 1.42;
+      font-weight: 600;
+      color: #f4e9ec;
+    }
+
+    .cover-subtitle strong { color: var(--bronze); }
+
+    .hero-stage { display: flex; justify-content: center; margin: 6px auto 10px; }
+
+    .cover-bottom {
+      border-top: 1px solid rgba(210, 161, 82, 0.48);
+      padding-top: 18px;
+      text-align: center;
+    }
+
+    .cover-author { margin: 0; font-size: 18px; font-weight: 700; color: #ffffff; }
+    .cover-author span { color: var(--bronze); }
+
+    .cover-tags {
+      margin: 8px 0 0;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #dfcfd4;
+      font-weight: 700;
+    }
+
+    /* Running Chapter Header Band */
+    .chapter-band {
+      background: var(--plum);
+      color: #fdf8f2;
+      padding: 13px 36px;
+      border-bottom: 4px solid var(--bronze);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .chapter-band .part-tag { color: var(--bronze); }
+
+    .page-body { padding: 26px 38px 18px; flex: 1; }
+
+    .page-footer {
+      padding: 12px 38px 15px;
+      border-top: 1px solid var(--line);
+      background: #f7f1ea;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 10.8px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .page-footer .pg-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--plum);
+      font-weight: 800;
+    }
+
+    /* Typography */
+    h1.page-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(25px, 4.1vw, 33px);
+      line-height: 1.12;
+      color: var(--plum);
+      margin: 0 0 5px;
+      font-weight: 700;
+    }
+
+    p.page-subtitle {
+      font-size: 14.8px;
+      font-weight: 700;
+      color: var(--teal);
+      margin: 0 0 14px;
+      line-height: 1.35;
+    }
+
+    h2.sec-head {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 18px;
+      color: var(--plum);
+      margin: 14px 0 7px;
+      padding-bottom: 3px;
+      border-bottom: 2px solid var(--bronze);
+      display: inline-block;
+    }
+
+    p { margin: 0 0 9px; color: var(--ink); }
+
+    ul.clean-list, ol.clean-list {
+      margin: 5px 0 10px;
+      padding-left: 20px;
+      font-size: 13.5px;
+    }
+
+    ul.clean-list li, ol.clean-list li { margin-bottom: 4px; }
+
+    /* Exercise & Worked Example Cards */
+    .drill-box {
+      border: 1px solid var(--teal-border);
+      border-left: 4px solid var(--teal);
+      background: var(--teal-soft);
+      border-radius: 8px;
+      padding: 11px 14px;
+      margin: 10px 0;
+    }
+
+    .drill-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--teal);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .drill-box p { font-size: 12.8px; margin: 0 0 6px; }
+    .drill-box p:last-child { margin-bottom: 0; }
+
+    .write-line {
+      border-bottom: 1px solid #9d8b90;
+      height: 24px;
+      margin-bottom: 4px;
+      width: 100%;
+    }
+
+    .worked-box {
+      border: 1px solid var(--plum-border);
+      border-left: 4px solid var(--plum);
+      background: var(--plum-soft);
+      border-radius: 8px;
+      padding: 11px 14px;
+      margin: 10px 0;
+      font-size: 12.8px;
+    }
+
+    .worked-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--plum);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* Callouts */
+    .learn-box {
+      background: #f5eff1;
+      border: 1px solid var(--plum-border);
+      border-left: 4px solid var(--plum);
+      border-radius: 8px;
+      padding: 11px 15px;
+      margin: 0 0 12px;
+    }
+
+    .learn-box-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--plum);
+      margin: 0 0 5px;
+    }
+
+    .learn-box ul { margin: 0; padding-left: 18px; font-size: 13px; }
+    .learn-box li { margin-bottom: 2px; }
+
+    .callout {
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin: 10px 0;
+      border: 1px solid;
+      font-size: 12.6px;
+      line-height: 1.46;
+    }
+
+    .callout-label {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    .callout-bronze { background: var(--bronze-soft); border-color: var(--bronze-border); }
+    .callout-bronze .callout-label { color: var(--bronze-dark); }
+    .callout-teal { background: var(--teal-soft); border-color: var(--teal-border); }
+    .callout-teal .callout-label { color: var(--teal); }
+    .callout-terra { background: var(--terra-soft); border-color: var(--terra-border); }
+    .callout-terra .callout-label { color: var(--terra-ink); }
+    .callout p:last-child { margin-bottom: 0; }
+
+    /* Diagram Frame */
+    .diagram-box {
+      background: #f8f3ed;
+      border: 1px solid var(--bronze-border);
+      border-radius: 10px;
+      padding: 12px 14px 8px;
+      margin: 10px 0 12px;
+      text-align: center;
+    }
+
+    .diagram-box svg { width: 100%; height: auto; display: block; margin: 0 auto; }
+
+    .diagram-caption {
+      margin: 6px 0 1px;
+      font-size: 10.6px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Mastery Check Box */
+    .checklist-box {
+      margin-top: 12px;
+      background: var(--bronze-soft);
+      border: 1.5px solid var(--bronze);
+      border-radius: 9px;
+      padding: 11px 16px;
+    }
+
+    .checklist-title {
+      margin: 0 0 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--plum);
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin-bottom: 5px;
+      font-size: 12.5px;
+      line-height: 1.38;
+    }
+
+    .check-item:last-child { margin-bottom: 0; }
+
+    .check-sq {
+      flex-shrink: 0;
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--plum);
+      border-radius: 3px;
+      margin-top: 2px;
+      background: #fff;
+    }
+
+    /* Tables */
+    table.guide-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 11px;
+      font-size: 12.3px;
+      border: 1px solid var(--line);
+    }
+
+    table.guide-table.compact td,
+    table.guide-table.compact th {
+      padding: 6px 8px;
+      font-size: 11.5px;
+    }
+
+    table.guide-table th {
+      background: var(--plum);
+      color: #ffffff;
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 10.4px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    table.guide-table td {
+      padding: 7px 10px;
+      border-top: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    table.guide-table tr:nth-child(even) td { background: #faf5ef; }
+    .blank-row td { height: 27px; }
+
+    /* Table of Contents */
+    .toc-header {
+      text-align: center;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--plum);
+      margin-bottom: 14px;
+    }
+
+    .toc-header .toc-brand {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--plum);
+      margin: 0;
+    }
+
+    .toc-header .toc-kicker {
+      font-size: 12px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--bronze-dark);
+      margin: 5px 0 3px;
+    }
+
+    .toc-header .toc-note { font-size: 12.4px; color: var(--muted); margin: 0; }
+
+    .toc-part {
+      font-size: 10.4px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin: 12px 0 5px;
+    }
+
+    .toc-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 5px;
+      text-decoration: none;
+      color: var(--ink);
+      border-radius: 6px;
+      transition: background 0.15s ease;
+    }
+
+    .toc-row:hover { background: var(--plum-soft); }
+
+    .toc-badge {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--plum);
+      color: var(--bronze);
+      font-size: 10.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .toc-badge.bronze { background: var(--bronze); color: var(--plum-deep); }
+    .toc-badge.teal { background: var(--teal); color: #ffffff; }
+    .toc-meta { min-width: 0; }
+    .toc-title { font-weight: 700; font-size: 13.8px; color: var(--plum); display: block; line-height: 1.22; }
+    .toc-time { font-size: 10.8px; color: var(--muted); display: block; }
+    .toc-dots { flex: 1; border-bottom: 1.5px dotted #c4b3b8; margin: 0 4px; min-width: 14px; transform: translateY(-4px); }
+    .toc-page { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; font-weight: 800; color: var(--teal); flex-shrink: 0; }
+
+    .toc-pill-footer {
+      margin-top: 14px;
+      background: var(--plum-soft);
+      border: 1px solid var(--plum-border);
+      border-radius: 8px;
+      padding: 9px 14px;
+      text-align: center;
+      font-size: 11.8px;
+      font-weight: 600;
+      color: var(--plum);
+    }
+
+    /* Grids */
+    .two-col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 9px 0 11px; }
+    .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 9px 0 11px; }
+
+    .info-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #ffffff;
+    }
+
+    .info-card h4 { margin: 0 0 4px; font-size: 13px; color: var(--plum); }
+    .info-card p { margin: 0; font-size: 12px; color: var(--muted); }
+
+    .cert-frame {
+      border: 3px double var(--plum);
+      background: linear-gradient(180deg, #fffdf9 0%, #f8f0e2 100%);
+      border-radius: 10px;
+      padding: 24px 28px;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .cert-line {
+      border-bottom: 1.5px solid var(--plum);
+      max-width: 360px;
+      margin: 22px auto 6px;
+      height: 1px;
+    }
+
+    /* Pull Quote */
+    .pull-quote {
+      margin: 10px 0;
+      padding: 12px 18px;
+      background: var(--plum);
+      color: #ffffff;
+      border-left: 5px solid var(--bronze);
+      border-radius: 8px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 15px;
+      line-height: 1.4;
+      font-style: italic;
+    }
+
+    .pull-quote span {
+      display: block;
+      margin-top: 5px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 10.5px;
+      font-style: normal;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--bronze);
+      font-weight: 700;
+    }
+
+    /* Scenario Mini Cards */
+    .scen-card {
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--plum-mid);
+      background: #ffffff;
+      border-radius: 7px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      font-size: 12.2px;
+    }
+
+    .scen-card strong { color: var(--plum); }
+
+    /* Back Cover */
+    .back-cover {
+      background: linear-gradient(160deg, #220912 0%, #3a1220 58%, #531b2f 100%);
+      color: #fdf8f2;
+      padding: 50px 44px 38px;
+      justify-content: space-between;
+    }
+
+    .back-cover h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 32px;
+      margin: 0 0 12px;
+      color: #ffffff;
+    }
+
+    .back-cover p { color: #ecdce1; }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 22px 0;
+    }
+
+    .contact-tile {
+      border: 1px solid rgba(210, 161, 82, 0.45);
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      padding: 13px 16px;
+    }
+
+    .contact-tile span {
+      display: block;
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--bronze);
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .contact-tile a { color: #ffffff; font-size: 14px; text-decoration: none; word-break: break-word; }
+
+    @media (max-width: 640px) {
+      .cover, .back-cover { padding: 30px 20px 26px; }
+      .chapter-band { padding: 11px 16px; font-size: 9.8px; letter-spacing: 0.09em; }
+      .page-body { padding: 20px 16px 16px; }
+      .page-footer { padding: 11px 16px 14px; }
+      .two-col, .three-col, .contact-grid { grid-template-columns: 1fr; }
+      .page { min-height: auto; }
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      body { background: #ffffff; }
+      .toolbar { display: none !important; }
+      .book { max-width: none; margin: 0; padding: 0; }
+      .page {
+        width: 210mm;
+        min-height: 297mm;
+        height: 297mm;
+        margin: 0;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        page-break-after: always;
+        break-after: page;
+        overflow: hidden;
+      }
+      .page:last-child { page-break-after: auto; break-after: auto; }
+      .cover, .back-cover, .chapter-band, .drill-box, .worked-box, .learn-box,
+      .callout, .checklist-box, .toc-badge, table.guide-table th, .pull-quote,
+      .diagram-box, .toc-pill-footer, .edition-pill, .cert-frame, .scen-card {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Preview / Save as PDF Bar -->
+  <div class="toolbar">
+    <div class="toolbar-title">
+      <strong>APPLIED STUDY COURSE</strong>
+      <span>VANFIREZ MUSEUM · Edition 01</span>
+    </div>
+    <div class="toolbar-actions">
+      <a href="#toc" class="btn btn-ghost">Contents</a>
+      <button type="button" class="btn btn-bronze" onclick="window.print()">Save as PDF / Print</button>
+      <a href="/api/books/applied-study-course?download=1" class="btn btn-ghost" download="APPLIED-STUDY-COURSE-VANFIREZ-MUSEUM.html">Download File</a>
+    </div>
+  </div>
+
+  <main class="book">
+
+    <!-- ==================== PAGE 001: COVER ==================== -->
+    <section class="page cover" id="cover">
+      <div class="cover-grid" aria-hidden="true"></div>
+
+      <div class="cover-top">
+        <span class="edition-pill">VANFIREZ MUSEUM · Edition 01</span>
+        <span class="brand-lockup">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="28" height="28" rx="6" stroke="#D2A152" stroke-width="2"/>
+            <path d="M8 10L16 23L24 10" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="16" cy="11" r="2.2" fill="#D2A152"/>
+          </svg>
+          VFZ-EDU-04
+        </span>
+      </div>
+
+      <div class="cover-main">
+        <p class="cover-kicker">6-Week Self-Paced Digital Curriculum</p>
+        <h1 class="cover-title">
+          APPLIED STUDY
+          <span class="bronze-word">COURSE</span>
+        </h1>
+        <p class="cover-subtitle">
+          Deliberate Practice, <strong>Guided Workbook Exercises</strong>, Worked Problem Sets &amp; Self-Grading Mastery Rubrics.
+        </p>
+
+        <!-- Bespoke Open Workbook, Ruler & Mastery Arc Vector Illustration -->
+        <div class="hero-stage">
+          <svg width="320" height="275" viewBox="0 0 320 275" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Open lay-flat study workbook with geometric symmetry diagrams and mastery progress badge">
+            <!-- Decorative arc rings -->
+            <circle cx="160" cy="136" r="118" stroke="#D2A152" stroke-opacity="0.3" stroke-width="1.4" stroke-dasharray="5 5"/>
+            <circle cx="160" cy="136" r="96" fill="#2A0C17" stroke="#226066" stroke-width="2"/>
+
+            <!-- Open Lay-Flat Workbook -->
+            <g transform="translate(66, 76)">
+              <!-- Spine & Shadow -->
+              <rect x="-4" y="4" width="196" height="118" rx="6" fill="#17050C" opacity="0.5"/>
+              <!-- Left Page -->
+              <path d="M0 8 Q46 0 94 10 L94 114 Q46 106 0 112 Z" fill="#FFFDF9" stroke="#D2A152" stroke-width="1.6"/>
+              <!-- Right Page -->
+              <path d="M94 10 Q142 0 188 8 L188 112 Q142 106 94 114 Z" fill="#F7EFE4" stroke="#D2A152" stroke-width="1.6"/>
+              <!-- Spine line -->
+              <line x1="94" y1="10" x2="94" y2="114" stroke="#3A1220" stroke-width="2"/>
+
+              <!-- Left page geometric symmetry diagram -->
+              <circle cx="47" cy="46" r="22" stroke="#226066" stroke-width="1.6" fill="#EDF5F5"/>
+              <polygon points="47,26 65,58 29,58" stroke="#3A1220" stroke-width="1.4" fill="none"/>
+              <line x1="16" y1="80" x2="76" y2="80" stroke="#9C848B" stroke-width="1.5"/>
+              <line x1="16" y1="90" x2="66" y2="90" stroke="#9C848B" stroke-width="1.5"/>
+              <line x1="16" y1="100" x2="72" y2="100" stroke="#D2A152" stroke-width="2"/>
+
+              <!-- Right page checklist lines -->
+              <rect x="108" y="24" width="10" height="10" rx="2" fill="#226066"/>
+              <path d="M110 29L112 31.5L116 26.5" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
+              <line x1="124" y1="29" x2="172" y2="29" stroke="#3A1220" stroke-width="1.8"/>
+
+              <rect x="108" y="42" width="10" height="10" rx="2" fill="#226066"/>
+              <path d="M110 47L112 49.5L116 44.5" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
+              <line x1="124" y1="47" x2="164" y2="47" stroke="#3A1220" stroke-width="1.8"/>
+
+              <rect x="108" y="60" width="10" height="10" rx="2" stroke="#D2A152" stroke-width="1.6" fill="#FFFFFF"/>
+              <line x1="124" y1="65" x2="170" y2="65" stroke="#9C848B" stroke-width="1.5"/>
+
+              <!-- Mini progress bar -->
+              <rect x="108" y="84" width="66" height="8" rx="4" fill="#DFD4D0"/>
+              <rect x="108" y="84" width="48" height="8" rx="4" fill="#3A1220"/>
+              <text x="108" y="103" font-family="monospace" font-size="8" font-weight="800" fill="#946822">RUBRIC: 4 / 4</text>
+            </g>
+
+            <!-- Top-left badge -->
+            <g transform="translate(16, 28)">
+              <rect x="0" y="0" width="110" height="42" rx="7" fill="#2B0E18" stroke="#D2A152" stroke-width="1.3"/>
+              <text x="10" y="16" font-family="Arial, sans-serif" font-size="7.8" font-weight="700" letter-spacing="1" fill="#D2A152">FORMAT</text>
+              <text x="10" y="32" font-family="monospace" font-size="11.5" font-weight="800" fill="#FFFFFF">6-WEEK TRACK</text>
+            </g>
+
+            <!-- Bottom-right mastery badge -->
+            <g transform="translate(178, 206)">
+              <rect x="0" y="0" width="128" height="54" rx="8" fill="#FFFDF9" stroke="#D2A152" stroke-width="1.8"/>
+              <text x="11" y="19" font-family="Arial, sans-serif" font-size="8.2" font-weight="800" letter-spacing="0.8" fill="#226066">SELF-GRADING KEY</text>
+              <text x="11" y="36" font-family="monospace" font-size="13" font-weight="800" fill="#3A1220">24 PT RUBRIC</text>
+              <text x="11" y="48" font-family="Arial, sans-serif" font-size="8" font-weight="600" fill="#624F56">Work · Check · Master</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="cover-bottom">
+        <p class="cover-author">By <span>Akachukwu Nwankwo</span></p>
+        <p class="cover-tags">Exercises · Worked Examples · Error Logs · Answer Keys · Capstone</p>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 002: WELCOME & COMPACT ==================== -->
+    <section class="page" id="welcome">
+      <div class="chapter-band">
+        <span>Welcome &amp; Study Compact</span>
+        <span class="part-tag">VANFIREZ MUSEUM</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Practice Beats Passive Reading</h1>
+        <p class="page-subtitle">Reading a chapter feels productive. Solving a worked drill proves you actually learned it.</p>
+
+        <p>Most courses trap learners in an endless loop: watch another video, highlight another page, feel smart for an hour, then blank out completely when it is time to perform. <strong>Applied Study Course</strong> flips that model upside down. Every week pairs short visual theory with <strong>worked examples, fill-in exercises, and honest self-grading rubrics</strong> so you build genuine, usable skill week by week.</p>
+
+        <p>Use this curriculum to master <em>any</em> challenging subject—university exams, coding, automotive theory, languages, finance, business skills, or professional certifications.</p>
+
+        <div class="learn-box">
+          <div class="learn-box-title">Edition &amp; Personal Study License</div>
+          <table class="guide-table compact" style="margin:5px 0 0; background:#fff;">
+            <tr><th style="width:32%;">Title</th><td><strong>Applied Study Course</strong></td></tr>
+            <tr><th>Accession Code</th><td><code>VFZ-EDU-04</code> · Edition 01 (2026)</td></tr>
+            <tr><th>Author &amp; Publisher</th><td>Akachukwu Nwankwo · VANFIREZ MUSEUM (Education Track)</td></tr>
+            <tr><th>Curriculum Scope</th><td>6 Weeks · 24 A4 Pages · 12 Guided Drills · Worked Keys · 8 Applied Scenarios</td></tr>
+            <tr><th>Time Commitment</th><td>~45 minutes per session · 4 to 5 days per week</td></tr>
+            <tr><th>Official Storefront</th><td>https://vanfirez-museum.netlify.app</td></tr>
+          </table>
+        </div>
+
+        <h2 class="sec-head">The 3-Rule Study Compact</h2>
+        <div class="three-col">
+          <div class="info-card">
+            <h4>Rule 1: Attempt First</h4>
+            <p>Never peek at the Answer Key (Pages 17–20) before writing your own real attempt—even if messy or uncertain. Effort unlocks memory.</p>
+          </div>
+          <div class="info-card">
+            <h4>Rule 2: Grade Honestly</h4>
+            <p>Use the <strong>0–4 Mastery Rubric</strong> strictly. Giving yourself fake 4/4 scores only hides the exact gaps you need to fix.</p>
+          </div>
+          <div class="info-card">
+            <h4>Rule 3: Finish Before Advancing</h4>
+            <p>Complete each week's two drills and Mastery Check before starting next week. Depth over speed builds lasting skill.</p>
+          </div>
+        </div>
+
+        <div class="callout callout-teal">
+          <span class="callout-label">How Every Week Is Structured</span>
+          <p><strong>Page 1 (Theory):</strong> Crisp mental model + one visual schematic (read in 5–8 minutes).<br/>
+          <strong>Page 2 (Lab):</strong> One <em>Worked Example</em> to study + two <em>Guided Exercises</em> you fill in yourself + a <em>Mastery Check</em>. Check your work later inside Pages 17–18!</p>
+        </div>
+
+        <div class="callout callout-bronze">
+          <span class="callout-label">Before You Turn This Page</span>
+          <p>Write the <strong>ONE real subject or skill</strong> you will apply all 6 weeks to right here:<br/>
+          <strong style="color:var(--plum);">My Target Subject / Skill:</strong> ______________________________________________________</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>APPLIED STUDY COURSE — Edition 01</span>
+        <span class="pg-num">002</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 003: TABLE OF CONTENTS ==================== -->
+    <section class="page" id="toc">
+      <div class="chapter-band">
+        <span>Curriculum Map</span>
+        <span class="part-tag">6 Weeks + Keys</span>
+      </div>
+      <div class="page-body">
+        <div class="toc-header">
+          <p class="toc-brand">Applied Study Course</p>
+          <p class="toc-kicker">Table of Contents</p>
+          <p class="toc-note">Tap any week or appendix to jump directly · Designed for active pen-and-paper or tablet work</p>
+        </div>
+
+        <p class="toc-part">Orientation &amp; Baseline</p>
+        <a class="toc-row" href="#welcome">
+          <span class="toc-badge bronze">★</span>
+          <span class="toc-meta"><span class="toc-title">Welcome, License &amp; The 3-Rule Study Compact</span><span class="toc-time">Pick your target subject before starting</span></span>
+          <span class="toc-dots"></span><span class="toc-page">002</span>
+        </a>
+        <a class="toc-row" href="#baseline">
+          <span class="toc-badge bronze">00</span>
+          <span class="toc-meta"><span class="toc-title">6-Week Progression Map &amp; Day-0 Diagnostic</span><span class="toc-time">Score your starting level (out of 30)</span></span>
+          <span class="toc-dots"></span><span class="toc-page">004</span>
+        </a>
+
+        <p class="toc-part">Core 6-Week Deliberate Practice Curriculum</p>
+        <a class="toc-row" href="#w1">
+          <span class="toc-badge">W1</span>
+          <span class="toc-meta"><span class="toc-title">Week 1: Foundations — Goal Clarity &amp; Focus Pyramid</span><span class="toc-time">Worked example + Exercises 1A &amp; 1B</span></span>
+          <span class="toc-dots"></span><span class="toc-page">005</span>
+        </a>
+        <a class="toc-row" href="#w2">
+          <span class="toc-badge">W2</span>
+          <span class="toc-meta"><span class="toc-title">Week 2: Deconstruction — Breaking Big Topics Down</span><span class="toc-time">Dependency tree + Exercises 2A &amp; 2B</span></span>
+          <span class="toc-dots"></span><span class="toc-page">007</span>
+        </a>
+        <a class="toc-row" href="#w3">
+          <span class="toc-badge">W3</span>
+          <span class="toc-meta"><span class="toc-title">Week 3: Deep Comprehension &amp; Structural Notes</span><span class="toc-time">Interrogation reading + Exercises 3A &amp; 3B</span></span>
+          <span class="toc-dots"></span><span class="toc-page">009</span>
+        </a>
+        <a class="toc-row" href="#w4">
+          <span class="toc-badge">W4</span>
+          <span class="toc-meta"><span class="toc-title">Week 4: Memory Engineering — Recall &amp; Spacing</span><span class="toc-time">Forgetting curve + Exercises 4A &amp; 4B</span></span>
+          <span class="toc-dots"></span><span class="toc-page">011</span>
+        </a>
+        <a class="toc-row" href="#w5">
+          <span class="toc-badge">W5</span>
+          <span class="toc-meta"><span class="toc-title">Week 5: Deliberate Practice &amp; Error Diagnostics</span><span class="toc-time">Stretch zone + Exercises 5A &amp; 5B</span></span>
+          <span class="toc-dots"></span><span class="toc-page">013</span>
+        </a>
+        <a class="toc-row" href="#w6">
+          <span class="toc-badge">W6</span>
+          <span class="toc-meta"><span class="toc-title">Week 6: Synthesis, Feynman Test &amp; Capstone Proof</span><span class="toc-time">Final application + Capstone Exercise 6A</span></span>
+          <span class="toc-dots"></span><span class="toc-page">015</span>
+        </a>
+
+        <p class="toc-part">Assessment Keys &amp; Mixed Practice Lab</p>
+        <a class="toc-row" href="#keys">
+          <span class="toc-badge teal">K1</span>
+          <span class="toc-meta"><span class="toc-title">Master Self-Grading Rubrics &amp; Worked Keys (W1–W3)</span><span class="toc-time">0–4 mastery scale + model answers</span></span>
+          <span class="toc-dots"></span><span class="toc-page">017</span>
+        </a>
+        <a class="toc-row" href="#keys2">
+          <span class="toc-badge teal">K2</span>
+          <span class="toc-meta"><span class="toc-title">Worked Keys (W4–W6) &amp; Score Interpretation</span><span class="toc-time">Check honestly after finishing each week</span></span>
+          <span class="toc-dots"></span><span class="toc-page">018</span>
+        </a>
+        <a class="toc-row" href="#lab">
+          <span class="toc-badge teal">L1</span>
+          <span class="toc-meta"><span class="toc-title">Applied Practice Lab: 8 Mixed Real-World Scenarios</span><span class="toc-time">Test which tool fixes each study trap</span></span>
+          <span class="toc-dots"></span><span class="toc-page">019</span>
+        </a>
+        <a class="toc-row" href="#labkey">
+          <span class="toc-badge teal">L2</span>
+          <span class="toc-meta"><span class="toc-title">Scenario Lab Answer Key &amp; Reasoning</span><span class="toc-time">Do not open until Page 019 is finished!</span></span>
+          <span class="toc-dots"></span><span class="toc-page">020</span>
+        </a>
+
+        <p class="toc-part">Printable Workbook Appendices</p>
+        <a class="toc-row" href="#appA">
+          <span class="toc-badge bronze">A</span>
+          <span class="toc-meta"><span class="toc-title">6-Week Study Attendance &amp; Focus Tracker</span><span class="toc-time">Check off sessions &amp; distraction counts</span></span>
+          <span class="toc-dots"></span><span class="toc-page">021</span>
+        </a>
+        <a class="toc-row" href="#appB">
+          <span class="toc-badge bronze">B</span>
+          <span class="toc-meta"><span class="toc-title">Printable Error Log &amp; Active Flashcard Sheet</span><span class="toc-time">Ready to duplicate for any exam or course</span></span>
+          <span class="toc-dots"></span><span class="toc-page">022</span>
+        </a>
+        <a class="toc-row" href="#appC">
+          <span class="toc-badge bronze">C</span>
+          <span class="toc-meta"><span class="toc-title">Before/After Score &amp; Completion Record</span><span class="toc-time">Measure real progress from Day 0 to Week 6</span></span>
+          <span class="toc-dots"></span><span class="toc-page">023</span>
+        </a>
+
+        <div class="toc-pill-footer">
+          © 2026 VANFIREZ MUSEUM · Applied Study Course (VFZ-EDU-04) · Deliberate Practice Edition
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>APPLIED STUDY COURSE — Table of Contents</span>
+        <span class="pg-num">003</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 004: PROGRESSION & BASELINE ==================== -->
+    <section class="page" id="baseline">
+      <div class="chapter-band">
+        <span>Diagnostic · Day 0</span>
+        <span class="part-tag">Start Here</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">6-Week Map &amp; Day-0 Baseline</h1>
+        <p class="page-subtitle">Measure where you stand today honestly—so your Week 6 progress is undeniable.</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 680 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="6-week mastery staircase from Goal Clarity to Capstone Proof">
+            <rect x="8" y="82" width="102" height="38" rx="5" fill="#5A1E33"/>
+            <text x="59" y="99" text-anchor="middle" font-size="9" font-weight="800" fill="#D2A152" font-family="Arial">WEEK 1</text>
+            <text x="59" y="112" text-anchor="middle" font-size="8" fill="#FFFFFF" font-family="Arial">Goal &amp; Focus</text>
+
+            <rect x="120" y="69" width="102" height="51" rx="5" fill="#4A182A"/>
+            <text x="171" y="88" text-anchor="middle" font-size="9" font-weight="800" fill="#D2A152" font-family="Arial">WEEK 2</text>
+            <text x="171" y="101" text-anchor="middle" font-size="8" fill="#FFFFFF" font-family="Arial">Deconstruct</text>
+
+            <rect x="232" y="56" width="102" height="64" rx="5" fill="#3A1220"/>
+            <text x="283" y="76" text-anchor="middle" font-size="9" font-weight="800" fill="#D2A152" font-family="Arial">WEEK 3</text>
+            <text x="283" y="89" text-anchor="middle" font-size="8" fill="#FFFFFF" font-family="Arial">Deep Notes</text>
+
+            <rect x="344" y="43" width="102" height="77" rx="5" fill="#2A585D"/>
+            <text x="395" y="63" text-anchor="middle" font-size="9" font-weight="800" fill="#F5DDA8" font-family="Arial">WEEK 4</text>
+            <text x="395" y="76" text-anchor="middle" font-size="8" fill="#FFFFFF" font-family="Arial">Recall &amp; Space</text>
+
+            <rect x="456" y="30" width="102" height="90" rx="5" fill="#226066"/>
+            <text x="507" y="50" text-anchor="middle" font-size="9" font-weight="800" fill="#F5DDA8" font-family="Arial">WEEK 5</text>
+            <text x="507" y="63" text-anchor="middle" font-size="8" fill="#FFFFFF" font-family="Arial">Error Drills</text>
+
+            <rect x="568" y="14" width="104" height="106" rx="5" fill="#D2A152"/>
+            <text x="620" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#220912" font-family="Arial">WEEK 6 ★</text>
+            <text x="620" y="52" text-anchor="middle" font-size="8.2" font-weight="700" fill="#220912" font-family="Arial">Capstone Proof</text>
+            <text x="620" y="66" text-anchor="middle" font-size="7.5" fill="#3A1220" font-family="Arial">Teach + Ship</text>
+          </svg>
+          <p class="diagram-caption">Figure 0.1 — The 6-Week Deliberate Practice Staircase (Each Layer Builds on the Last)</p>
+        </div>
+
+        <h2 class="sec-head">Day-0 Baseline Self-Assessment</h2>
+        <p>Rate each statement honestly from <strong>1</strong> (rarely/never) to <strong>5</strong> (consistently great). Save this score—you will retake the exact same test in <strong>Appendix C (Page 023)</strong>.</p>
+        <table class="guide-table">
+          <thead>
+            <tr><th style="width:24%;">Core Skill</th><th style="width:56%;">Honest Self-Check Statement</th><th style="width:20%; text-align:center;">Score (1–5)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>1. Focus &amp; Setup</strong></td><td>I study in distraction-free blocks on a set weekly schedule without relying on mood.</td><td style="text-align:center;">___ / 5</td></tr>
+            <tr><td><strong>2. Deconstruction</strong></td><td>Before diving in, I break hard topics into the smallest high-impact sub-skills first.</td><td style="text-align:center;">___ / 5</td></tr>
+            <tr><td><strong>3. Structural Notes</strong></td><td>My notes capture mechanisms &amp; questions in my own words (not copied paragraphs).</td><td style="text-align:center;">___ / 5</td></tr>
+            <tr><td><strong>4. Active Recall</strong></td><td>I close the book and quiz myself using spaced reviews instead of re-reading.</td><td style="text-align:center;">___ / 5</td></tr>
+            <tr><td><strong>5. Error Diagnosis</strong></td><td>I log mistakes, classify why they happened, and re-test weak spots within 72 hours.</td><td style="text-align:center;">___ / 5</td></tr>
+            <tr><td><strong>6. Output &amp; Proof</strong></td><td>I finish real projects or teach ideas plainly to prove mastery—not just consume.</td><td style="text-align:center;">___ / 5</td></tr>
+            <tr><td colspan="2" style="text-align:right; font-weight:800; color:var(--plum);">Day-0 Total Baseline Score:</td><td style="text-align:center; font-weight:800; color:var(--teal);">___ / 30</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-bronze">
+          <span class="callout-label">How to Read Your Day-0 Score</span>
+          <p><strong>6–13:</strong> Huge upside ahead—just fixing passive reading habits will double your speed.<br/>
+          <strong>14–21:</strong> Solid motivation; Weeks 4 &amp; 5 (Recall + Error Logs) will unlock your breakthrough.<br/>
+          <strong>22–30:</strong> Strong learner; push yourself hard on Week 6's Capstone and the Mixed Practice Lab!</p>
+        </div>
+
+        <p style="font-size:12.5px; color:var(--muted); margin-top:8px;"><strong>Recommended Weekly Rhythm:</strong> Mon = Read Theory · Tue = Worked Example &amp; Exercise A · Thu = Exercise B · Sat = Mastery Check &amp; Error Review · Sun = Rest!</p>
+      </div>
+      <div class="page-footer">
+        <span>APPLIED STUDY COURSE — Day-0 Baseline</span>
+        <span class="pg-num">004</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 005: WEEK 1 THEORY ==================== -->
+    <section class="page" id="w1">
+      <div class="chapter-band">
+        <span>Week 1 · Goal Clarity &amp; Focus</span>
+        <span class="part-tag">Theory &amp; Model</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Foundations: Focus Architecture</h1>
+        <p class="page-subtitle">Willpower collapses after a long day. A smart environment and clear daily target never do.</p>
+
+        <div class="learn-box">
+          <div class="learn-box-title">Week 1 Learning Objectives</div>
+          <ul>
+            <li>Replace vague wishes (“study more”) with one concrete 6-week outcome + daily input.</li>
+            <li>Design the 3-Layer Focus Pyramid so distraction loses by default.</li>
+          </ul>
+        </div>
+
+        <p>Most learners confuse <strong>outcome goals</strong> (“Pass my exam”, “Master Python”) with <strong>input behaviors</strong> (“Solve 5 drills every Mon/Wed/Fri at 7:00 PM”). Outcomes give direction; inputs actually build the neural wiring.</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 680 154" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3-layer Focus Pyramid: Environment base, Schedule middle, Attention peak">
+            <!-- Top -->
+            <polygon points="340,12 246,56 434,56" fill="#D2A152"/>
+            <text x="340" y="45" text-anchor="middle" font-size="10.5" font-weight="800" fill="#220912" font-family="Arial">3 · ATTENTION</text>
+            <!-- Mid -->
+            <polygon points="240,62 440,62 496,104 184,104" fill="#226066"/>
+            <text x="340" y="88" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF" font-family="Arial">2 · FIXED SCHEDULE (Time + Place)</text>
+            <!-- Base -->
+            <polygon points="178,110 502,110 562,146 118,146" fill="#3A1220"/>
+            <text x="340" y="133" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FDF8F2" font-family="Arial">1 · ENVIRONMENT (Phone away · Tab closed · Ready desk)</text>
+          </svg>
+          <p class="diagram-caption">Figure 1.1 — Build From the Bottom Up: Environment → Schedule → Attention</p>
+        </div>
+
+        <h2 class="sec-head">The Implementation Intention Formula</h2>
+        <p>Research consistently shows that writing down the exact cue triples follow-through:</p>
+        <div class="worked-box">
+          <span class="worked-label">Anchor Sentence</span>
+          <strong>“I will practice [EXACT ACTION] for [MINUTES] on [DAYS] at [TIME] in [LOCATION]. When I feel tempted to quit early, I will complete just [5-MIN MINIMUM].”</strong>
+        </div>
+
+        <h2 class="sec-head">Friction Engineering (10-Second Rule)</h2>
+        <div class="two-col">
+          <div class="info-card">
+            <h4>Remove Friction From Good Habits</h4>
+            <p>Leave your notebook open, PDF pinned, pen uncapped, and water glass filled the night before. Starting should take under 10 seconds.</p>
+          </div>
+          <div class="info-card">
+            <h4>Add Friction to Distractions</h4>
+            <p>Put your phone in another room or facedown across the floor during 35-minute focus sprints. Notification previews kill deep working memory.</p>
+          </div>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>APPLIED STUDY COURSE — Week 1 · Theory</span>
+        <span class="pg-num">005</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 006: WEEK 1 LAB ==================== -->
+    <section class="page">
+      <div class="chapter-band">
+        <span>Week 1 · Worked Example &amp; Drills</span>
+        <span class="part-tag">Workbook Lab</span>
+      </div>
+      <div class="page-body">
+        <div class="worked-box">
+          <span class="worked-label">Worked Example — Weak Goal → Strong Study Contract</span>
+          <p style="margin-bottom:4px;"><strong>Weak:</strong> “I want to get better at automotive electrical diagnosis this month.”</p>
+          <p style="margin:0;"><strong>Strong:</strong> <em>Outcome:</em> Test any car's battery, cranking drop, and alternator confidently without guessing. <em>Input:</em> I will read 1 schematic and complete 1 multimeter drill for 40 min on Mon, Wed, Fri at 7:00 PM at the kitchen table. <em>Phone:</em> On silent in bedroom. <em>5-Min Minimum:</em> Sketch one circuit diagram on paper.</p>
+        </div>
+
+        <div class="drill-box">
+          <span class="drill-label">Guided Exercise 1A — Draft Your 6-Week Contract</span>
+          <p><strong>1. My concrete 6-week outcome (what I will DO, not just read):</strong></p>
+          <div class="write-line"></div>
+          <p style="margin-top:6px;"><strong>2. My exact Implementation Intention (Action · Minutes · Days · Time · Place):</strong></p>
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+          <p style="margin-top:6px;"><strong>3. My 5-minute bad-day minimum (keeps the streak alive when tired):</strong></p>
+          <div class="write-line"></div>
+        </div>
+
+        <div class="drill-box">
+          <span class="drill-label">Guided Exercise 1B — Distraction Audit</span>
+          <p>List your top 3 study-breakers and design ONE physical barrier for each:</p>
+          <table class="guide-table compact" style="background:#fff; margin-bottom:2px;">
+            <tr><th style="width:45%;">Distraction That Breaks Focus</th><th>Physical Barrier I Set Up Today</th></tr>
+            <tr class="blank-row"><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td></tr>
+          </table>
+        </div>
+
+        <div class="checklist-box">
+          <p class="checklist-title">Week 1 Mastery Check (Grade Using Key on Page 017)</p>
+          <div class="check-item"><span class="check-sq"></span><span>My outcome describes a measurable <em>output or skill</em>, not vague hours spent.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>My schedule names exact days, start time, duration, and location.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I tested my physical environment barriers on at least 2 real study sessions.</span></div>
+          <p style="margin:6px 0 0; font-size:12px; font-weight:800; color:var(--plum);">Week 1 Self-Score: ____ / 4</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>APPLIED STUDY COURSE — Week 1 · Lab</span>
+        <span class="pg-num">006</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 007: WEEK 2 THEORY ==================== -->
+    <section class="page" id="w2">
+      <div class="chapter-band">
+        <span>Week 2 · Deconstruction</span>
+        <span class="part-tag">Theory &amp; Model</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Breaking Hard Topics Down</h1>
+        <p class="page-subtitle">Overwhelm disappears the second you turn one giant mountain into five clear stepping stones.</p>
+
+        <div class="learn-box">
+          <div class="learn-box-title">Week 2 Learning Objectives</div>
+          <ul>
+            <li>Map any subject into a prerequisite <strong>Dependency Tree</strong> before buying more courses.</li>
+            <li>Apply the <strong>80/20 Minimum Effective Dose</strong>: master the vital 20% unlocking 80% of results.</li>
+          </ul>
+        </div>
+
+        <p>Novices open a 500-page textbook at Page 1 and treat every sentence equally—drowning in trivia before reaching the core engine. Expert learners first ask: <strong>“What are the 4 to 6 load-bearing sub-skills that carry everything else?”</strong></p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 680 148" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dependency tree showing one big skill branching into 3 foundation pillars and atomic drills">
+            <rect x="236" y="10" width="208" height="36" rx="8" fill="#3A1220"/>
+            <text x="340" y="32" text-anchor="middle" font-size="11" font-weight="800" fill="#D2A152" font-family="Arial">BIG SKILL / EXAM SUBJECT</text>
+
+            <line x1="290" y1="46" x2="120" y2="70" stroke="#9C848B" stroke-width="2"/>
+            <line x1="340" y1="46" x2="340" y2="70" stroke="#9C848B" stroke-width="2"/>
+            <line x1="390" y1="46" x2="560" y2="70" stroke="#9C848B" stroke-width="2"/>
+
+            <rect x="30" y="70" width="180" height="30" rx="6" fill="#226066"/>
+            <text x="120" y="89" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF" font-family="Arial">Core Pillar 1 (High 80/20)</text>
+
+            <rect x="250" y="70" width="180" height="30" rx="6" fill="#226066"/>
+            <text x="340" y="89" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF" font-family="Arial">Core Pillar 2 (High 80/20)</text>
+
+            <rect x="470" y="70" width="180" height="30" rx="6" fill="#78636A"/>
+            <text x="560" y="89" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF" font-family="Arial">Edge Details (Learn Later)</text>
+
+            <line x1="120" y1="100" x2="120" y2="114" stroke="#D2A152" stroke-width="2"/>
+            <line x1="340" y1="100" x2="340" y2="114" stroke="#D2A152" stroke-width="2"/>
+
+            <rect x="30" y="114" width="180" height="26" rx="5" fill="#FAF3E4" stroke="#D2A152" stroke-width="1.3"/>
+            <text x="120" y="131" text-anchor="middle" font-size="8.6" font-weight="700" fill="#3A1220" font-family="Arial">Atomic Drill A · B · C</text>
+
+            <rect x="250" y="114" width="180" height="26" rx="5" fill="#FAF3E4" stroke="#D2A152" stroke-width="1.3"/>
+            <text x="340" y="131" text-anchor="middle" font-size="8.6" font-weight="700" fill="#3A1220" font-family="Arial">Atomic Drill D · E · F</text>
+          </svg>
+          <p class="diagram-caption">Figure 2.1 — Separate Core Pillars From Edge Details Before You Study</p>
+        </div>
+
+        <h2 class="sec-head">The 3-Filter Priority Check</h2>
+        <ol class="clean-list">
+          <li><strong>Frequency:</strong> Does this concept show up in almost every real problem or exam paper?</li>
+          <li><strong>Prerequisite Power:</strong> Do later chapters break completely if I skip this piece?</li>
+          <li><strong>Bottleneck Risk:</strong> Is this where beginners most commonly lose points or make mistakes?</li>
+        </ol>
+
+        <div class="callout callout-terra">
+          <span class="callout-label">Common Trap — “Collector’s Fallacy”</span>
+          <p>Downloading 14 playlists and 9 PDFs feels like progress, yet creates decision paralysis. Lock down <strong>one primary spine resource</strong> plus <strong>one backup explainer</strong>—ignore everything else until Week 6.</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>APPLIED STUDY COURSE — Week 2 · Theory</span>
+        <span class="pg-num">007</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 008: WEEK 2 LAB ==================== -->
+    <section class="page">
+      <div class="chapter-band">
+        <span>Week 2 · Worked Problem Set &amp; Drills</span>
+        <span class="part-tag">Workbook Lab</span>
+      </div>
+      <div class="page-body">
+        <div class="worked-box">
+          <span class="worked-label">Worked Example — Deconstructing “Personal Financial Literacy”</span>
+          <p style="margin:0;">Instead of reading 400 pages randomly: <strong>Core Pillar 1 (Now):</strong> Income vs. Expense tracking &amp; zero-based budget. <strong>Core Pillar 2 (Now):</strong> Emergency fund math + avoiding high-interest debt. <strong>Core Pillar 3 (Next):</strong> Compound interest &amp; low-fee index basics. <strong>Defer (Edge Details):</strong> Options trading, crypto derivatives, tax loopholes.</p>
+        </div>
+
+        <div class="drill-box">
+          <span class="drill-label">Guided Exercise 2A — Build Your 80/20 Dependency Table</span>
+          <p>Break YOUR Week 1 target subject into 5 sub-skills. Rank order (1 = learn first):</p>
+          <table class="guide-table compact" style="background:#fff; margin-bottom:2px;">
+            <tr><th style="width:32%;">Sub-Skill Name</th><th style="width:20%;">Core or Later?</th><th style="width:32%;">Tiny Atomic Drill to Prove It</th><th>Order</th></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td></tr>
+          </table>
+        </div>
+
+        <div class="drill-box">
+          <span class="drill-label">Guided Exercise 2B — Resource Diet (Cut the Clutter)</span>
+          <p><strong>1. My ONE Primary Spine Resource:</strong></p>
+          <div class="write-line"></div>
+          <p style="margin-top:6px;"><strong>2. My ONE Backup Explainer (only if stuck):</strong></p>
+          <div class="write-line"></div>
+          <p style="margin-top:6px;"><strong>3. Two resources/topics I am officially deferring until after Week 6:</strong></p>
+          <div class="write-line"></div>
+        </div>
+
+        <div class="checklist-box">
+          <p class="checklist-title">Week 2 Mastery Check (Grade Using Key on Page 017)</p>
+          <div class="check-item"><span class="check-sq"></span><span>I identified 3–5 core sub-skills rather than one massive undifferentiated chapter list.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>Every core sub-skill has a concrete drill proving I can perform it.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I explicitly deferred low-yield edge topics so I stay focused.</span></div>
+          <p style="margin:6px 0 0; font-size:12px; font-weight:800; color:var(--plum);">Week 2 Self-Score: ____ / 4</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>APPLIED STUDY COURSE — Week 2 · Lab</span>
+        <span class="pg-num">008</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 009: WEEK 3 THEORY ==================== -->
+    <section class="page" id="w3">
+      <div class="chapter-band">
+        <span>Week 3 · Comprehension &amp; Notes</span>
+        <span class="part-tag">Theory &amp; Model</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Deep Reading &amp; Atomic Notes</h1>
+        <p class="page-subtitle">Highlighters trick your eyes into feeling busy. Interrogation reading rewires your understanding.</p>
+
+        <div class="learn-box">
+          <div class="learn-box-title">Week 3 Learning Objectives</div>
+          <ul>
+            <li>Read dense manuals using the 4-step <strong>Interrogation Method</strong>.</li>
+            <li>Write crisp 4-line <strong>Atomic Notes</strong> in your own words instead of transcribing textbooks.</li>
+          </ul>
+        </div>
+
+        <h2 class="sec-head" style="margin-top:4px;">The 4-Step Interrogation Reading Loop</h2>
+        <div class="two-col">
+          <div class="info-card">
+            <h4>1. Skim &amp; Question (2 min)</h4>
+            <p>Read headings, bold terms, and summary boxes first. Turn each heading into one question you want answered.</p>
+          </div>
+          <div class="info-card">
+            <h4>2. Read Actively (15 min)</h4>
+            <p>Hunt specifically for mechanisms (<em>how</em>) and edge cases (<em>when it breaks</em>)—never underline whole paragraphs.</p>
+          </div>
+          <div class="info-card">
+            <h4>3. Close &amp; Compress (5 min)</h4>
+            <p>Shut the page. Write one Atomic Note from memory capturing the core idea in plain language.</p>
+          </div>
+          <div class="info-card">
+            <h4>4. Connect &amp; Question (3 min)</h4>
+            <p>Link the note to something you already understand—and log one open question for your next session.</p>
+          </div>
+        </div>
+
+        <h2 class="sec-head">The 4-Line Atomic Note Blueprint</h2>
+        <table class="guide-table">
+          <thead>
+            <tr><th style="width:24%;">Line</th><th>What Belongs Here (Max 1–2 Short Sentences Each)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>1. Core Claim</strong></td><td>The single idea in your own natural words (if you copied it verbatim, rewrite it!).</td></tr>
+            <tr><td><strong>2. Mechanism / Why</strong></td><td>Why is this true? What causes it to happen step by step?</td></tr>
+            <tr><td><strong>3. Example / Proof</strong></td><td>One vivid concrete case, number, diagram reference, or real-life analogy.</td></tr>
+            <tr><td><strong>4. Trigger Question</strong></td><td>A quiz question you can test yourself with closed-book next week!</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-teal">
+          <span class="callout-label">Key Principle — If You Can’t Compress It, You Didn’t Catch It</span>
+          <p>A 1-page textbook summary boiled down to <strong>4 sharp lines</strong> forces your brain to discard decoration and keep only structure. Those 4 lines become effortless study gold before exams.</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>APPLIED STUDY COURSE — Week 3 · Theory</span>
+        <span class="pg-num">009</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 010: WEEK 3 LAB ==================== -->
+    <section class="page">
+      <div class="chapter-band">
+        <span>Week 3 · Worked Example &amp; Drills</span>
+        <span class="part-tag">Workbook Lab</span>
+      </div>
+      <div class="page-body">
+        <div class="worked-box">
+          <span class="worked-label">Worked Example — Dense Passage → 1 Atomic Note</span>
+          <p style="margin-bottom:5px;"><em>Source concept:</em> Brake fluid absorbs atmospheric humidity over time; water boils at 100°C creating compressible vapor bubbles that make brake pedals sink during hard downhill stops.</p>
+          <p style="margin:0;"><strong>1. Claim:</strong> Old brake fluid turns spongy under heavy heat because trapped water boils into steam.<br/>
+          <strong>2. Why:</strong> Liquids cannot compress—gas bubbles can, eating up pedal pressure.<br/>
+          <strong>3. Example:</strong> Downhill mountain braking heats calipers above 100°C; flushing DOT 3/4 every 2 years restores solid stops.<br/>
+          <strong>4. Question:</strong> <em>Why does absorbed moisture make a brake pedal feel spongy specifically when hot?</em></p>
+        </div>
+
+        <div class="drill-box">
+          <span class="drill-label">Guided Exercise 3A — Compress a Concept Into an Atomic Note</span>
+          <p>Pick one paragraph from your primary resource, close it, and complete all 4 lines from memory:</p>
+          <p><strong>1. Core Claim:</strong></p><div class="write-line"></div>
+          <p><strong>2. Mechanism / Why:</strong></p><div class="write-line"></div>
+          <p><strong>3. Concrete Example:</strong></p><div class="write-line"></div>
+          <p><strong>4. Trigger Question:</strong></p><div class="write-line"></div>
+        </div>
+
+        <div class="drill-box">
+          <span class="drill-label">Guided Exercise 3B — Second Atomic Note + Connection</span>
+          <p>Write a second note from a different chapter and explain how it connects to Note 3A:</p>
+          <p><strong>Core Claim + Why:</strong></p><div class="write-line"></div><div class="write-line"></div>
+          <p><strong>Link (“This resembles / depends on Note 3A because...”):</strong></p><div class="write-line"></div>
+        </div>
+
+        <div class="checklist-box">
+          <p class="checklist-title">Week 3 Mastery Check (Grade Using Key on Page 017)</p>
+          <div class="check-item"><span class="check-sq"></span><span>Both notes are written in my own phrasing—zero copy-paste sentences.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>Each note names a clear <em>mechanism</em> (why/how) and a concrete example.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>Each note ends with a testable closed-book trigger question.</span></div>
+          <p style="margin:6px 0 0; font-size:12px; font-weight:800; color:var(--plum);">Week 3 Self-Score: ____ / 4</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>APPLIED STUDY COURSE — Week 3 · Lab</span>
+        <span class="pg-num">010</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 011: WEEK 4 THEORY ==================== -->
+    <section class="page" id="w4">
+      <div class="chapter-band">
+        <span>Week 4 · Memory Engineering</span>
+        <span class="part-tag">Theory &amp; Model</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Active Recall &amp; Spaced Review</h1>
+        <p class="page-subtitle">Cramming rents information for 48 hours. Spaced retrieval owns it permanently.</p>
+
+        <div class="learn-box">
+          <div class="learn-box-title">Week 4 Learning Objectives</div>
+          <ul>
+            <li>Outsmart the natural Forgetting Curve using the <strong>1–3–7–21 Review Schedule</strong>.</li>
+            <li>Rewrite weak yes/no flashcards into sharp, atomic retrieval prompts.</li>
+          </ul>
+        </div>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 680 154" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Forgetting curve versus spaced repetition memory retention graph">
+            <!-- Axes -->
+            <line x1="56" y1="18" x2="56" y2="128" stroke="#3A1220" stroke-width="2"/>
+            <line x1="56" y1="128" x2="652" y2="128" stroke="#3A1220" stroke-width="2"/>
+            <text x="18" y="76" font-size="9" font-weight="800" fill="#3A1220" font-family="Arial" transform="rotate(-90 18 76)">RETENTION %</text>
+            <text x="120" y="143" text-anchor="middle" font-size="8.5" font-weight="700" fill="#624F56" font-family="Arial">Day 1</text>
+            <text x="236" y="143" text-anchor="middle" font-size="8.5" font-weight="700" fill="#624F56" font-family="Arial">Day 3</text>
+            <text x="366" y="143" text-anchor="middle" font-size="8.5" font-weight="700" fill="#624F56" font-family="Arial">Day 7</text>
+            <text x="518" y="143" text-anchor="middle" font-size="8.5" font-weight="700" fill="#624F56" font-family="Arial">Day 21</text>
+            <text x="630" y="143" text-anchor="middle" font-size="8.5" font-weight="700" fill="#624F56" font-family="Arial">Day 45</text>
+
+            <!-- Steep forgetting curve (no review) -->
+            <path d="M56 26 Q130 96 240 112 T640 123" fill="none" stroke="#B8564B" stroke-width="2.5" stroke-dasharray="5 4"/>
+            <text x="550" y="114" font-size="8.5" font-weight="700" fill="#8A3A1F" font-family="Arial">No review (fades fast)</text>
+
+            <!-- Spaced review boosts -->
+            <path d="M56 26 Q90 64 120 76 L120 28 Q174 52 236 62 L236 26 Q300 40 366 48 L366 24 Q440 34 518 38 L518 24 Q580 30 640 32" fill="none" stroke="#226066" stroke-width="3"/>
+            <circle cx="120" cy="28" r="4.5" fill="#D2A152" stroke="#3A1220" stroke-width="1.2"/>
+            <circle cx="236" cy="26" r="4.5" fill="#D2A152" stroke="#3A1220" stroke-width="1.2"/>
+            <circle cx="366" cy="24" r="4.5" fill="#D2A152" stroke="#3A1220" stroke-width="1.2"/>
+            <circle cx="518" cy="24" r="4.5" fill="#D2A152" stroke="#3A1220" stroke-width="1.2"/>
+            <text x="415" y="17" font-size="8.8" font-weight="800" fill="#226066" font-family="Arial">Spaced Recall Reviews (locks in long-term!)</text>
+          </svg>
+          <p class="diagram-caption">Figure 4.1 — Review Just Before You Forget (Each Retrieval Takes Only 30 Seconds)</p>
+        </div>
+
+        <h2 class="sec-head">Rules for Sharp Active-Recall Cards</h2>
+        <div class="two-col">
+          <div class="info-card">
+            <h4>One Fact Per Card (Atomic)</h4>
+            <p>Never cram a 7-bullet list onto the back of one card. Split it into specific “Why / Contrast / Scenario” prompts you can answer in 5 seconds.</p>
+          </div>
+          <div class="info-card">
+            <h4>No Peek-First Guessing</h4>
+            <p>Say or scribble your answer aloud <em>before</em> flipping the card. Looking at the back and saying “oh yeah, I knew that” is an illusion.</p>
+          </div>
+        </div>
+
+        <div class="callout callout-bronze">
+          <span class="callout-label">Zero-App Spacing Schedule (Works With Paper!)</span>
+          <p>Review new cards on <strong>Day 1</strong> → <strong>Day 3</strong> → <strong>Day 7</strong> → <strong>Day 21</strong>. Miss a card? Reset it gently back to Day 1. Nail it twice in a row? Graduate it to Day 21!</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>APPLIED STUDY COURSE — Week 4 · Theory</span>
+        <span class="pg-num">011</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 012: WEEK 4 LAB ==================== -->
+    <section class="page">
+      <div class="chapter-band">
+        <span>Week 4 · Worked Problem Set &amp; Drills</span>
+        <span class="part-tag">Workbook Lab</span>
+      </div>
+      <div class="page-body">
+        <div class="worked-box">
+          <span class="worked-label">Worked Example — Weak Flashcards Upgraded to Strong Recall Cards</span>
+          <table class="guide-table compact" style="background:#fff; margin:4px 0 0;">
+            <tr><th style="width:42%;">Weak Passive Prompt</th><th>Strong Active Prompt (Specific!)</th></tr>
+            <tr><td><em>“Ohm’s Law?”</em> (too vague)</td><td><em>“If resistance doubles while voltage stays constant, what happens to current?”</em></td></tr>
+            <tr><td><em>“List everything about Week 1.”</em> (too big)</td><td><em>“What 2 elements separate an implementation intention from a wish?”</em></td></tr>
+          </table>
+        </div>
+
+        <div class="drill-box">
+          <span class="drill-label">Guided Exercise 4A — Upgrade These 2 Weak Prompts</span>
+          <p><strong>1. Weak:</strong> “Photosynthesis?” → <em>Write a sharp mechanism or cause/effect question:</em></p>
+          <div class="write-line"></div>
+          <p style="margin-top:6px;"><strong>2. Weak:</strong> “What about marketing?” → <em>Write a concrete application scenario question:</em></p>
+          <div class="write-line"></div>
+        </div>
+
+        <div class="drill-box">
+          <span class="drill-label">Guided Exercise 4B — Build 4 Real Cards for Your Target Subject</span>
+          <table class="guide-table compact" style="background:#fff; margin-bottom:2px;">
+            <tr><th style="width:52%;">Front (Question / Cue)</th><th>Back (Crisp Answer in Own Words)</th></tr>
+            <tr class="blank-row"><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td></tr>
+          </table>
+          <p style="margin-top:4px; font-size:11.5px;">Schedule my Day-3 recall test date: <strong>________________</strong> &nbsp;·&nbsp; Day-7 date: <strong>________________</strong></p>
+        </div>
+
+        <div class="checklist-box">
+          <p class="checklist-title">Week 4 Mastery Check (Grade Using Key on Page 018)</p>
+          <div class="check-item"><span class="check-sq"></span><span>Each card tests one specific idea—no massive list-dumps.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>At least 2 cards ask “Why?” or “What happens if X changes?” instead of bare definitions.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>My Day-3 and Day-7 review dates are written on my calendar.</span></div>
+          <p style="margin:6px 0 0; font-size:12px; font-weight:800; color:var(--plum);">Week 4 Self-Score: ____ / 4</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>APPLIED STUDY COURSE — Week 4 · Lab</span>
+        <span class="pg-num">012</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 013: WEEK 5 THEORY ==================== -->
+    <section class="page" id="w5">
+      <div class="chapter-band">
+        <span>Week 5 · Deliberate Practice &amp; Errors</span>
+        <span class="part-tag">Theory &amp; Model</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Stretch Drills &amp; Error Logs</h1>
+        <p class="page-subtitle">Repeating what already feels easy builds confidence, not skill. Growth lives inside the Stretch Zone.</p>
+
+        <div class="learn-box">
+          <div class="learn-box-title">Week 5 Learning Objectives</div>
+          <ul>
+            <li>Aim practice straight at the <strong>Learning Stretch Zone</strong> (~70–80% accuracy).</li>
+            <li>Classify every mistake inside a 4-column Error Log instead of shrugging it off.</li>
+          </ul>
+        </div>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 680 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three practice zones: Comfort Zone too easy, Stretch Zone ideal learning, Panic Zone too hard">
+            <rect x="16" y="20" width="204" height="76" rx="8" fill="#EEF5F0" stroke="#B7D1BE" stroke-width="1.6"/>
+            <text x="118" y="48" text-anchor="middle" font-size="10.5" font-weight="800" fill="#245735" font-family="Arial">COMFORT ZONE (95–100%)</text>
+            <text x="118" y="65" text-anchor="middle" font-size="8.6" fill="#4E6655" font-family="Arial">Feels smooth &amp; easy</text>
+            <text x="118" y="79" text-anchor="middle" font-size="8" font-weight="700" fill="#245735" font-family="Arial">Almost zero new skill growth</text>
+
+            <rect x="238" y="10" width="204" height="96" rx="9" fill="#3A1220" stroke="#D2A152" stroke-width="2.4"/>
+            <text x="340" y="44" text-anchor="middle" font-size="11.5" font-weight="800" fill="#D2A152" font-family="Arial">★ STRETCH ZONE (70–85%)</text>
+            <text x="340" y="64" text-anchor="middle" font-size="8.8" fill="#FFFFFF" font-family="Arial">Mild struggle + immediate feedback</text>
+            <text x="340" y="80" text-anchor="middle" font-size="8.2" font-weight="700" fill="#E7C993" font-family="Arial">Maximum neural rewiring happens here!</text>
+
+            <rect x="460" y="20" width="204" height="76" rx="8" fill="#FCF1EC" stroke="#E6BFB0" stroke-width="1.6"/>
+            <text x="562" y="48" text-anchor="middle" font-size="10.5" font-weight="800" fill="#8A3A1F" font-family="Arial">PANIC ZONE (&lt;50%)</text>
+            <text x="562" y="65" text-anchor="middle" font-size="8.6" fill="#6E4A3E" font-family="Arial">Missing core prerequisites</text>
+            <text x="562" y="79" text-anchor="middle" font-size="8" font-weight="700" fill="#8A3A1F" font-family="Arial">Drop one step down &amp; rebuild</text>
+          </svg>
+          <p class="diagram-caption">Figure 5.1 — Adjust Difficulty Until You Miss Roughly 1 in 4 Attempts</p>
+        </div>
+
+        <h2 class="sec-head">The 3 Mistake Types (Fix the Right Cause!)</h2>
+        <table class="guide-table">
+          <thead>
+            <tr><th style="width:24%;">Error Type</th><th style="width:38%;">Symptom</th><th>Correct Fix</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Concept Gap</strong></td><td>“I never truly understood how this works.”</td><td>Re-study mechanism + write 1 new Atomic Note (Week 3)</td></tr>
+            <tr><td><strong>Memory Slip</strong></td><td>“I understood it last week, just blanked.”</td><td>Add targeted Active Recall card + space it (Week 4)</td></tr>
+            <tr><td><strong>Careless / Process</strong></td><td>“I misread the question / rushed a step.”</td><td>Create a tiny 2-second pre-submit check habit</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-teal">
+          <span class="callout-label">Fastest Growth Rule</span>
+          <p>Never practice a full 2-hour test just to feel busy—spend <strong>80% of your drill time re-doing ONLY the exact problem types inside your Error Log</strong> until you get them right twice cold.</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>APPLIED STUDY COURSE — Week 5 · Theory</span>
+        <span class="pg-num">013</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 014: WEEK 5 LAB ==================== -->
+    <section class="page">
+      <div class="chapter-band">
+        <span>Week 5 · Worked Diagnostics &amp; Drills</span>
+        <span class="part-tag">Workbook Lab</span>
+      </div>
+      <div class="page-body">
+        <div class="worked-box">
+          <span class="worked-label">Worked Example — Diagnosing 2 Realistic Learner Mistakes</span>
+          <p style="margin:0;"><strong>Case A:</strong> Learner solved Ohm's law with <code>I = V × R</code> instead of <code>V / R</code>. → <em>Type:</em> <strong>Concept Gap</strong>. <em>Fix:</em> Sketch the V-I-R triangle and test 2 word problems where resistance rises.<br/>
+          <strong>Case B:</strong> Learner knew the brake flush interval (2 years) but answered “5 years” under timer pressure. → <em>Type:</em> <strong>Careless/Process</strong>. <em>Fix:</em> Underline units/time words before picking answers.</p>
+        </div>
+
+        <div class="drill-box">
+          <span class="drill-label">Guided Exercise 5A — Log 3 Real Mistakes From Your Subject</span>
+          <p>Complete a timed quiz, practice set, or hands-on build first, then log 3 real misses or weak spots:</p>
+          <table class="guide-table compact" style="background:#fff; margin-bottom:2px;">
+            <tr><th style="width:30%;">Question / Task Missed</th><th style="width:20%;">Error Type</th><th style="width:32%;">Root Cause + Fix</th><th>Re-Test Date</th></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td></tr>
+          </table>
+        </div>
+
+        <div class="drill-box">
+          <span class="drill-label">Guided Exercise 5B — Design Your Next Stretch Drill</span>
+          <p><strong>Current accuracy estimate:</strong> ____% &nbsp;&nbsp; <strong>Zone check:</strong> ☐ Comfort &nbsp; ☐ Stretch &nbsp; ☐ Panic</p>
+          <p style="margin-top:6px;"><strong>How I will tune the next drill straight into the 70–85% Stretch Zone (harder or simpler?):</strong></p>
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+        </div>
+
+        <div class="checklist-box">
+          <p class="checklist-title">Week 5 Mastery Check (Grade Using Key on Page 018)</p>
+          <div class="check-item"><span class="check-sq"></span><span>I logged real mistakes honestly—never skipped the hard questions.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>Every logged error is labeled Concept Gap, Memory Slip, or Careless/Process.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>Every error has a specific fix AND a scheduled 72-hour re-test date.</span></div>
+          <p style="margin:6px 0 0; font-size:12px; font-weight:800; color:var(--plum);">Week 5 Self-Score: ____ / 4</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>APPLIED STUDY COURSE — Week 5 · Lab</span>
+        <span class="pg-num">014</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 015: WEEK 6 THEORY ==================== -->
+    <section class="page" id="w6">
+      <div class="chapter-band">
+        <span>Week 6 · Synthesis &amp; Capstone Proof</span>
+        <span class="part-tag">Theory &amp; Model</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">The Feynman Test &amp; Capstone</h1>
+        <p class="page-subtitle">You truly own a subject only when you can explain it simply—and build real proof with it.</p>
+
+        <div class="learn-box">
+          <div class="learn-box-title">Week 6 Learning Objectives</div>
+          <ul>
+            <li>Expose hidden blind spots using the <strong>4-Step Feynman Teaching Test</strong>.</li>
+            <li>Ship one concrete <strong>Capstone Proof</strong> turning 6 weeks of study into a lasting asset.</li>
+          </ul>
+        </div>
+
+        <h2 class="sec-head" style="margin-top:4px;">The 4-Step Feynman Test</h2>
+        <ol class="clean-list">
+          <li><strong>Write the Concept Name</strong> at the top of a blank sheet—books and screens closed.</li>
+          <li><strong>Explain It Plainly</strong> as if teaching a curious 14-year-old who hates jargon. Use one everyday analogy.</li>
+          <li><strong>Circle Every Stumble:</strong> Anywhere you wave your hands, say “basically,” or use undefined fancy words is a hidden gap. Go back <em>only</em> to fix that exact gap.</li>
+          <li><strong>Tighten to 5 Crisp Sentences:</strong> Smooth out your explanation until it reads effortlessly.</li>
+        </ol>
+
+        <h2 class="sec-head">Strong Capstone Proof Ideas (Pick One!)</h2>
+        <div class="three-col">
+          <div class="info-card">
+            <h4>Teach It</h4>
+            <p>A 1-page visual cheat sheet, short voice note explainer, or 5-slide guide teaching one core idea cleanly.</p>
+          </div>
+          <div class="info-card">
+            <h4>Build It</h4>
+            <p>A working spreadsheet, mini web app, solved past-paper set, or full vehicle inspection report.</p>
+          </div>
+          <div class="info-card">
+            <h4>Demonstrate It</h4>
+            <p>Pass a timed mock exam under realistic rules—logging score jump from Day 0 to Week 6.</p>
+          </div>
+        </div>
+
+        <div class="pull-quote">
+          “Consumption gives you familiarity. Production gives you mastery.”
+          <span>VANFIREZ MUSEUM · Applied Study Course</span>
+        </div>
+
+        <div class="callout callout-bronze">
+          <span class="callout-label">Interleaving Bonus</span>
+          <p>Before your Capstone, shuffle questions from <strong>all 5 core sub-skills mixed together</strong> instead of practicing one topic at a time. Real life never labels which chapter a problem came from!</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>APPLIED STUDY COURSE — Week 6 · Theory</span>
+        <span class="pg-num">015</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 016: WEEK 6 LAB ==================== -->
+    <section class="page">
+      <div class="chapter-band">
+        <span>Week 6 · Capstone Workbook</span>
+        <span class="part-tag">Final Lab</span>
+      </div>
+      <div class="page-body">
+        <div class="worked-box">
+          <span class="worked-label">Worked Example — Feynman 4-Sentence Explainer</span>
+          <p style="margin:0;"><em>Topic: Active Recall.</em> “Imagine your brain is a muscle path through tall grass. Re-reading highlights is like flying over the field in a helicopter—you recognize the scenery, but no trail gets flattened. Active recall is walking the path yourself without a map; it feels slightly tiring, yet every trip packs the dirt harder so you find it effortlessly under exam pressure.”</p>
+        </div>
+
+        <div class="drill-box">
+          <span class="drill-label">Guided Exercise 6A — Run Your Plain-English Feynman Test</span>
+          <p>Pick the <strong>hardest concept</strong> from your target subject. Close all notes and explain it simply with one analogy:</p>
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+          <p style="margin-top:6px;"><strong>Gap I caught while explaining (circle &amp; fix):</strong></p>
+          <div class="write-line"></div>
+        </div>
+
+        <div class="drill-box">
+          <span class="drill-label">Guided Exercise 6B — Ship Your Capstone Proof</span>
+          <p><strong>Title of My Capstone Deliverable:</strong></p>
+          <div class="write-line"></div>
+          <p style="margin-top:6px;"><strong>Exact Format:</strong> ☐ 1-Page Guide &nbsp; ☐ Working Build &nbsp; ☐ Timed Mock Test &nbsp; ☐ Spoken Demo</p>
+          <p style="margin-top:6px;"><strong>Target Completion Date:</strong> _______________ &nbsp; <strong>Who will see/test it?</strong> _________________________</p>
+        </div>
+
+        <div class="checklist-box">
+          <p class="checklist-title">Week 6 Mastery Check (Grade Using Key on Page 018)</p>
+          <div class="check-item"><span class="check-sq"></span><span>My Feynman explanation contains zero undefined jargon and includes one analogy.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>I fixed at least one blind spot uncovered during the explanation.</span></div>
+          <div class="check-item"><span class="check-sq"></span><span>My concrete Capstone Proof is scheduled and shipped (not “someday”).</span></div>
+          <p style="margin:6px 0 0; font-size:12px; font-weight:800; color:var(--plum);">Week 6 Self-Score: ____ / 4</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>APPLIED STUDY COURSE — Week 6 · Capstone</span>
+        <span class="pg-num">016</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 017: RUBRICS & KEYS (W1-W3) ==================== -->
+    <section class="page" id="keys">
+      <div class="chapter-band">
+        <span>Assessment Keys · Weeks 1 – 3</span>
+        <span class="part-tag">Self-Grading Guide</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Rubrics &amp; Model Keys (W1–W3)</h1>
+        <p class="page-subtitle">Compare your own completed exercises honestly against these benchmarks—do not skip ahead!</p>
+
+        <h2 class="sec-head" style="margin-top:2px;">Universal 0–4 Mastery Rubric</h2>
+        <table class="guide-table compact">
+          <thead>
+            <tr><th style="width:12%;">Score</th><th style="width:22%;">Level</th><th>What Honest Evidence Looks Like</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>0–1</strong></td><td>Skipped / Vague</td><td>Left blank, copied words verbatim, or wrote wishes (“try harder”).</td></tr>
+            <tr><td><strong>2</strong></td><td>Emerging</td><td>Understands theory roughly, but exercise misses specifics, dates, or examples.</td></tr>
+            <tr><td><strong>3</strong></td><td>Proficient</td><td>All required parts filled thoughtfully in own words with concrete actions.</td></tr>
+            <tr><td><strong>4</strong></td><td>Mastery ★</td><td>Proficient + actually <em>tested in real life</em> this week with recorded proof/results!</td></tr>
+          </tbody>
+        </table>
+
+        <div class="worked-box">
+          <span class="worked-label">Week 1 Key — What a 4/4 Answer Includes</span>
+          <p style="margin:0;">• Outcome states a real performance test (<em>“build X / score 80% on Y / diagnose Z”</em>) — NOT “study harder.”<br/>
+          • Implementation Intention names all 5 cues: <strong>action, minutes, days, exact time, location</strong>.<br/>
+          • Bad-day minimum is laughably easy (2–5 minutes) so momentum never snaps.<br/>
+          • Barriers are <em>physical</em> (phone in another room, logged out), not “I will try to ignore notifications.”</p>
+        </div>
+
+        <div class="worked-box">
+          <span class="worked-label">Week 2 Key — What a 4/4 Answer Includes</span>
+          <p style="margin:0;">• 3–5 distinct sub-skills ranked in logical prerequisite order (fundamentals before advanced edge cases).<br/>
+          • Every Core pillar names an observable drill (<em>“solve 5 problems without notes”</em>) rather than passive reading.<br/>
+          • Primary resource diet capped strictly at <strong>1 spine + 1 backup</strong>, with tempting distractions explicitly deferred.</p>
+        </div>
+
+        <div class="worked-box">
+          <span class="worked-label">Week 3 Key — What a 4/4 Answer Includes</span>
+          <p style="margin:0;">• Note compresses a dense concept to 4 crisp lines—zero copied textbook phrases.<br/>
+          • Clearly separates the <em>claim</em> (what) from the <em>mechanism</em> (why/how it works).<br/>
+          • Trigger question forces explanation or comparison, not a lazy true/false guess.<br/>
+          • Exercise 3B genuinely connects two concepts rather than merely listing them separately.</p>
+        </div>
+
+        <p style="font-size:12px; color:var(--muted); margin-top:8px;">Record your honest scores: &nbsp; W1: ___/4 &nbsp;·&nbsp; W2: ___/4 &nbsp;·&nbsp; W3: ___/4 &nbsp;&nbsp;(Subtotal: ___ / 12)</p>
+      </div>
+      <div class="page-footer">
+        <span>APPLIED STUDY COURSE — Answer Keys · Part 1</span>
+        <span class="pg-num">017</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 018: KEYS (W4-W6) & SCORING ==================== -->
+    <section class="page" id="keys2">
+      <div class="chapter-band">
+        <span>Assessment Keys · Weeks 4 – 6</span>
+        <span class="part-tag">Self-Grading Guide</span>
+      </div>
+      <div class="page-body">
+        <div class="worked-box">
+          <span class="worked-label">Week 4 Key — Exercise 4A Model Upgrades + 4/4 Standard</span>
+          <p style="margin:0;">• <strong>Sample Upgrade 1 (Photosynthesis):</strong> <em>“What two inputs enter the light reactions vs. what gas is released—and what stops if CO₂ is cut off?”</em><br/>
+          • <strong>Sample Upgrade 2 (Marketing):</strong> <em>“A seller has ₦0 ad spend and a ₦3,000 guide. Which channel brings their first 5 buyers fastest and why?”</em><br/>
+          • <strong>4/4 Standard:</strong> Single atomic idea per card, own-word backs, exact Day-3 &amp; Day-7 dates scheduled.</p>
+        </div>
+
+        <div class="worked-box">
+          <span class="worked-label">Week 5 Key — What a 4/4 Answer Includes</span>
+          <p style="margin:0;">• Contains genuine real-world misses (not artificially neat fake errors).<br/>
+          • Diagnoses error type accurately: <strong>Concept</strong> (didn't understand), <strong>Memory</strong> (forgot), or <strong>Process</strong> (rushed/misread).<br/>
+          • Next drill lands cleanly inside <strong>70–85% accuracy</strong> (if scoring 98%, raise difficulty; if 40%, drop back a prerequisite).<br/>
+          • 72-hour re-test dates scheduled and completed.</p>
+        </div>
+
+        <div class="worked-box">
+          <span class="worked-label">Week 6 Key — What a 4/4 Answer Includes</span>
+          <p style="margin:0;">• Feynman explanation reads smoothly aloud with zero unexplained jargon and one vivid analogy.<br/>
+          • Honestly identifies at least ONE stumbled point and re-studies that exact gap.<br/>
+          • Capstone is concrete, externally shareable or testable, and completed on schedule.</p>
+        </div>
+
+        <h2 class="sec-head">Total 6-Week Mastery Interpretation (Out of 24)</h2>
+        <table class="guide-table">
+          <thead>
+            <tr><th style="width:20%;">Total Score</th><th style="width:24%;">Standing</th><th>Recommended Next Action</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>0 – 11</strong></td><td>Re-Build Base</td><td>Repeat Weeks 1, 3, and 4 slowly on a smaller subject slice (cut scope in half).</td></tr>
+            <tr><td><strong>12 – 17</strong></td><td>Developing</td><td>Solid traction! Double down on Week 4 spaced recall and Week 5 Error Logs.</td></tr>
+            <tr><td><strong>18 – 21</strong></td><td>Proficient</td><td>Strong independent learner—keep your weekly rhythm and ship one bigger Capstone.</td></tr>
+            <tr><td><strong>22 – 24</strong></td><td><strong>Mastery Certified ★</strong></td><td>Complete Appendix C! Teach your system to a friend and start your next 6-week sprint.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="page-footer">
+        <span>APPLIED STUDY COURSE — Answer Keys · Part 2</span>
+        <span class="pg-num">018</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 019: MIXED PRACTICE LAB ==================== -->
+    <section class="page" id="lab">
+      <div class="chapter-band">
+        <span>Applied Practice Lab · Scenarios</span>
+        <span class="part-tag">No Peeking at Page 020!</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">8 Mixed Diagnostic Scenarios</h1>
+        <p class="page-subtitle">Read each real-world study trap and write the EXACT method/week fix you would apply.</p>
+
+        <div class="scen-card"><strong>Scenario 1:</strong> Tunde highlighted 90% of a 30-page chapter in yellow and reread it twice—yet failed the quiz the next morning. <em>Fix:</em> _________________________________________________________</div>
+        <div class="scen-card"><strong>Scenario 2:</strong> Amaka collected 11 YouTube playlists and 6 PDFs on Excel, felt overwhelmed, and did nothing for 3 weeks. <em>Fix:</em> _________________________________________________________</div>
+        <div class="scen-card"><strong>Scenario 3:</strong> Chidi scores 98% every day practicing the exact same easy beginner drills for 2 months, yet freezes on hard mock questions. <em>Fix:</em> _________________________________________________________</div>
+        <div class="scen-card"><strong>Scenario 4:</strong> Grace understands coding loops clearly while watching tutorials, but cannot build a 20-line script alone with the screen blank. <em>Fix:</em> _________________________________________________________</div>
+        <div class="scen-card"><strong>Scenario 5:</strong> Samuel crammed 10 hours the night before a test, passed Friday, and forgot nearly everything by next Wednesday. <em>Fix:</em> _________________________________________________________</div>
+        <div class="scen-card"><strong>Scenario 6:</strong> Fatima keeps making silly sign-flip mistakes on math tests even though she knows every formula cold. <em>Fix:</em> _________________________________________________________</div>
+        <div class="scen-card"><strong>Scenario 7:</strong> Kelvin plans to “study French whenever I feel motivated after work”—and ends up scrolling his phone 6 days a week. <em>Fix:</em> _________________________________________________________</div>
+        <div class="scen-card"><strong>Scenario 8:</strong> Zara believes she mastered network security after reading a summary, but uses circular buzzwords when a friend asks how a firewall actually works. <em>Fix:</em> _________________________________________________________</div>
+
+        <div class="callout callout-bronze" style="margin-top:10px;">
+          <span class="callout-label">Self-Check Rule</span>
+          <p>Finish writing ALL 8 answers above before turning to <strong>Page 020</strong>. Score yourself 1 point for each scenario where you identified the right core mechanism! &nbsp; <strong>Lab Score: ___ / 8</strong></p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>APPLIED STUDY COURSE — Practice Lab</span>
+        <span class="pg-num">019</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 020: LAB ANSWER KEY ==================== -->
+    <section class="page" id="labkey">
+      <div class="chapter-band">
+        <span>Practice Lab · Answer Key</span>
+        <span class="part-tag">Check Your Work</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Scenario Lab Solutions</h1>
+        <p class="page-subtitle">Compare your reasoning against the diagnostic keys below. Notice how each fix targets the real root cause.</p>
+
+        <table class="guide-table compact">
+          <thead>
+            <tr><th style="width:12%;">#</th><th style="width:24%;">Best Week / Tool</th><th>Why This Fix Works</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>1</strong></td><td>Week 3 &amp; 4 (Atomic Notes + Recall)</td><td>Highlighting creates familiarity, not memory. Close the book, compress to 4 lines, and quiz with trigger questions.</td></tr>
+            <tr><td><strong>2</strong></td><td>Week 2 (Resource Diet &amp; 80/20)</td><td>Classic Collector's Fallacy. Cut to 1 primary spine + 1 backup, map 3–5 core sub-skills, defer the rest.</td></tr>
+            <tr><td><strong>3</strong></td><td>Week 5 (Stretch Zone 70–85%)</td><td>Stuck inside the Comfort Zone. Increase difficulty immediately until he misses ~20–25% of attempts and learns from feedback.</td></tr>
+            <tr><td><strong>4</strong></td><td>Week 6 (Build Capstone / Blank-Page)</td><td>Tutorial illusion. Stop watching; build tiny scripts from a blank editor, using docs only when stuck.</td></tr>
+            <tr><td><strong>5</strong></td><td>Week 4 (Spaced Repetition 1-3-7-21)</td><td>Cramming defeats the Forgetting Curve. Split study across shorter spaced sessions with Day-1/3/7/21 retrieval.</td></tr>
+            <tr><td><strong>6</strong></td><td>Week 5 (Careless/Process Error Log)</td><td>Not a concept gap—a speed/process slip. Log the pattern and install a 5-second sign-check habit before moving on.</td></tr>
+            <tr><td><strong>7</strong></td><td>Week 1 (Focus Pyramid + cue)</td><td>Motivation is unreliable. Lock an exact time/place, leave materials out, move phone away, set a 5-min minimum.</td></tr>
+            <tr><td><strong>8</strong></td><td>Week 6 (Feynman Test)</td><td>Buzzwords hide gaps. Explain the firewall to a 14-year-old using an analogy (e.g. bouncer with a rule list), then fix stumbles.</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-teal" style="margin-top:12px;">
+          <span class="callout-label">Bonus Reflection</span>
+          <p>Which ONE scenario above sounds most like <strong>your own habits</strong> right now? Circle its row number—make fixing that single trap your #1 rule for the next 14 days.</p>
+        </div>
+
+        <div class="info-card" style="margin-top:12px;">
+          <h4>Why Mixed Scenarios Matter</h4>
+          <p>Notice how every problem in this lab forced you to diagnose the <em>right tool</em> without chapter labels telling you the answer. That exact skill—<strong>interleaved selection</strong>—is the hallmark of real mastery outside classrooms.</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>APPLIED STUDY COURSE — Practice Lab Key</span>
+        <span class="pg-num">020</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 021: APPENDIX A ==================== -->
+    <section class="page" id="appA">
+      <div class="chapter-band">
+        <span>Appendix A · 6-Week Attendance Grid</span>
+        <span class="part-tag">Printable Worksheet</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">6-Week Study Tracker</h1>
+        <p class="page-subtitle">Check off each completed focus session. Seeing an unbroken chain builds quiet, lasting pride.</p>
+
+        <table class="guide-table compact">
+          <thead>
+            <tr>
+              <th style="width:18%;">Week</th>
+              <th style="width:9%; text-align:center;">Mon</th>
+              <th style="width:9%; text-align:center;">Tue</th>
+              <th style="width:9%; text-align:center;">Wed</th>
+              <th style="width:9%; text-align:center;">Thu</th>
+              <th style="width:9%; text-align:center;">Fri</th>
+              <th style="width:9%; text-align:center;">Sat</th>
+              <th style="width:9%; text-align:center;">Sun</th>
+              <th style="width:19%; text-align:center;">Total Min / Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="blank-row"><td><strong>Week 1</strong> Focus</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">____m · __/4</td></tr>
+            <tr class="blank-row"><td><strong>Week 2</strong> 80/20</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">____m · __/4</td></tr>
+            <tr class="blank-row"><td><strong>Week 3</strong> Notes</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">____m · __/4</td></tr>
+            <tr class="blank-row"><td><strong>Week 4</strong> Recall</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">____m · __/4</td></tr>
+            <tr class="blank-row"><td><strong>Week 5</strong> Errors</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">____m · __/4</td></tr>
+            <tr class="blank-row"><td><strong>Week 6</strong> Cap.</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td><td style="text-align:center;">____m · __/4</td></tr>
+          </tbody>
+        </table>
+
+        <h2 class="sec-head">Weekly 5-Minute Friday Review Notes</h2>
+        <table class="guide-table compact">
+          <thead>
+            <tr><th style="width:14%;">Week</th><th style="width:43%;">Biggest Win This Week</th><th>One Adjustment for Next Week</th></tr>
+          </thead>
+          <tbody>
+            <tr class="blank-row"><td>Week 1</td><td></td><td></td></tr>
+            <tr class="blank-row"><td>Week 2</td><td></td><td></td></tr>
+            <tr class="blank-row"><td>Week 3</td><td></td><td></td></tr>
+            <tr class="blank-row"><td>Week 4</td><td></td><td></td></tr>
+            <tr class="blank-row"><td>Week 5</td><td></td><td></td></tr>
+            <tr class="blank-row"><td>Week 6</td><td></td><td></td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-bronze">
+          <span class="callout-label">Never Miss Twice</span>
+          <p>Missing one planned session is normal life. Missing <strong>two in a row</strong> starts a new habit of quitting. If yesterday slipped, show up today for even your 5-minute minimum!</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>APPLIED STUDY COURSE — Appendix A</span>
+        <span class="pg-num">021</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 022: APPENDIX B ==================== -->
+    <section class="page" id="appB">
+      <div class="chapter-band">
+        <span>Appendix B · Error Log &amp; Flashcard Sheet</span>
+        <span class="part-tag">Printable Worksheet</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Printable Error Log Sheet</h1>
+        <p class="page-subtitle">Duplicate this page for every exam, course, or technical skill you tackle.</p>
+
+        <table class="guide-table compact">
+          <thead>
+            <tr>
+              <th style="width:12%;">Date</th>
+              <th style="width:30%;">Question / Drill Missed</th>
+              <th style="width:15%;">Type (C/M/P)</th>
+              <th style="width:27%;">Root Cause &amp; Correct Fix</th>
+              <th style="width:16%;">Re-Test ✓</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td>☐ ____/____</td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td>☐ ____/____</td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td>☐ ____/____</td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td>☐ ____/____</td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td>☐ ____/____</td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td>☐ ____/____</td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td>☐ ____/____</td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td>☐ ____/____</td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td>☐ ____/____</td></tr>
+            <tr class="blank-row"><td></td><td></td><td></td><td></td><td>☐ ____/____</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:11px; color:var(--muted);">Legend: <strong>C</strong> = Concept Gap &nbsp;·&nbsp; <strong>M</strong> = Memory Slip &nbsp;·&nbsp; <strong>P</strong> = Careless / Process Error</p>
+
+        <h2 class="sec-head">Active Recall Flashcard Drafting Sheet</h2>
+        <table class="guide-table compact">
+          <thead>
+            <tr><th style="width:45%;">Front — Sharp Question / Cue</th><th style="width:40%;">Back — Crisp Own-Words Answer</th><th style="width:15%;">1-3-7-21</th></tr>
+          </thead>
+          <tbody>
+            <tr class="blank-row"><td></td><td></td><td>☐ ☐ ☐ ☐</td></tr>
+            <tr class="blank-row"><td></td><td></td><td>☐ ☐ ☐ ☐</td></tr>
+            <tr class="blank-row"><td></td><td></td><td>☐ ☐ ☐ ☐</td></tr>
+            <tr class="blank-row"><td></td><td></td><td>☐ ☐ ☐ ☐</td></tr>
+            <tr class="blank-row"><td></td><td></td><td>☐ ☐ ☐ ☐</td></tr>
+            <tr class="blank-row"><td></td><td></td><td>☐ ☐ ☐ ☐</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="page-footer">
+        <span>APPLIED STUDY COURSE — Appendix B</span>
+        <span class="pg-num">022</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 023: APPENDIX C ==================== -->
+    <section class="page" id="appC">
+      <div class="chapter-band">
+        <span>Appendix C · Progress &amp; Completion</span>
+        <span class="part-tag">Final Record</span>
+      </div>
+      <div class="page-body">
+        <h1 class="page-title">Before &amp; After Growth Record</h1>
+        <p class="page-subtitle">Retake your Day-0 diagnostic honestly and compare your jump after 6 weeks of deliberate practice.</p>
+
+        <table class="guide-table compact">
+          <thead>
+            <tr><th style="width:40%;">Core Skill Area</th><th style="width:20%; text-align:center;">Day-0 Score</th><th style="width:20%; text-align:center;">Week-6 Score</th><th style="width:20%; text-align:center;">Growth (+/-)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1. Focus &amp; Setup</td><td style="text-align:center;">___ / 5</td><td style="text-align:center;">___ / 5</td><td style="text-align:center;">_______</td></tr>
+            <tr><td>2. Deconstruction (80/20)</td><td style="text-align:center;">___ / 5</td><td style="text-align:center;">___ / 5</td><td style="text-align:center;">_______</td></tr>
+            <tr><td>3. Structural Atomic Notes</td><td style="text-align:center;">___ / 5</td><td style="text-align:center;">___ / 5</td><td style="text-align:center;">_______</td></tr>
+            <tr><td>4. Active Recall &amp; Spacing</td><td style="text-align:center;">___ / 5</td><td style="text-align:center;">___ / 5</td><td style="text-align:center;">_______</td></tr>
+            <tr><td>5. Error Log Diagnostics</td><td style="text-align:center;">___ / 5</td><td style="text-align:center;">___ / 5</td><td style="text-align:center;">_______</td></tr>
+            <tr><td>6. Capstone Output &amp; Proof</td><td style="text-align:center;">___ / 5</td><td style="text-align:center;">___ / 5</td><td style="text-align:center;">_______</td></tr>
+            <tr><td style="font-weight:800; color:var(--plum);">TOTAL (Out of 30)</td><td style="text-align:center; font-weight:800;">___ / 30</td><td style="text-align:center; font-weight:800; color:var(--teal);">___ / 30</td><td style="text-align:center; font-weight:800; color:var(--bronze-dark);">_______</td></tr>
+          </tbody>
+        </table>
+
+        <!-- Printable Self-Paced Completion Certificate -->
+        <div class="cert-frame">
+          <p style="font-size:10.5px; letter-spacing:0.22em; text-transform:uppercase; font-weight:800; color:var(--bronze-dark); margin:0 0 6px;">VANFIREZ MUSEUM · VFZ-EDU-04</p>
+          <h2 style="font-family:Georgia, serif; font-size:26px; color:var(--plum); margin:0 0 8px;">Certificate of Completion</h2>
+          <p style="font-size:12.5px; color:var(--muted); margin:0;">This certifies that the learner named below has completed the 6-week self-paced</p>
+          <p style="font-size:15px; font-weight:800; color:var(--teal); margin:4px 0 8px;">Applied Study Course — Deliberate Practice Curriculum</p>
+
+          <div class="cert-line"></div>
+          <p style="font-size:11px; text-transform:uppercase; letter-spacing:0.14em; color:var(--muted); margin:0 0 10px;">Learner Full Name</p>
+
+          <div class="two-col" style="max-width:460px; margin:10px auto 0; font-size:12px;">
+            <div style="text-align:left;"><strong>Skill Mastered:</strong> _____________________</div>
+            <div style="text-align:left;"><strong>Capstone Shipped:</strong> ___________________</div>
+            <div style="text-align:left;"><strong>Rubric Score:</strong> _____ / 24 &nbsp;·&nbsp; Lab: ____ / 8</div>
+            <div style="text-align:left;"><strong>Date Completed:</strong> ____________________</div>
+          </div>
+
+          <p style="font-size:10.5px; color:var(--muted); margin:16px 0 0;">Self-verified personal completion record · © 2026 VANFIREZ MUSEUM · Akachukwu Nwankwo</p>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>APPLIED STUDY COURSE — Appendix C</span>
+        <span class="pg-num">023</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 024: BACK COVER ==================== -->
+    <section class="page back-cover" id="back">
+      <div>
+        <span class="edition-pill" style="margin-bottom:24px;">VANFIREZ MUSEUM · VFZ-EDU-04</span>
+        <h2>Stop Studying Harder.<br/>Start Mastering Faster.</h2>
+        <p style="font-size:16.5px; color:#f4e9ec; max-width:580px;">
+          Real skill is never an accident. It is built calmly—one focused session, one atomic note, one logged mistake, and one finished capstone at a time. Reuse this workbook for every new chapter of your life.
+        </p>
+
+        <div style="margin-top:28px; border-top:1px solid rgba(210,161,82,0.48); padding-top:22px;">
+          <p style="font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:var(--bronze); font-weight:800; margin-bottom:8px;">About the Author</p>
+          <p style="font-size:15px; line-height:1.65;">
+            <strong style="color:#ffffff;">Akachukwu Nwankwo</strong> (NWANKWO AKACHUKWU VICTORY) is the founder of <strong style="color:#ffffff;">VANFIREZ MUSEUM</strong>, a sub-division of <strong style="color:#ffffff;">VANFIREZ GROUP</strong> dedicated to practical digital guides, structured education courses, modern technology tools, and curated essentials built for real everyday progress.
+          </p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-tile">
+            <span>Official Storefront</span>
+            <a href="https://vanfirez-museum.netlify.app">vanfirez-museum.netlify.app</a>
+          </div>
+          <div class="contact-tile">
+            <span>Parent Group</span>
+            <a href="https://vanfirez-group.netlify.app">vanfirez-group.netlify.app</a>
+          </div>
+          <div class="contact-tile">
+            <span>Email Support</span>
+            <a href="mailto:vanfirez091@gmail.com">vanfirez091@gmail.com</a>
+          </div>
+          <div class="contact-tile">
+            <span>Phone / Telegram</span>
+            <a href="https://t.me/+2349161585677">+234 916 158 5677</a>
+          </div>
+        </div>
+
+        <div style="margin-top:20px; border-radius:10px; border:1px solid rgba(210,161,82,0.48); background:rgba(210,161,82,0.12); padding:18px 20px;">
+          <p style="margin:0; font-size:14px; color:#fdf8f2;">
+            <strong style="color:var(--bronze);">Completed your 6-week sprint?</strong> Visit your <em>My Purchases</em> page on VANFIREZ MUSEUM to leave a verified review — your honest feedback helps other learners discover structured courses that actually produce results.
+          </p>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid rgba(255,255,255,0.18); padding-top:18px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; font-size:11.5px; color:#dfcfd4;">
+        <span>© 2026 VANFIREZ MUSEUM · All Rights Reserved</span>
+        <span style="color:var(--bronze); font-weight:700; letter-spacing:0.12em; text-transform:uppercase;">Edition 01 · VFZ-EDU-04</span>
+      </div>
+    </section>
+
+  </main>
+</body>
+</html>

@@ -118,6 +118,16 @@
           "type": "string",
           "description": "UID of the admin who created the product (immutable)."
         },
+        "sellerName": {
+          "type": "string",
+          "description": "Optional public creator/vendor display name for approved marketplace digital products.",
+          "maxLength": 80
+        },
+        "submissionId": {
+          "type": "string",
+          "description": "Optional reference ID to the approved /sellerSubmissions document.",
+          "maxLength": 128
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time",
@@ -620,6 +630,56 @@
         "productId", "productName", "authorName", "rating",
         "comment", "verified", "status", "createdAt"
       ]
+    },
+    "SellerSubmission": {
+      "title": "SellerSubmission",
+      "description": "Creator-submitted digital product awaiting manual owner/admin review (may take 7+ days). Contains seller PII and private delivery HTTPS URLs; strictly isolated to the submitting seller and authorized admins.",
+      "type": "object",
+      "properties": {
+        "sellerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "sellerEmail": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160, "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$" },
+        "sellerName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "sellerPhone": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["Digital Products", "Education", "Technology"] },
+        "fulfillment": { "type": "string", "enum": ["digital"] },
+        "price": { "type": "number", "minimum": 100, "maximum": 100000000 },
+        "imageUrl": { "type": "string", "maxLength": 360000, "pattern": "^($|https://[^\\s]+$|data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$)" },
+        "imageAlt": { "type": "string", "maxLength": 240 },
+        "previewUrl": { "type": "string", "maxLength": 2000, "pattern": "^($|https://[^\\s]+$)" },
+        "previewLabel": { "type": "string", "maxLength": 80 },
+        "shortDescription": { "type": "string", "minLength": 10, "maxLength": 320 },
+        "fullDescription": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "format": { "type": "string", "maxLength": 160 },
+        "scope": { "type": "string", "maxLength": 160 },
+        "deliveryUrl": { "type": "string", "minLength": 12, "maxLength": 2000, "pattern": "^https://[^\\s]+$" },
+        "fileLabel": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "deliveryNote": { "type": "string", "maxLength": 1000 },
+        "secondaryUrl": { "type": "string", "maxLength": 2000, "pattern": "^($|https://[^\\s]+$)" },
+        "secondaryLabel": { "type": "string", "maxLength": 160 },
+        "payoutBankName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "payoutAccountNumber": { "type": "string", "minLength": 6, "maxLength": 20, "pattern": "^[0-9 ]+$" },
+        "payoutAccountName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "termsAccepted": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "needs_changes", "approved", "rejected"] },
+        "commissionPercent": { "type": "number", "minimum": 0, "maximum": 50 },
+        "adminNote": { "type": "string", "maxLength": 800 },
+        "approvedProductId": { "type": "string", "maxLength": 128 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "sellerUid", "sellerEmail", "sellerName", "sellerPhone",
+        "title", "category", "fulfillment", "price",
+        "imageUrl", "imageAlt", "previewUrl", "previewLabel",
+        "shortDescription", "fullDescription", "format", "scope",
+        "deliveryUrl", "fileLabel", "deliveryNote", "secondaryUrl", "secondaryLabel",
+        "payoutBankName", "payoutAccountNumber", "payoutAccountName",
+        "termsAccepted", "status", "commissionPercent", "adminNote", "approvedProductId",
+        "createdAt", "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -662,6 +722,10 @@
     "/reviews/{reviewId}": {
       "schema": { "$ref": "#/entities/ProductReview" },
       "description": "Moderated customer product reviews with zero PII. Public visitors can submit pending reviews and read approved reviews; admins approve, verify, or delete."
+    },
+    "/sellerSubmissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/SellerSubmission" },
+      "description": "Creator-submitted digital products awaiting manual review (up to 7+ days). Contains seller contact/payout PII and private HTTPS delivery links; readable only by the submitting seller and authorized admins."
     }
   }
 }

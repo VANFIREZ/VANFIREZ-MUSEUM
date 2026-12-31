@@ -74,6 +74,8 @@ export interface ValidatedProductPayload {
   variants: ProductVariant[];
   published: boolean;
   sortOrder: number;
+  sellerName?: string;
+  submissionId?: string;
 }
 
 export function validateProductDraft(

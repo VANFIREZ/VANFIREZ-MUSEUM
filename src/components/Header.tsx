@@ -8,7 +8,7 @@ import { ThemeSwitcher } from './ThemeSwitcher';
 
 interface HeaderProps {
   bagCount: number;
-  activeView: 'store' | 'checkout' | 'admin' | 'orders' | 'policies';
+  activeView: 'store' | 'checkout' | 'admin' | 'orders' | 'policies' | 'sell';
   theme: ThemeId;
   onChangeTheme: (next: ThemeId) => void;
   onOpenBag: () => void;
@@ -16,6 +16,7 @@ interface HeaderProps {
   onNavigateStore: (sectionId?: string) => void;
   onOpenCheckout: () => void;
   onOpenOrders: () => void;
+  onOpenSell: () => void;
   onOpenAdmin: () => void;
 }
 
@@ -29,6 +30,7 @@ export function Header({
   onNavigateStore,
   onOpenCheckout,
   onOpenOrders,
+  onOpenSell,
   onOpenAdmin,
 }: HeaderProps) {
   const { currency, setCurrency, currencyOptions } = useCurrency();
@@ -95,6 +97,17 @@ export function Header({
             }`}
           >
             My Purchases
+          </button>
+          <button
+            type="button"
+            onClick={onOpenSell}
+            className={`whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-fg cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-gold ${
+              activeView === 'sell'
+                ? 'font-semibold text-accent-gold underline decoration-accent-gold decoration-2 underline-offset-[6px]'
+                : ''
+            }`}
+          >
+            Sell Digital
           </button>
           <button
             type="button"

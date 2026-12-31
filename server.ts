@@ -2609,6 +2609,102 @@ async function createServer() {
     res.json({ available: isPreviewMode });
   });
 
+  app.get('/api/books/digital-learning-guide', (req: Request, res: Response) => {
+    if (!isPreviewMode) {
+      res.status(404).json({ error: 'Book preview is only available in preview mode.' });
+      return;
+    }
+
+    const bookPath = path.resolve(__dirname, 'books', 'digital-learning-guide.html');
+    if (!fs.existsSync(bookPath)) {
+      res.status(404).send('Book file not found.');
+      return;
+    }
+
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    if (req.query.download === '1') {
+      res.setHeader(
+        'Content-Disposition',
+        'attachment; filename="DIGITAL-LEARNING-GUIDE-VANFIREZ-MUSEUM.html"'
+      );
+    }
+    res.sendFile(bookPath);
+  });
+
+  app.get('/api/books/automobile-fundamentals', (req: Request, res: Response) => {
+    if (!isPreviewMode) {
+      res.status(404).json({ error: 'Book preview is only available in preview mode.' });
+      return;
+    }
+
+    const bookPath = path.resolve(__dirname, 'books', 'automobile-fundamentals.html');
+    if (!fs.existsSync(bookPath)) {
+      res.status(404).send('Book file not found.');
+      return;
+    }
+
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    if (req.query.download === '1') {
+      res.setHeader(
+        'Content-Disposition',
+        'attachment; filename="AUTOMOBILE-FUNDAMENTALS-VANFIREZ-MUSEUM.html"'
+      );
+    }
+    res.sendFile(bookPath);
+  });
+
+  app.get('/api/books/ai-productivity-toolkit', (req: Request, res: Response) => {
+    if (!isPreviewMode) {
+      res.status(404).json({ error: 'Book preview is only available in preview mode.' });
+      return;
+    }
+
+    const bookPath = path.resolve(__dirname, 'books', 'ai-productivity-toolkit.html');
+    if (!fs.existsSync(bookPath)) {
+      res.status(404).send('Book file not found.');
+      return;
+    }
+
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    if (req.query.download === '1') {
+      res.setHeader(
+        'Content-Disposition',
+        'attachment; filename="AI-PRODUCTIVITY-TOOLKIT-VANFIREZ-MUSEUM.html"'
+      );
+    }
+    res.sendFile(bookPath);
+  });
+
+  app.get('/api/books/applied-study-course', (req: Request, res: Response) => {
+    if (!isPreviewMode) {
+      res.status(404).json({ error: 'Book preview is only available in preview mode.' });
+      return;
+    }
+
+    const bookPath = path.resolve(__dirname, 'books', 'applied-study-course.html');
+    if (!fs.existsSync(bookPath)) {
+      res.status(404).send('Book file not found.');
+      return;
+    }
+
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    if (req.query.download === '1') {
+      res.setHeader(
+        'Content-Disposition',
+        'attachment; filename="APPLIED-STUDY-COURSE-VANFIREZ-MUSEUM.html"'
+      );
+    }
+    res.sendFile(bookPath);
+  });
+
   app.get('/api/export/netlify', async (_req: Request, res: Response) => {
     if (!isPreviewMode) {
       res.status(404).json({ error: 'Export is only available in preview mode.' });
